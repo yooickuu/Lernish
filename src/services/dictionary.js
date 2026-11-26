@@ -1,0 +1,236 @@
+import { MYMEMORY_API_URL } from "../config.js";
+
+/**
+ * Локальный словарь базовой и киношной английской лексики для мгновенного перевода (0 мс).
+ */
+const LOCAL_DICT = {
+  // Местоимения, предлоги, союзы и базовые слова
+  i: "я", you: "ты / вы", he: "он", she: "она", it: "это / оно", we: "мы", they: "они",
+  me: "мне / меня", him: "его / ему", her: "её / ей", us: "нас / нам", them: "их / им",
+  my: "мой", your: "твой / ваш", his: "его", our: "наш", their: "их",
+  this: "это", that: "то / что", these: "эти", those: "те",
+  the: "определённый артикль", a: "неопределённый артикль", an: "неопределённый артикль",
+  and: "и", or: "или", but: "но", if: "если", because: "потому что", when: "когда",
+  where: "где / куда", why: "почему", how: "как", who: "кто", what: "что / какой",
+  which: "который", while: "пока", until: "пока не", before: "до", after: "после",
+  in: "в", on: "на", at: "у / в", to: "к / в", from: "от / из", with: "с", without: "без",
+  for: "для", of: "из / о", about: "о / около", into: "внутрь", through: "через",
+  over: "над / через", under: "под", between: "между", around: "вокруг", near: "рядом",
+  here: "здесь", there: "там", now: "сейчас", then: "тогда / затем", always: "всегда",
+  never: "никогда", sometimes: "иногда", often: "часто", soon: "скоро", today: "сегодня",
+  tomorrow: "завтра", yesterday: "вчера", again: "снова", still: "всё ещё", already: "уже",
+  just: "просто / только что", only: "только", very: "очень", really: "действительно",
+  too: "слишком / тоже", so: "так / поэтому", more: "больше", most: "наиболее",
+  all: "все / всё", some: "некоторые / немного", any: "любой", no: "нет", not: "не",
+  yes: "да", maybe: "может быть", please: "пожалуйста", sorry: "прости / извини",
+  thank: "благодарить", thanks: "спасибо", hello: "привет", hi: "привет", goodbye: "прощай",
+
+  // Частые глаголы и их формы
+  be: "быть", am: "есть (я)", is: "есть", are: "есть", was: "был", were: "были", been: "был",
+  have: "иметь", has: "имеет", had: "имел", do: "делать", does: "делает", did: "делал",
+  can: "мочь", could: "мог бы", will: "будет", would: "бы", should: "следует", must: "должен",
+  go: "идти", went: "пошёл", gone: "ушёл", come: "приходить", came: "пришёл",
+  see: "видеть", saw: "видел", seen: "виденный", look: "смотреть", watch: "смотреть",
+  hear: "слышать", heard: "слышал", listen: "слушать", speak: "говорить", spoke: "говорил",
+  talk: "разговаривать", say: "сказать", said: "сказал", tell: "рассказать", told: "сказал",
+  ask: "спрашивать", answer: "отвечать", know: "знать", knew: "знал", known: "известный",
+  think: "думать", thought: "думал / мысль", understand: "понимать", understood: "понял",
+  remember: "помнить", forget: "забывать", forgot: "забыл", believe: "верить",
+  feel: "чувствовать", felt: "чувствовал", want: "хотеть", need: "нуждаться",
+  like: "нравиться / как", love: "любить", hate: "ненавидеть", hope: "надеяться",
+  wait: "ждать", stay: "оставаться", leave: "уходить / оставлять", left: "ушёл / левый",
+  run: "бежать", ran: "бежал", walk: "идти пешком", move: "двигаться", stop: "останавливаться",
+  start: "начинать", begin: "начинать", began: "начал", finish: "заканчивать", end: "конец / заканчивать",
+  open: "открывать", close: "закрывать", turn: "поворачивать", follow: "следовать",
+  find: "находить", found: "нашёл", lose: "терять", lost: "потерянный",
+  give: "давать", gave: "дал", take: "брать", took: "взял", taken: "взятый",
+  get: "получать", got: "получил", make: "делать / создавать", made: "сделал",
+  keep: "держать / сохранять", kept: "держал", hold: "держать", held: "держал",
+  bring: "приносить", brought: "принёс", put: "класть", set: "устанавливать",
+  try: "пытаться", help: "помогать", work: "работать", play: "играть",
+  live: "жить", die: "умирать", save: "спасать / сохранять", protect: "защищать",
+  fight: "сражаться", fought: "сражался", win: "побеждать", won: "победил",
+  learn: "учиться", study: "изучать", teach: "учить", read: "читать", write: "писать",
+  wrote: "написал", call: "звать / звонить", meet: "встречать", met: "встретил",
+  show: "показывать", hide: "прятать", happen: "происходить", mean: "значить", meant: "имел в виду",
+  seem: "казаться", become: "становиться", became: "стал", grow: "расти",
+  stand: "стоять", sit: "сидеть", fall: "падать", fell: "упал", fly: "летать", flew: "летел",
+  sleep: "спать", wake: "просыпаться", eat: "есть", drink: "пить", buy: "покупать",
+  pay: "платить", send: "отправлять", sent: "отправил", drive: "вести машину",
+  ride: "ехать верхом", swim: "плавать", jump: "прыгать", smile: "улыбаться",
+  laugh: "смеяться", cry: "плакать", shout: "кричать", whisper: "шептать",
+
+  // Существительные и киношная лексика
+  time: "время", year: "год", day: "день", night: "ночь", morning: "утро", evening: "вечер",
+  life: "жизнь", world: "мир", earth: "земля", space: "космос / пространство",
+  star: "звезда", sun: "солнце", moon: "луна", sky: "небо", sea: "море", ocean: "океан",
+  water: "вода", fire: "огонь", wind: "ветер", rain: "дождь", snow: "снег",
+  city: "город", town: "городок", street: "улица", road: "дорога", way: "путь / способ",
+  home: "дом", house: "дом", room: "комната", door: "дверь", window: "окно",
+  place: "место", school: "школа", office: "офис", station: "станция", ship: "корабль",
+  car: "машина", train: "поезд", plane: "самолёт", boat: "лодка",
+  man: "мужчина", men: "мужчины", woman: "женщина", women: "женщины",
+  child: "ребёнок", children: "дети", boy: "мальчик", girl: "девочка",
+  family: "семья", mother: "мать", mom: "мама", father: "отец", dad: "папа",
+  brother: "брат", sister: "сестра", son: "сын", daughter: "дочь",
+  friend: "друг", enemy: "враг", hero: "герой", villain: "злодей", king: "король",
+  queen: "королева", prince: "принц", princess: "принцесса", captain: "капитан",
+  doctor: "врач / доктор", detective: "детектив", police: "полиция", agent: "агент",
+  people: "люди", person: "человек", team: "команда", crew: "экипаж",
+  name: "имя", story: "история", movie: "фильм", film: "фильм", scene: "сцена",
+  dream: "мечта / сон", reality: "реальность", truth: "правда", lie: "ложь",
+  secret: "секрет", mystery: "тайна", clue: "улика", plan: "план", mission: "миссия",
+  power: "сила / власть", magic: "магия", force: "сила", energy: "энергия",
+  mind: "разум", brain: "мозг", heart: "сердце", soul: "душа", hand: "рука",
+  eye: "глаз", eyes: "глаза", face: "лицо", voice: "голос", head: "голова",
+  word: "слово", language: "язык", book: "книга", letter: "письмо", message: "сообщение",
+  number: "число / номер", money: "деньги", price: "цена", job: "работа",
+  game: "игра", rule: "правило", chance: "шанс", choice: "выбор", decision: "решение",
+  problem: "проблема", question: "вопрос", reason: "причина", mistake: "ошибка",
+  danger: "опасность", fear: "страх", peace: "мир / покой", war: "война",
+  future: "будущее", past: "прошлое", memory: "память", moment: "момент",
+  machine: "машина / механизм", system: "система", code: "код", network: "сеть",
+  computer: "компьютер", signal: "сигнал", light: "свет", dark: "темнота / тёмный",
+  shadow: "тень", music: "музыка", sound: "звук", picture: "картинка",
+  box: "коробка", key: "ключ", map: "карта", island: "остров", forest: "лес",
+  mountain: "гора", river: "река", animal: "животное", dog: "собака", cat: "кошка",
+  bird: "птица", fish: "рыба", bear: "медведь", lion: "лев",
+
+  // Прилагательные и наречия
+  good: "хороший", better: "лучше", best: "лучший", bad: "плохой", worse: "хуже", worst: "худший",
+  big: "большой", small: "маленький", little: "маленький", large: "крупный", huge: "огромный",
+  long: "длинный", short: "короткий", high: "высокий", low: "низкий",
+  old: "старый", young: "молодой", new: "новый", first: "первый", last: "последний",
+  next: "следующий", right: "правый / правильный", wrong: "неправильный",
+  true: "правдивый", false: "ложный", real: "настоящий", fake: "поддельный",
+  easy: "лёгкий", hard: "трудный / твёрдый", simple: "простой", difficult: "сложный",
+  fast: "быстрый", quick: "быстрый", slow: "медленный", early: "ранний", late: "поздний",
+  strong: "сильный", weak: "слабый", brave: "смелый", afraid: "испуганный",
+  happy: "счастливый", sad: "грустный", angry: "злой", tired: "уставший",
+  funny: "смешной", serious: "серьёзный", strange: "странный", weird: "чудной",
+  important: "важный", possible: "возможный", impossible: "невозможный",
+  safe: "безопасный", dangerous: "опасный", ready: "готовый", sure: "уверенный",
+  alone: "один", together: "вместе", special: "особенный", different: "разный",
+  same: "такой же", whole: "целый", full: "полный", empty: "пустой",
+  clean: "чистый", quiet: "тихий", loud: "громкий", bright: "яркий",
+  deep: "глубокий", far: "далеко", close: "близко / закрыть",
+  beautiful: "красивый", amazing: "удивительный", incredible: "невероятный",
+  perfect: "идеальный", brilliant: "блестящий", crazy: "безумный",
+  clever: "умный", smart: "умный", stupid: "глупый", kind: "добрый",
+  rich: "богатый", poor: "бедный", free: "свободный / бесплатный",
+  alive: "живой", dead: "мёртвый", human: "человеческий",
+  everything: "всё", nothing: "ничто", something: "что-то", anything: "что угодно",
+  everyone: "все", someone: "кто-то", anyone: "кто угодно", nobody: "никто"
+};
+
+const apiCache = new Map();
+
+/**
+ * Генерирует варианты базовой формы слова, снимая стандартные английские окончания.
+ */
+function getWordCandidates(rawWord) {
+  const clean = rawWord.toLowerCase().replace(/^[^a-z']+|[^a-z']+$/g, "");
+  if (!clean) return [];
+
+  const candidates = [clean];
+
+  // Удаление притяжательной формы ('s)
+  if (clean.endsWith("'s")) {
+    candidates.push(clean.slice(0, -2));
+  }
+
+  // -ies -> -y (movies -> movie / stories -> story)
+  if (clean.endsWith("ies") && clean.length > 4) {
+    candidates.push(clean.slice(0, -3) + "y");
+  }
+  // -ied -> -y (tried -> try)
+  if (clean.endsWith("ied") && clean.length > 4) {
+    candidates.push(clean.slice(0, -3) + "y");
+  }
+  // -es -> "" или -e (watches -> watch, movies -> movie)
+  if (clean.endsWith("es") && clean.length > 3) {
+    candidates.push(clean.slice(0, -2));
+    candidates.push(clean.slice(0, -1));
+  }
+  // -s -> "" (friends -> friend, runs -> run)
+  if (clean.endsWith("s") && clean.length > 2) {
+    candidates.push(clean.slice(0, -1));
+  }
+  // -ing -> "", -e, удвоенная согласная (running -> run, making -> make)
+  if (clean.endsWith("ing") && clean.length > 4) {
+    const stem = clean.slice(0, -3);
+    candidates.push(stem);
+    candidates.push(stem + "e");
+    if (stem.length >= 2 && stem[stem.length - 1] === stem[stem.length - 2]) {
+      candidates.push(stem.slice(0, -1));
+    }
+  }
+  // -ed -> "", -e, удвоенная согласная (stopped -> stop, loved -> love)
+  if (clean.endsWith("ed") && clean.length > 3) {
+    const stem = clean.slice(0, -2);
+    candidates.push(stem);
+    candidates.push(stem + "e");
+    if (stem.length >= 2 && stem[stem.length - 1] === stem[stem.length - 2]) {
+      candidates.push(stem.slice(0, -1));
+    }
+  }
+  // -ly -> "" (quickly -> quick)
+  if (clean.endsWith("ly") && clean.length > 3) {
+    candidates.push(clean.slice(0, -2));
+  }
+
+  return [...new Set(candidates)];
+}
+
+/**
+ * Мгновенный поиск в локальном словаре (0 мс).
+ */
+export function lookupLocalWord(rawWord) {
+  const candidates = getWordCandidates(rawWord);
+  for (const candidate of candidates) {
+    if (LOCAL_DICT[candidate]) {
+      return LOCAL_DICT[candidate];
+    }
+  }
+  return null;
+}
+
+/**
+ * Переводит слово: сначала за 0 мс из локального словаря,
+ * затем (если редкое слово отсутствует) через MyMemory API с кэшированием в памяти.
+ */
+export async function translateWord(rawWord) {
+  const clean = rawWord.toLowerCase().replace(/^[^a-z']+|[^a-z']+$/g, "");
+  if (!clean) return "—";
+
+  const localHit = lookupLocalWord(clean);
+  if (localHit) {
+    return localHit;
+  }
+
+  if (apiCache.has(clean)) {
+    return apiCache.get(clean);
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3500);
+
+  try {
+    const url = `${MYMEMORY_API_URL}?q=${encodeURIComponent(clean)}&langpair=en|ru`;
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) throw new Error("MyMemory error");
+
+    const data = await res.json();
+    const translated = data?.responseData?.translatedText;
+    if (translated && typeof translated === "string") {
+      const normalized = translated.trim().toLowerCase();
+      apiCache.set(clean, normalized);
+      return normalized;
+    }
+    return "перевод не найден";
+  } catch {
+    return "нет сети (словарь)";
+  } finally {
+    clearTimeout(timeout);
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "cinelevel",
+  "version": "1.0.0",
+  "description": "CineLevel — онлайн-кинотеатр для изучения английского языка по фильмам с интерактивными субтитрами",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "share": "ssh -o ExitOnForwardFailure=yes -R 80:localhost:8080 nokey@localhost.run",
+    "test": "node --test tests/core.test.js",
+    "build:pages": "node scripts/build-pages.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "@movie-web/providers": "^2.4.13",
+    "webtorrent": "^3.0.21"
+  }
+}

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineLevel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./src/styles/main.css" />
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js" defer></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Верхняя панель навигации -->
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="#home" id="brand-logo" class="brand" aria-label="CineLevel">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="6 3 20 12 6 21 6 3" />
+            </svg>
+          </span>
+          <span class="brand-name">Cine<span class="brand-accent">Level</span></span>
+        </a>
+
+        <button id="theme-toggle-btn" class="theme-toggle" type="button" aria-label="Переключить тему">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Главный экран: 6 горизонтальных рядов по уровням -->
+    <main id="catalog-view" class="catalog-view">
+      <div id="levels-container" class="levels-container" aria-live="polite"></div>
+    </main>
+
+    <!-- Полноэкранный режим выбранного уровня (по кнопке «Ещё») -->
+    <section id="level-view" class="level-view hidden" aria-hidden="true">
+      <div class="level-view-header">
+        <button id="level-back-btn" class="btn-surface btn-back" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+          <span>Назад</span>
+        </button>
+        <div class="level-view-title-group">
+          <h2 id="level-view-title" class="level-view-title"></h2>
+          <span id="level-view-badge" class="level-badge"></span>
+        </div>
+        <span id="level-view-count" class="level-view-count"></span>
+      </div>
+      <div id="level-grid" class="level-grid"></div>
+    </section>
+  </div>
+
+  <!-- Плавающее окно фильма («Островок») -->
+  <div id="movie-modal-backdrop" class="modal-backdrop hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title-ru">
+    <div id="movie-modal" class="movie-island">
+      <button id="modal-close-btn" class="modal-close" type="button" aria-label="Закрыть окно">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+      <div class="island-grid">
+        <div class="island-info">
+          <div class="island-badges">
+            <span id="modal-level-badge" class="level-badge"></span>
+            <span id="modal-rating-badge" class="rating-badge"></span>
+          </div>
+          <h2 id="modal-title-ru" class="island-title-ru"></h2>
+          <p id="modal-title-en" class="island-title-en"></p>
+          <div class="island-meta">
+            <span id="modal-year"></span>
+            <span class="meta-dot" aria-hidden="true">·</span>
+            <span id="modal-duration"></span>
+          </div>
+          <p id="modal-description" class="island-description"></p>
+        </div>
+        <div class="island-media">
+          <div class="island-poster-wrap">
+            <img id="modal-poster" class="island-poster" src="" alt="" loading="lazy" />
+          </div>
+          <button id="modal-watch-btn" class="btn-watch" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4" />
+            </svg>
+            <span>Смотреть</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Полноэкранный кастомный видеоплеер -->
+  <div id="player-overlay" class="player-overlay hidden" aria-hidden="true">
+    <div id="player-container" class="player-container">
+      <div class="player-topbar">
+        <button id="player-close-btn" class="btn-surface player-back-btn" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+          <span>Назад</span>
+        </button>
+        <div class="player-movie-meta">
+          <div id="player-sources" class="player-sources" aria-label="Источники видео"></div>
+          <span id="player-movie-title" class="player-movie-title"></span>
+        </div>
+      </div>
+
+      <div id="player-stage" class="player-stage">
+        <video id="video-element" class="video-element" playsinline crossorigin="anonymous"></video>
+
+        <!-- Слой интерактивных субтитров -->
+        <div id="subtitle-layer" class="subtitle-layer">
+          <div id="subtitle-box" class="subtitle-box hidden">
+            <div id="word-popover" class="word-popover hidden" role="tooltip">
+              <div class="word-popover-head">
+                <span id="popover-word-en" class="popover-word-en"></span>
+                <span id="popover-word-ru" class="popover-word-ru"></span>
+              </div>
+              <div class="popover-divider"></div>
+              <div id="popover-sentence-ru" class="popover-sentence-ru"></div>
+              <button id="popover-continue-btn" class="popover-continue-btn hidden" type="button">
+                Продолжить
+              </button>
+            </div>
+            <div id="subtitle-en-line" class="subtitle-en-line"></div>
+          </div>
+        </div>
+
+        <!-- Индикатор загрузки / ошибки -->
+        <div id="player-status" class="player-status hidden"></div>
+
+        <!-- Кастомная панель управления плеером -->
+        <div id="player-controls" class="player-controls">
+          <div id="timeline-wrap" class="timeline-wrap" role="slider" aria-label="Позиция воспроизведения" tabindex="0">
+            <div class="timeline-track">
+              <div id="timeline-buffer" class="timeline-buffer"></div>
+              <div id="timeline-progress" class="timeline-progress"></div>
+            </div>
+          </div>
+          <div class="controls-row">
+            <div class="controls-left">
+              <button id="ctrl-play-btn" class="ctrl-btn" type="button" aria-label="Воспроизвести или пауза"></button>
+              <div class="volume-group">
+                <button id="ctrl-mute-btn" class="ctrl-btn" type="button" aria-label="Звук"></button>
+                <input id="ctrl-volume" class="volume-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Громкость" />
+              </div>
+              <span id="ctrl-time" class="ctrl-time">00:00 / 00:00</span>
+            </div>
+            <div class="controls-right">
+              <div class="sub-offset-group" aria-label="Сдвиг субтитров">
+                <button id="ctrl-sub-minus" class="ctrl-btn ctrl-offset-btn" type="button" title="Раньше на 0.5с">-0.5с</button>
+                <button id="ctrl-sub-offset" class="ctrl-btn ctrl-offset-val" type="button" title="Сбросить сдвиг">0.0с</button>
+                <button id="ctrl-sub-plus" class="ctrl-btn ctrl-offset-btn" type="button" title="Позже на 0.5с">+0.5с</button>
+              </div>
+              <button id="ctrl-subs-toggle" class="ctrl-btn ctrl-subs-btn active" type="button" aria-label="Субтитры">CC</button>
+              <button id="ctrl-fullscreen-btn" class="ctrl-btn" type="button" aria-label="Полный экран">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
