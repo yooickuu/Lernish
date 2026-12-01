@@ -1,6 +1,10 @@
-import { resolveVideoStreams } from "../services/streams.js";
+import { saveWord, canWatch } from '../services/account.js';
+import { SelectMenu } from "../ui/select-menu.js";
+import { formatPlaybackTime } from "../services/format.js";
+import { loadSeason } from "../services/tmdb.js";
+import { resolveVideoStreams, invalidateStreams } from "../services/streams.js";
 import { loadSubtitlesForMovie, translateSentence } from "../services/subtitles.js";
-import { translateWord } from "../services/dictionary.js";
+import { translateWord, lookupLocalWord } from "../services/dictionary.js";
 
 const ICONS = {
   play: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
@@ -9,18 +13,7 @@ const ICONS = {
   muted: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>`
 };
 
-function formatTime(seconds) {
-  if (!Number.isFinite(seconds) || seconds < 0) return "00:00";
-  const hrs = Math.floor(seconds / 3600);
-  const mins = Math.floor((seconds % 3600) / 60);
-  const secs = Math.floor(seconds % 60);
-  if (hrs > 0) {
-    return `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-  }
-  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-}
-
-export class CinePlayer {
+export class LernishPlayer {
   constructor() {
     this.overlay = document.getElementById("player-overlay");
     this.container = document.getElementById("player-container");
@@ -36,7 +29,7 @@ export class CinePlayer {
     this.popoverWordEn = document.getElementById("popover-word-en");
     this.popoverWordRu = document.getElementById("popover-word-ru");
     this.popoverSentenceRu = document.getElementById("popover-sentence-ru");
-    this.popoverContinueBtn = document.getElementById("popover-continue-btn");
+    this.saveWordBtn = document.getElementById("save-word-btn");
 
     this.playBtn = document.getElementById("ctrl-play-btn");
     this.muteBtn = document.getElementById("ctrl-mute-btn");
@@ -45,11 +38,17 @@ export class CinePlayer {
     this.timelineWrap = document.getElementById("timeline-wrap");
     this.timelineProgress = document.getElementById("timeline-progress");
     this.timelineBuffer = document.getElementById("timeline-buffer");
-    this.subMinusBtn = document.getElementById("ctrl-sub-minus");
-    this.subOffsetEl = document.getElementById("ctrl-sub-offset");
-    this.subPlusBtn = document.getElementById("ctrl-sub-plus");
+    this.seasonSelect = document.getElementById("season-select");
+    this.episodeSelect = document.getElementById("episode-select");
+    this.episodeSelectors = document.getElementById("episode-selectors");
+    this.qualitySelect = document.getElementById("ctrl-quality");
+    this.qualityPreference = "auto";
+    this.speedSelect = document.getElementById("ctrl-speed");
+    this.idleTimer = null;
+    this.selectionToken = 0;
     this.subsToggleBtn = document.getElementById("ctrl-subs-toggle");
-    this.fullscreenBtn = document.getElementById("ctrl-fullscreen-btn");
+    this.selectMenus = [new SelectMenu(this.seasonSelect), new SelectMenu(this.episodeSelect), new SelectMenu(this.speedSelect, { upward:true }), new SelectMenu(this.qualitySelect, { upward:true })];
+    document.addEventListener("lernish-menu-open", event => { for(const menu of this.selectMenus) if(menu !== event.detail) menu.close(false); });
 
     this.hls = null;
     this.cues = [];
@@ -79,6 +78,7 @@ export class CinePlayer {
     this.closeBtn.addEventListener("click", () => this.close());
 
     this.video.addEventListener("click", () => {
+      if(this.tapWokeControls) { this.tapWokeControls=false; return; }
       if (this.isTouchLocked) {
         this.resumeFromPopover();
       } else {
@@ -99,14 +99,26 @@ export class CinePlayer {
       this.syncVolumeUI();
     });
 
-    // Подстройка тайминга субтитров (-0.5с / 0.0с / +0.5с)
-    this.subMinusBtn.addEventListener("click", () => this.shiftSubtitleOffset(-0.5));
-    this.subPlusBtn.addEventListener("click", () => this.shiftSubtitleOffset(0.5));
-    this.subOffsetEl.addEventListener("click", () => {
-      this.subtitleOffset = 0;
-      this.updateOffsetUI();
-      this.syncSubtitleAt(this.video.currentTime);
+    document.getElementById('save-word-btn').addEventListener('click', async e => {
+      if(!this.activeCue || !this.activeWordEl)return;
+      const button=e.currentTarget,token=this.lookupToken;button.disabled=true;
+      try{const word=this.popoverWordEn.textContent,sentence=this.activeCue.en;const translation=await translateWord(word);if(/^(Перевод|нет сети)/i.test(translation))throw Error();await saveWord({word,translation,sentence});if(token===this.lookupToken){button.textContent='Сохранено';if(!matchMedia('(prefers-reduced-motion: reduce)').matches)button.animate?.([{opacity:.3},{opacity:1}],{duration:220,easing:'ease-out'});}}
+      catch{if(token===this.lookupToken)button.textContent='Попробуйте ещё раз';}finally{button.disabled=false;}
     });
+    this.qualitySelect.addEventListener('change', () => {
+      this.qualityPreference=this.qualitySelect.value;
+      if(this.hls)this.hls.currentLevel=this.qualityPreference==='auto'?-1:this.hls.levels.findIndex(l=>String(l.height)===this.qualityPreference);
+      else if(this.currentStream){const u=new URL(this.currentStream.url,location.href);u.searchParams.delete('quality');if(this.qualityPreference!=='auto')u.searchParams.set('quality',this.qualityPreference);this.attachStream({...this.currentStream,url:u.href},this.video.currentTime);}
+      this.wakeControls();
+    });
+    this.speedSelect.addEventListener("change", () => { this.video.playbackRate = Number(this.speedSelect.value); this.wakeControls(); });
+    this.seasonSelect.addEventListener("change", () => this.selectSeason(Number(this.seasonSelect.value)));
+    this.episodeSelect.addEventListener("change", () => this.loadMedia({ ...this.currentMovie, season:Number(this.seasonSelect.value), episode:Number(this.episodeSelect.value) }));
+    for (const name of ["pointermove", "pointerdown", "focusin"]) this.container.addEventListener(name, (e) => {
+      if(name === "pointerdown") this.tapWokeControls=e.pointerType!=="mouse" && this.container.classList.contains("controls-hidden");
+      this.wakeControls();
+    });
+    document.addEventListener("fullscreenchange", () => this.wakeControls());
 
     this.subsToggleBtn.addEventListener("click", () => {
       this.subtitlesEnabled = !this.subtitlesEnabled;
@@ -120,32 +132,46 @@ export class CinePlayer {
       }
     });
 
-    this.fullscreenBtn.addEventListener("click", () => this.toggleFullscreen());
 
-    this.timelineWrap.addEventListener("click", (e) => {
-      if (!Number.isFinite(this.video.duration) || this.video.duration <= 0) return;
-      const rect = this.timelineWrap.getBoundingClientRect();
-      const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-      this.video.currentTime = ratio * this.video.duration;
-    });
+    const previewSeek=e=>{const rect=this.timelineWrap.getBoundingClientRect();this.seekPreview=Math.max(0,Math.min(this.video.duration,(e.clientX-rect.left)/rect.width*this.video.duration));this.syncTimeUI()};
+    this.timelineWrap.addEventListener('pointerdown',e=>{if(e.button!==0||!Number.isFinite(this.video.duration)||this.video.duration<=0)return;e.preventDefault();this.scrubbing=true;this.timelineWrap.setPointerCapture(e.pointerId);previewSeek(e);this.wakeControls()});
+    this.timelineWrap.addEventListener('pointermove',e=>{if(this.scrubbing)previewSeek(e)});
+    this.timelineWrap.addEventListener('pointerup',e=>{if(!this.scrubbing)return;previewSeek(e);const time=this.seekPreview;this.scrubbing=false;this.seekPreview=null;this.video.currentTime=time;this.syncTimeUI();this.syncSubtitleAt(time)});
+    this.timelineWrap.addEventListener('pointercancel',()=>{this.scrubbing=false;this.seekPreview=null;this.syncTimeUI()});
+    this.timelineWrap.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();e.stopPropagation();if(e.key==='Home')this.video.currentTime=0;else if(e.key==='End'&&Number.isFinite(this.video.duration))this.video.currentTime=this.video.duration;else this.seekBy(e.key==='ArrowLeft'?-5:5);this.syncTimeUI()}});
+    document.querySelectorAll('[data-sub-offset]').forEach(b=>b.onclick=()=>{this.subtitleOffset=b.dataset.subOffset==='reset'?0:this.subtitleOffset+Number(b.dataset.subOffset);this.subtitleOffset=Math.max(-120,Math.min(120,this.subtitleOffset));try{localStorage.setItem(this.offsetKey,String(this.subtitleOffset))}catch{}this.updateOffsetUI();this.syncSubtitleAt(this.video.currentTime)});
 
     this.video.addEventListener("play", () => {
       this.playBtn.innerHTML = ICONS.pause;
       this.startSubtitleClock();
+      this.wakeControls();
     });
 
     this.video.addEventListener("pause", () => {
+      clearTimeout(this.bufferTimer);
       this.playBtn.innerHTML = ICONS.play;
+      this.wakeControls();
       cancelAnimationFrame(this.subtitleFrame);
       this.subtitleFrame = null;
       this.syncSubtitleAt(this.video.currentTime);
     });
 
     this.video.addEventListener("waiting", () => {
-      this.showStatus("Буферизация...");
+      if (!this.video.getAttribute("src") && !this.hls) return;
+      this.showStatus("Загрузка...");
+      clearTimeout(this.bufferTimer);
+      const token = this.streamToken;
+      // Reduce the next segment's bitrate without destroying already buffered data.
+      if(this.hls && this.qualityPreference==='auto' && !this.video.seeking && this.hls.currentLevel>0) {
+        this.hls.nextAutoLevel=Math.max(0,this.hls.currentLevel-1);
+      }
+      if (!this.video.paused) this.bufferTimer = setTimeout(() => {
+        if(token === this.streamToken && !this.video.paused) this.failSource("Не удалось продолжить просмотр. Попробуйте ещё раз.");
+      }, 20000);
     });
 
     this.video.addEventListener("playing", () => {
+      clearTimeout(this.bufferTimer);
       clearTimeout(this.startTimer);
       this.hideStatus();
     });
@@ -160,6 +186,7 @@ export class CinePlayer {
     });
 
     this.video.addEventListener("timeupdate", () => {
+      if(this.playingMovie && !canWatch(this.playingMovie.type)){this.detachStream();this.showStatus("Доступ к просмотру закончился.");return;}
       this.syncTimeUI();
       this.syncSubtitleAt(this.video.currentTime);
     });
@@ -175,129 +202,173 @@ export class CinePlayer {
     });
 
     this.video.addEventListener("error", () => {
-      if (this.video.getAttribute("src") || this.hls) this.failSource("Источник не смог загрузить видео.");
+      if (this.video.getAttribute("src") || this.hls) this.failSource("Не удалось загрузить видео.");
     });
 
-    this.subtitleBox.addEventListener("pointerleave", (e) => {
-      if (e.pointerType === "mouse" && !this.isTouchLocked) {
-        const resume = this.resumeAfterInspect;
-        this.hidePopover();
-        if (resume) this.video.play().catch(() => {});
-      }
-    });
-
-    this.popoverContinueBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      this.resumeFromPopover();
-    });
+    const keepPopover=()=>clearTimeout(this.popoverLeaveTimer);
+    const leavePopover=e=>{
+      if(e.pointerType && e.pointerType!=='mouse')return;
+      if(this.isTouchLocked || this.popover.contains(e.relatedTarget) || this.subtitleBox.contains(e.relatedTarget))return;
+      keepPopover();this.popoverLeaveTimer=setTimeout(()=>{
+        if(this.popover.matches(':hover')||this.subtitleBox.matches(':hover')||this.popover.querySelector(':focus-visible')||this.isTouchLocked)return;
+        const resume=this.resumeAfterInspect;this.hidePopover();if(resume)this.video.play().catch(()=>{});
+      },500);
+    };
+    this.subtitleBox.addEventListener('pointerenter',keepPopover);
+    this.subtitleBox.addEventListener('pointerleave',leavePopover);
+    this.popover.addEventListener('pointerenter',keepPopover);
+    this.popover.addEventListener('pointerleave',leavePopover);
+    this.popover.addEventListener('focusin',keepPopover);
+    this.popover.addEventListener('focusout',leavePopover);
 
     document.addEventListener("keydown", (e) => {
       if (this.overlay.classList.contains("hidden")) return;
-      if (e.key === "Escape") {
-        if (document.fullscreenElement) {
-          document.exitFullscreen().catch(() => {});
-        } else {
-          this.close();
-        }
-      } else if (e.code === "Space") {
-        e.preventDefault();
-        this.togglePlay();
-      }
+      if (e.target.closest("input, select, textarea, [contenteditable=true], [data-menu]")) return;
+      if (e.key === "Escape") { this.close(); return; }
+      const actions = {
+        Space: () => this.togglePlay(),
+        KeyC: () => this.subsToggleBtn.click(),
+        KeyM: () => { this.video.muted = !this.video.muted; this.syncVolumeUI(); },
+        ArrowLeft: () => this.seekBy(-5),
+        ArrowRight: () => this.seekBy(5)
+      };
+      if(actions[e.code]) { e.preventDefault(); actions[e.code](); this.wakeControls(); }
     });
   }
 
-  shiftSubtitleOffset(delta) {
-    this.subtitleOffset = Math.round((this.subtitleOffset + delta) * 10) / 10;
-    this.updateOffsetUI();
-    this.syncSubtitleAt(this.video.currentTime);
+  seekBy(delta) {
+    if(Number.isFinite(this.video.duration)) this.video.currentTime = Math.max(0,Math.min(this.video.duration,this.video.currentTime+delta));
   }
 
-  updateOffsetUI() {
-    const sign = this.subtitleOffset > 0 ? "+" : "";
-    this.subOffsetEl.textContent = `${sign}${this.subtitleOffset.toFixed(1)}с`;
+  wakeControls() {
+    clearTimeout(this.idleTimer);
+    this.container.classList.remove("controls-hidden");
+    if(!this.video.paused && !this.activeWordEl) {
+      this.idleTimer = setTimeout(() => {
+        if(!this.video.paused && !this.activeWordEl && !this.container.querySelector('[data-menu] [aria-expanded="true"]')) this.container.classList.add("controls-hidden");
+      },3000);
+    }
   }
 
   renderSources() {
-    this.sourcesEl.innerHTML = "";
-    this.sources.forEach((src, index) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = `source-btn${index === this.activeSourceIndex ? " active" : ""}`;
-      btn.textContent = src.label;
-      btn.addEventListener("click", () => {
-        if (index === this.activeSourceIndex) return;
-        const resumeAt = this.video.currentTime || 0;
-        this.activeSourceIndex = index;
-        this.renderSources();
-        this.showStatus(`Переключение на ${src.label}...`);
-        this.attachStream(src, resumeAt);
-      });
-      this.sourcesEl.appendChild(btn);
-    });
+    this.sourcesEl.replaceChildren();
+    this.sourcesEl.classList.add("hidden");
   }
 
   async open(movie) {
+    ++this.openToken;
+    ++this.selectionToken;
+    this.loadController?.abort();
+    this.seasonController?.abort();
+    this.detachStream();
+    this.resetSubtitles();
+    this.currentMovie = movie;
+    this.overlay.classList.remove("hidden");
+    this.overlay.setAttribute("aria-hidden","false");
+    document.body.classList.add("no-scroll");
+    // Вызывается в обработчике пользовательского клика, до первого await.
+    if(!document.fullscreenElement) this.container.requestFullscreen?.().catch(()=>{});
+    this.wakeControls();
+    this.episodeSelectors.classList.toggle("hidden",movie.type !== "tv");
+    this.seasonSelect.replaceChildren();
+    this.episodeSelect.replaceChildren();
+    this.showStatus("Загрузка...");
+    if(movie.type === "tv") {
+      const seasons = (movie.seasons || []).filter(s=>s.season_number>0 && s.episode_count>0);
+      for(const season of seasons) this.seasonSelect.add(new Option(`Сезон ${season.season_number}`,season.season_number));
+      if(!seasons.length) { this.showStatus("Серии пока недоступны"); return; }
+      await this.selectSeason(seasons[0].season_number);
+    } else {
+      await this.loadMedia(movie);
+    }
+  }
+
+  async selectSeason(season) {
+    const selection = ++this.selectionToken;
+    ++this.openToken;
+    this.loadController?.abort();
+    this.seasonController?.abort();
+    this.seasonController = new AbortController();
+    this.detachStream();
+    this.resetSubtitles();
+    this.episodeSelect.replaceChildren();
+    this.episodeSelect.disabled = true;
+    this.showStatus("Загрузка...");
+    try {
+      const episodes = await loadSeason(this.currentMovie,season,{signal:this.seasonController.signal});
+      if(selection !== this.selectionToken) return;
+      for(const episode of episodes) this.episodeSelect.add(new Option(`${episode.episode_number}. ${episode.name}`,episode.episode_number));
+      if(!episodes.length) {this.showStatus("Серии пока недоступны"); return;}
+      this.episodes = episodes;
+      this.episodeSelect.disabled = false;
+      await this.loadMedia({...this.currentMovie,season,episode:episodes[0].episode_number});
+    } catch { if(selection === this.selectionToken) this.showStatus("Не удалось загрузить серии. Попробуйте ещё раз."); }
+  }
+
+  async loadMedia(movie, refresh = false, startTime = 0) {
+    this.refreshAttempted = refresh;
+    if(movie.type === "tv") {
+      const episode = this.episodes?.find(e=>e.episode_number===movie.episode);
+      movie = {...movie,episodeTmdbId:episode?.id,seasonTmdbId:episode?.seasonTmdbId};
+    }
     const token = ++this.openToken;
     this.loadController?.abort();
     this.loadController = new AbortController();
     const signal = this.loadController.signal;
+    const sameMedia=this.playingMovie && this.playingMovie.tmdbId===movie.tmdbId && this.playingMovie.type===movie.type && this.playingMovie.season===movie.season && this.playingMovie.episode===movie.episode;
+    const retainedCues=refresh&&sameMedia?this.cues:[];
+    this.playingMovie = movie;
+    this.offsetKey=`lernish:offset:${movie.type||'movie'}:${movie.tmdbId}:${movie.season||0}:${movie.episode||0}`;
+    try{this.subtitleOffset=Math.max(-120,Math.min(120,Number(localStorage.getItem(this.offsetKey))||0))}catch{this.subtitleOffset=0}this.updateOffsetUI();
+    if(!canWatch(movie.type)){this.detachStream();this.showStatus("Доступ к просмотру закончился. Откройте профиль.");return;}
     this.detachStream();
-    this.overlay.classList.remove("hidden");
-    this.overlay.setAttribute("aria-hidden", "false");
-    document.body.classList.add("no-scroll");
-
-    this.titleEl.textContent = `${movie.titleRu} (${movie.titleEn})`;
+    this.resetSubtitles();
+    this.titleEl.textContent = movie.titleEn + (movie.type === "tv" ? ` · ${movie.season} сезон, ${movie.episode} серия` : "");
     this.sources = [];
     this.activeSourceIndex = 0;
-    this.sourcesEl.innerHTML = "";
-    this.subtitleOffset = 0;
-    this.updateOffsetUI();
-    this.showStatus("Поиск видеопотока и субтитров...");
-    this.resetSubtitles();
-
-    // Загрузка субтитров не блокирует старт видео.
-    loadSubtitlesForMovie(movie, { signal }).then((subsResult) => {
-      if (token !== this.openToken) return;
-      this.cues = subsResult.cues || [];
-      this.subsToggleBtn.title = subsResult.source || "Субтитры";
+    this.renderSources();
+    this.showStatus("Загрузка...");
+    if(retainedCues.length)this.cues=retainedCues;
+    else loadSubtitlesForMovie(movie,{signal,onEnglish:cues=>{if(token===this.openToken){this.cues=cues;this.syncSubtitleAt(this.video.currentTime)}}}).then(result=>{
+      if(token !== this.openToken) return;
+      this.cues = result.cues || [];
+      this.subsToggleBtn.title = result.source || "Субтитры";
       this.syncSubtitleAt(this.video.currentTime);
     });
-    const streamResult = await resolveVideoStreams(movie, { signal });
-    if (token !== this.openToken) return;
-    this.sources = streamResult.sources || [];
-
-    if (!this.sources.length) {
-      this.showStatus(
-        streamResult.error ||
-          "Видеопоток не найден на внешних серверах. Попробуйте позже."
-      );
-      return;
-    }
-
-    this.renderSources();
-    this.attachStream(this.sources[0]);
+    const result = await resolveVideoStreams(movie,{signal,refresh});
+    if(token !== this.openToken) return;
+    this.sources = result.sources || [];
+    this.usedCachedSources = Boolean(result.cached) && !refresh;
+    if(!this.sources.length) {this.showPlaybackError(result.error || "Видео пока недоступно"); return;}
+    this.attachStream(this.sources[0], startTime);
   }
 
   attachStream(stream, startTime = 0) {
     this.detachStream();
+    this.currentStream=stream;
+    this.setQualities([]);
     this.activeCue = null;
     this.subtitleBox.classList.add("hidden");
     this.hidePopover();
     const streamToken = this.streamToken;
-    this.showStatus(stream.url.includes("torrent-stream") ? "Подключение к источнику и загрузка видео…" : "Загрузка видео…");
-    this.startTimer = setTimeout(() => this.failSource("Источник не передал видео за 45 секунд. Попробуйте другой фильм или повторите позже."), 45000);
+    this.showStatus("Загрузка...");
+    this.startTimer = setTimeout(() => this.failSource("Видео загружается слишком долго. Попробуйте позже."), 15000);
 
     if (stream.type === "hls" && window.Hls && window.Hls.isSupported()) {
-      this.hls = new window.Hls({ enableWorker: true });
+      this.hls = new window.Hls({ enableWorker: true, startLevel: 0, startPosition: startTime, maxBufferLength: 90, maxMaxBufferLength: 120, maxBufferSize: 80 * 1000 * 1000, backBufferLength: 20, capLevelToPlayerSize: true, abrBandWidthFactor: 0.65, abrBandWidthUpFactor: 0.5 });
       this.hls.loadSource(stream.url);
       this.hls.attachMedia(this.video);
+      this.video.playbackRate = Number(this.speedSelect.value);
       this.hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+        if(streamToken !== this.streamToken)return;
+        this.setQualities(this.hls.levels.map(l=>l.height));
+        if(this.qualityPreference!=="auto")this.hls.currentLevel=this.hls.levels.findIndex(l=>String(l.height)===this.qualityPreference);
         if (startTime > 0) this.video.currentTime = startTime;
         this.playAttachedStream(streamToken);
       });
       this.hls.on(window.Hls.Events.ERROR, (_, data) => {
-        if (data && data.fatal) {
-          this.failSource("Ошибка загрузки HLS-потока.");
+        if (streamToken === this.streamToken && data && data.fatal) {
+          this.failSource("Не удалось загрузить видео.");
         }
       });
     } else {
@@ -305,10 +376,23 @@ export class CinePlayer {
         this.pendingSeek = () => { this.video.currentTime = startTime; this.pendingSeek = null; };
         this.video.addEventListener("loadedmetadata", this.pendingSeek, { once: true });
       }
+      if(stream.type==='hls' && new URL(stream.url,location.href).pathname==='/proxy') {
+        const master=new URL(stream.url,location.href);master.searchParams.delete('quality');
+        fetch(master,{signal:this.loadController?.signal}).then(r=>r.text()).then(t=>{if(streamToken===this.streamToken)this.setQualities([...t.matchAll(/RESOLUTION=\d+x(\d+)/g)].map(m=>Number(m[1])))}).catch(()=>{});
+      }
       this.video.src = stream.url;
+      this.video.playbackRate = Number(this.speedSelect.value);
       this.video.load();
       this.playAttachedStream(streamToken);
     }
+  }
+
+  setQualities(heights) {
+    const unique=[...new Set(heights.filter(h=>h>0))].sort((a,b)=>b-a);
+    this.qualitySelect.replaceChildren(new Option('Авто','auto'));
+    for(const h of unique)this.qualitySelect.add(new Option(`${h}p`,String(h)));
+    this.qualitySelect.value=unique.some(h=>String(h)===this.qualityPreference)?this.qualityPreference:'auto';
+    this.qualitySelect.disabled=!unique.length;
   }
 
   playAttachedStream(token) {
@@ -317,7 +401,7 @@ export class CinePlayer {
       if (error.name === "NotAllowedError") {
         this.showStatus("Видео готовится. Нажмите ▶ для воспроизведения.");
       } else {
-        this.failSource("Браузер не смог воспроизвести этот источник.");
+        this.failSource("Не удалось воспроизвести видео.");
       }
     });
   }
@@ -329,8 +413,12 @@ export class CinePlayer {
       this.activeSourceIndex++;
       this.renderSources();
       this.attachStream(this.sources[this.activeSourceIndex], resumeAt);
+    } else if(!this.refreshAttempted) {
+      this.usedCachedSources = false;
+      invalidateStreams(this.playingMovie);
+      this.loadMedia(this.playingMovie,true,resumeAt);
     } else {
-      this.showStatus(message);
+      this.showPlaybackError(message);
     }
   }
 
@@ -343,6 +431,8 @@ export class CinePlayer {
 
   detachStream() {
     ++this.streamToken;
+    this.scrubbing=false;this.seekPreview=null;
+    clearTimeout(this.bufferTimer);
     clearTimeout(this.startTimer);
     this.video.pause();
     cancelAnimationFrame(this.subtitleFrame);
@@ -358,13 +448,19 @@ export class CinePlayer {
     cancelAnimationFrame(this.subtitleFrame);
     const tick = () => {
       this.syncSubtitleAt(this.video.currentTime);
+      const now=performance.now();
+      if(!this.lastTimePaint || now-this.lastTimePaint>=100){this.syncTimeUI();this.lastTimePaint=now;}
       if (!this.video.paused && !this.video.ended) this.subtitleFrame = requestAnimationFrame(tick);
     };
     tick();
   }
 
   close() {
+    for(const menu of this.selectMenus) menu.close(false);
     ++this.openToken;
+    ++this.selectionToken;
+    clearTimeout(this.idleTimer);
+    this.seasonController?.abort();
     this.loadController?.abort();
     this.detachStream();
     this.resetSubtitles();
@@ -391,7 +487,7 @@ export class CinePlayer {
 
   toggleFullscreen() {
     if (!document.fullscreenElement) {
-      this.container.requestFullscreen().catch(() => {});
+      this.container.requestFullscreen?.().catch(() => {});
     } else {
       document.exitFullscreen().catch(() => {});
     }
@@ -405,10 +501,15 @@ export class CinePlayer {
     }
   }
 
+  updateOffsetUI(){const label=document.getElementById('sub-offset-value');if(label)label.textContent=`${this.subtitleOffset>0?'+':''}${this.subtitleOffset.toFixed(1)} с`}
+
   syncTimeUI() {
-    const cur = this.video.currentTime || 0;
+    const cur = this.scrubbing ? this.seekPreview : this.video.currentTime || 0;
     const dur = this.video.duration || 0;
-    this.timeEl.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+    this.timeEl.textContent = `${formatPlaybackTime(cur)} / ${formatPlaybackTime(dur)}`;
+    this.timelineWrap.setAttribute("aria-valuemax",String(dur));
+    this.timelineWrap.setAttribute("aria-valuenow",String(cur));
+    this.timelineWrap.setAttribute("aria-valuetext",this.timeEl.textContent);
     const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
     this.timelineProgress.style.width = `${pct}%`;
   }
@@ -435,6 +536,7 @@ export class CinePlayer {
       this.cues.find((item) => effectiveTime >= item.start && effectiveTime <= item.end) || null;
 
     if (cue === this.activeCue) {
+      if(cue?.ru && this.activeWordEl)this.popoverSentenceRu.textContent=cue.ru;
       this.subtitleBox.classList.toggle("hidden", !cue);
       return;
     }
@@ -455,7 +557,7 @@ export class CinePlayer {
 
   renderCueWords(cue) {
     this.subtitleEnLine.innerHTML = "";
-    const tokens = cue.en.split(/(\s+)/);
+    const tokens = cue.en.replace(/[’‘]/g,"'").split(/(\s+)/);
 
     for (const token of tokens) {
       if (!token) continue;
@@ -505,6 +607,7 @@ export class CinePlayer {
   }
 
   async handleWordInspect(wordEl, word, cue, showContinueBtn) {
+    clearTimeout(this.popoverLeaveTimer);
     if (!this.activeWordEl) this.resumeAfterInspect = !this.video.paused;
     this.video.pause();
 
@@ -514,28 +617,31 @@ export class CinePlayer {
     this.activeWordEl = wordEl;
     wordEl.classList.add("active");
 
+    this.saveWordBtn.textContent="Сохранить слово";
     this.popoverWordEn.textContent = word;
-    this.popoverWordRu.textContent = "...";
+    const localWord = lookupLocalWord(word);
+    this.popoverWordRu.textContent = localWord || "Перевод…";
+    this.wakeControls();
     this.popoverSentenceRu.textContent = cue.ru || "Перевод предложения...";
-    this.popoverContinueBtn.classList.toggle("hidden", !showContinueBtn);
     this.popover.classList.remove("hidden");
 
     this.positionPopover(wordEl);
 
     const token = ++this.lookupToken;
-    const [wordRu, sentenceRu] = await Promise.all([
-      translateWord(word),
-      cue.ru ? Promise.resolve(cue.ru) : translateSentence(cue.en)
-    ]);
-
-    if (token !== this.lookupToken) return;
-
-    this.popoverWordRu.textContent = wordRu || "Перевод недоступен";
-    if (!cue.ru && sentenceRu) {
-      cue.ru = sentenceRu;
-    }
-    this.popoverSentenceRu.textContent = cue.ru || "Перевод предложения недоступен";
-    this.positionPopover(wordEl);
+    const showWord = async () => {
+      const translation = localWord || await translateWord(word);
+      if(token !== this.lookupToken) return;
+      this.popoverWordRu.textContent = translation || "Перевод недоступен";
+      this.positionPopover(wordEl);
+    };
+    const showSentence = async () => {
+      const translation = cue.ru || await translateSentence(cue.en);
+      if(token !== this.lookupToken) return;
+      if(translation) cue.ru = translation;
+      this.popoverSentenceRu.textContent = translation || "Перевод предложения недоступен";
+      this.positionPopover(wordEl);
+    };
+    await Promise.all([showWord(),showSentence()]);
   }
 
   positionPopover(wordEl) {
@@ -552,6 +658,7 @@ export class CinePlayer {
   }
 
   hidePopover() {
+    clearTimeout(this.popoverLeaveTimer);
     ++this.lookupToken;
     this.isTouchLocked = false;
     this.resumeAfterInspect = false;
@@ -566,6 +673,15 @@ export class CinePlayer {
     this.isTouchLocked = false;
     this.hidePopover();
     this.video.play().catch(() => {});
+    this.wakeControls();
+  }
+
+  showPlaybackError(text) {
+    this.showStatus(text);
+    const retry = document.createElement('button');
+    retry.type = 'button'; retry.className = 'playback-retry'; retry.textContent = 'Повторить';
+    retry.addEventListener('click', () => this.loadMedia(this.playingMovie, true));
+    this.statusEl.append(retry);
   }
 
   showStatus(text) {

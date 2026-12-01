@@ -1,3 +1,4 @@
+import { readCache, writeCache } from "./cache.js";
 import { MYMEMORY_API_URL } from "../config.js";
 
 /**
@@ -123,16 +124,19 @@ const LOCAL_DICT = {
   everyone: "все", someone: "кто-то", anyone: "кто угодно", nobody: "никто"
 };
 
-const apiCache = new Map();
+Object.assign(LOCAL_DICT,{"do not":"не делай / не", "does not":"не делает", "did not":"не сделал",cannot:"не могу / нельзя","will not":"не будет","is not":"не является / не","are not":"не являются / не","was not":"не был","were not":"не были","i am":"я","you are":"ты / вы","we are":"мы","they are":"они","i have":"у меня есть","you have":"у тебя есть","it is":"это","that is":"это","let us":"давайте",gonna:"собираюсь",wanna:"хочу",gotta:"надо",yeah:"да",nope:"нет",okay:"хорошо",alright:"ладно",actually:"на самом деле",probably:"вероятно",maybe:"может быть",really:"действительно",already:"уже",still:"всё ещё",yet:"ещё",though:"хотя",enough:"достаточно",stuff:"вещи / дела",thing:"вещь",guess:"предполагать",suppose:"полагать",huh:"а?",hey:"эй"});
+const apiCache = new Map(),pendingWords=new Map();
+const validTranslation=(text,word)=>typeof text==='string'&&/[а-яё]/i.test(text)&&text.trim().toLowerCase()!==word.toLowerCase()&&!/MYMEMORY|QUOTA|LIMIT EXCEEDED/i.test(text);
 
 /**
  * Генерирует варианты базовой формы слова, снимая стандартные английские окончания.
  */
 function getWordCandidates(rawWord) {
-  const clean = rawWord.toLowerCase().replace(/^[^a-z']+|[^a-z']+$/g, "");
+  const clean = rawWord.toLowerCase().replace(/[’‘]/g,"'").replace(/^[^a-z']+|[^a-z']+$/g, "");
   if (!clean) return [];
 
-  const candidates = [clean];
+  const contractions={"don't":"do not","doesn't":"does not","didn't":"did not","can't":"cannot","won't":"will not","isn't":"is not","aren't":"are not","wasn't":"was not","weren't":"were not","i'm":"i am","you're":"you are","we're":"we are","they're":"they are","i've":"i have","you've":"you have","it's":"it is","that's":"that is","let's":"let us"};
+  const candidates = [clean, contractions[clean]].filter(Boolean);
 
   // Удаление притяжательной формы ('s)
   if (clean.endsWith("'s")) {
@@ -192,45 +196,25 @@ export function lookupLocalWord(rawWord) {
       return LOCAL_DICT[candidate];
     }
   }
-  return null;
+  const cached=readCache(`word:v2:${String(rawWord).toLowerCase()}`);return validTranslation(cached,String(rawWord))?cached:null;
 }
 
 /**
  * Переводит слово: сначала за 0 мс из локального словаря,
  * затем (если редкое слово отсутствует) через MyMemory API с кэшированием в памяти.
  */
-export async function translateWord(rawWord) {
-  const clean = rawWord.toLowerCase().replace(/^[^a-z']+|[^a-z']+$/g, "");
-  if (!clean) return "—";
-
-  const localHit = lookupLocalWord(clean);
-  if (localHit) {
-    return localHit;
-  }
-
-  if (apiCache.has(clean)) {
-    return apiCache.get(clean);
-  }
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 3500);
-
-  try {
-    const url = `${MYMEMORY_API_URL}?q=${encodeURIComponent(clean)}&langpair=en|ru`;
-    const res = await fetch(url, { signal: controller.signal });
-    if (!res.ok) throw new Error("MyMemory error");
-
-    const data = await res.json();
-    const translated = data?.responseData?.translatedText;
-    if (translated && typeof translated === "string") {
-      const normalized = translated.trim().toLowerCase();
-      apiCache.set(clean, normalized);
-      return normalized;
-    }
-    return "перевод не найден";
-  } catch {
-    return "нет сети (словарь)";
-  } finally {
-    clearTimeout(timeout);
-  }
+export function translateWord(rawWord){
+ const clean=String(rawWord).toLowerCase().replace(/[’‘]/g,"'").replace(/^[^a-z']+|[^a-z']+$/g,'');
+ const local=lookupLocalWord(clean);if(local)return Promise.resolve(local);if(!clean)return Promise.resolve('Перевод недоступен');
+ if(pendingWords.has(clean))return pendingWords.get(clean);
+ const promise=translateRemote(clean).finally(()=>pendingWords.delete(clean));pendingWords.set(clean,promise);return promise;
+}
+async function translateRemote(clean){
+ if(apiCache.has(clean))return apiCache.get(clean);
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),3500);
+ try{const res=await fetch(`${MYMEMORY_API_URL}?q=${encodeURIComponent(clean)}&langpair=en|ru`,{signal:controller.signal});if(!res.ok)throw Error();const data=await res.json();
+ const candidates=[data?.responseData?.translatedText,...(Array.isArray(data.matches)?data.matches.filter(m=>String(m.segment||'').toLowerCase()===clean).sort((a,b)=>Number(b.quality||0)-Number(a.quality||0)).map(m=>m.translation):[])];
+ const text=candidates.find(t=>validTranslation(t,clean));if(!text)return 'Перевод не найден';
+ const normalized=text.trim();apiCache.set(clean,normalized);writeCache(`word:v2:${clean}`,normalized,30*86400000);return normalized;
+ }catch{return 'Перевод временно недоступен'}finally{clearTimeout(timeout)}
 }

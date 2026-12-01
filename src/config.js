@@ -1,15 +1,16 @@
-// Адрес HTTPS Node-сервера для GitHub Pages. Пусто — API на текущем сайте.
-// Сюда добавляется только публичный адрес, никогда API-ключи.
-export const API_BASE_URL = "";
-
-// Конфигурация приложения CineLevel
+// Lernish: статическое приложение. Публичные ключи видны посетителям.
+// Для секретного хранения Wyzie: задайте WYZIE_API_KEY в Worker и очистите его здесь.
+// Укажите URL СВОЕГО развёрнутого cloudflare-worker.js. Чужой прокси не подставляется.
+export const PROXY_WORKER_URL = "";
+export const MEDIA_PROXY_URL = PROXY_WORKER_URL || globalThis.LERNISH_PREVIEW_PROXY || "";
+// Проверенные прямые ссылки можно добавить в src/data/streams.json.
 
 export const TMDB_API_KEY = "b19784d9ddcb5c3115a1541bd3f4ab80";
 export const TMDB_BASE_URL = "https://api.themoviedb.org/3";
 export const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p/w500";
 export const TMDB_IMAGE_HIGH = "https://image.tmdb.org/t/p/w780";
 
-export const WYZIE_SUBS_URL = "https://sub.wyzie.ru/search";
+export const WYZIE_SUBS_URL = "https://sub.wyzie.io/search";
 export const WYZIE_API_KEY = "";
 export const MYMEMORY_API_URL = "https://api.mymemory.translated.net/get";
 

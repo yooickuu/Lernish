@@ -1,0 +1,63 @@
+import { FIREBASE_CONFIG, REQUIRE_ACCESS } from '../firebase-config.js';
+export const account={user:null,admin:false,access:{},favorites:[],words:[],avatar:'',error:'',ready:false};
+let sdk,auth,db,ready,unsubscribe,revision=0;
+const emit=()=>globalThis.dispatchEvent?.(new Event('lernish-account'));
+function guestRead(){try{const v=JSON.parse(localStorage.getItem('lernish:guest-library')||'{}');account.favorites=v.favorites||[];account.words=v.words||[];}catch{account.favorites=[];account.words=[];}}
+function guestWrite(){localStorage.setItem('lernish:guest-library',JSON.stringify({favorites:account.favorites,words:account.words}));}
+export function initAccount() {
+ if(ready)return ready;
+ guestRead();
+ ready=(async()=>{
+  const base='https://www.gstatic.com/firebasejs/12.6.0/';
+  const [app,a,f]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+  sdk={...a,...f};const instance=app.initializeApp(FIREBASE_CONFIG);auth=a.getAuth(instance);db=f.getFirestore(instance);
+  await new Promise(resolve=>a.onAuthStateChanged(auth,async user=>{
+   const version=++revision;unsubscribe?.();account.user=user;account.avatar='';account.admin=false;account.access={};account.error='';account.favorites=[];account.words=[];
+   if(user)try{
+    await f.setDoc(f.doc(db,'users',user.uid),{email:user.email.toLowerCase(),updatedAt:f.serverTimestamp()},{merge:true});
+    const [role,favorites,words,profile]=await Promise.all([f.getDoc(f.doc(db,'admins',user.email.toLowerCase())),f.getDocs(f.collection(db,'users',user.uid,'favorites')),f.getDocs(f.collection(db,'users',user.uid,'words')),f.getDoc(f.doc(db,'users',user.uid,'profile','main')).catch(()=>null)]);
+    if(version!==revision)return;
+    account.avatar=profile?.data()?.avatar||'';account.admin=user.emailVerified&&role.exists()&&role.data().enabled===true;account.favorites=favorites.docs.map(d=>d.data());account.words=words.docs.map(d=>d.data());
+    unsubscribe=f.onSnapshot(f.doc(db,'access',user.uid),snapshot=>{account.access=snapshot.exists()?snapshot.data():{};emit()},()=>{account.access={};account.error='Не удалось проверить доступ';emit()});
+   }catch{account.error='Не удалось загрузить профиль. Проверьте подключение или попробуйте позже.';}
+   else guestRead();
+   if(version!==revision)return;account.ready=true;emit();resolve();
+  }));
+ })().catch(()=>{account.error='Вход временно недоступен';account.ready=true;emit()});
+ return ready;
+}
+export async function signIn(email,password,register=false,nickname=''){await initAccount();if(!sdk)throw Error('Вход недоступен');const result=await (register?sdk.createUserWithEmailAndPassword:sdk.signInWithEmailAndPassword)(auth,email.trim(),password);if(register){await sdk.updateProfile(result.user,{displayName:nickname.trim().slice(0,40)});emit();await sdk.sendEmailVerification(result.user);}return result;}
+export async function signOut(){await initAccount();return sdk.signOut(auth);}
+export async function verifyEmail(){await initAccount();await sdk.sendEmailVerification(auth.currentUser);}
+export async function refreshAccount(){if(auth?.currentUser){await auth.currentUser.reload();await auth.currentUser.getIdToken(true);account.user=auth.currentUser;const role=await sdk.getDoc(sdk.doc(db,'admins',account.user.email.toLowerCase()));account.admin=account.user.emailVerified&&role.exists()&&role.data().enabled===true;emit();}}
+export async function resetPassword(email){await initAccount();return sdk.sendPasswordResetEmail(auth,email.trim());}
+export async function authHeaders(){await initAccount();return account.user?{Authorization:`Bearer ${await account.user.getIdToken()}`}:{ };}
+export function accessUntil(type){return account.access[type==='tv'?'tvUntil':'movieUntil']?.toMillis?.()||0;}
+export function canWatch(type){return !REQUIRE_ACCESS || Boolean(account.user?.emailVerified&&(account.admin||accessUntil(type)>Date.now()));}
+export const favoriteKey=m=>`${m.type||'movie'}-${m.tmdbId}`;
+// Update the UI immediately; serialize each item's writes and roll back failed saves.
+const mutations=new Map();
+function putLocal(collection,key,item){account[collection]=item?[item,...account[collection].filter(x=>x.key!==key)]:account[collection].filter(x=>x.key!==key)}
+function mutateLibrary(collection,key,item){
+ const user=account.user,id=`${user?.uid||'guest'}:${collection}:${key}`;
+ let state=mutations.get(id);if(!state){state={committed:account[collection].find(x=>x.key===key),version:0,queue:Promise.resolve()};mutations.set(id,state)}
+ const version=++state.version;putLocal(collection,key,item);emit();
+ const task=state.queue.then(async()=>{if(user){const ref=sdk.doc(db,'users',user.uid,collection,key);await(item?sdk.setDoc(ref,item):sdk.deleteDoc(ref))}else guestWrite();state.committed=item;});
+ state.queue=task.catch(()=>{});
+ return task.catch(error=>{if(version===state.version&&account.user?.uid===user?.uid){putLocal(collection,key,state.committed);emit()}throw error}).finally(()=>{if(version===state.version)mutations.delete(id)});
+}
+export async function toggleFavorite(movie){
+ const key=favoriteKey(movie),existing=account.favorites.some(x=>x.key===key);
+ const item={key,tmdbId:movie.tmdbId,type:movie.type||'movie',titleEn:movie.titleEn,poster:movie.poster||''};
+ await mutateLibrary('favorites',key,existing?null:item);return !existing;
+}
+export async function saveWord(item){
+ const word=String(item.word||'').trim().toLowerCase().slice(0,80);if(!word)return;
+ const key=encodeURIComponent(word),entry={key,word,translation:String(item.translation||'').slice(0,300),sentence:String(item.sentence||'').slice(0,1000),learned:false};
+ return mutateLibrary('words',key,entry);
+}
+export async function changeWord(key,remove=false){const item=account.words.find(x=>x.key===key);if(!item)return;return mutateLibrary('words',key,remove?null:{...item,learned:!item.learned})}
+export async function updateNickname(value){const name=value.trim();if(name.length<2||name.length>40)throw Error('Никнейм: от 2 до 40 символов.');await initAccount();if(!account.user)throw Error('Войдите в аккаунт');await sdk.updateProfile(account.user,{displayName:name});emit();}
+export async function firebaseContext(){await initAccount();if(!account.admin)throw Error('Недостаточно прав');return {sdk,db};}
+
+export async function updateAvatar(avatar){await initAccount();if(!account.user)throw Error('Войдите в аккаунт');if(avatar.length>100000)throw Error('Фотография слишком большая');await sdk.setDoc(sdk.doc(db,'users',account.user.uid,'profile','main'),{avatar});account.avatar=avatar;emit();}

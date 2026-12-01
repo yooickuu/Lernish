@@ -1,8 +1,15 @@
+import { prepareVideoStreams } from './services/streams.js';
+import { initMobileHeader } from './ui/mobile-header.js';
+import { createSearch } from './ui/search.js';
+import { brandAvatar } from './ui/avatar.js';
+import { initProfile } from './ui/profile.js';
+import { initAccount, account, favoriteKey, toggleFavorite, canWatch } from './services/account.js';
+import { formatDuration } from "./services/format.js";
 import { LEVELS } from "./config.js";
 import { createPosterPlaceholder, fetchMovieDetails } from "./services/tmdb.js";
-import { CinePlayer } from "./player/player.js";
+import { LernishPlayer } from "./player/player.js";
 
-const THEME_STORAGE_KEY = "cinelevel-theme";
+const THEME_STORAGE_KEY = "lernish-theme";
 
 const SVG_ICONS = {
   star: `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
@@ -13,6 +20,7 @@ const SVG_ICONS = {
 
 const state = {
   movies: [],
+  mediaType: "movie",
   selectedMovie: null
 };
 
@@ -40,10 +48,20 @@ const els = {
   modalWatchBtn: document.getElementById("modal-watch-btn")
 };
 
-const player = new CinePlayer();
+const player = new LernishPlayer();
+const makeSearch=()=>createSearch(()=>state.movies,openMovieIsland);
+document.querySelector('.brand-mark').replaceChildren(brandAvatar());
+document.querySelector('.header-actions').before(makeSearch());
+initMobileHeader();
+initProfile(saved => { const movie=state.movies.find(m=>favoriteKey(m)===favoriteKey(saved));if(movie)openMovieIsland(movie); });
+const favoriteBtn=document.getElementById('favorite-btn');
+function syncFavorite(){favoriteBtn.disabled=!account.ready;els.modalWatchBtn.disabled=!account.ready;els.modalWatchBtn.querySelector('span').textContent=account.ready?'Смотреть':'Проверяем вход…';const saved=Boolean(state.selectedMovie&&account.favorites.some(x=>x.key===favoriteKey(state.selectedMovie)));favoriteBtn.textContent=saved?'В избранном':'В избранное';favoriteBtn.classList.toggle('is-saved',saved);favoriteBtn.setAttribute('aria-pressed',String(saved));}
+favoriteBtn.onclick=async()=>{if(!state.selectedMovie)return;try{await toggleFavorite(state.selectedMovie)}catch{syncFavorite();favoriteBtn.title='Не удалось сохранить. Попробуйте ещё раз.'}};
+window.addEventListener('lernish-account',syncFavorite);
+let islandCloseTimer;
 
 function initTheme() {
-  const saved = localStorage.getItem(THEME_STORAGE_KEY);
+  const saved = (() => { try { return localStorage.getItem(THEME_STORAGE_KEY); } catch { return null; } })();
   const theme = saved === "light" || saved === "dark" ? saved : "dark";
   document.documentElement.setAttribute("data-theme", theme);
 }
@@ -52,7 +70,7 @@ function toggleTheme() {
   const current = document.documentElement.getAttribute("data-theme") || "dark";
   const next = current === "dark" ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", next);
-  localStorage.setItem(THEME_STORAGE_KEY, next);
+  try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch {}
 }
 
 function getLevelMeta(levelId) {
@@ -63,7 +81,7 @@ function createMovieCard(movie) {
   const card = document.createElement("button");
   card.type = "button";
   card.className = "movie-card";
-  card.setAttribute("aria-label", `${movie.titleRu} (${movie.year})`);
+  card.setAttribute("aria-label", `${movie.titleEn} (${movie.year})`);
 
   const posterBox = document.createElement("div");
   posterBox.className = "movie-poster-box";
@@ -71,7 +89,7 @@ function createMovieCard(movie) {
   const img = document.createElement("img");
   img.className = "movie-poster";
   img.src = movie.poster;
-  img.alt = movie.titleRu;
+  img.alt = movie.titleEn;
   img.loading = "lazy";
   img.addEventListener("error", () => {
     img.src = createPosterPlaceholder(movie.titleEn);
@@ -88,11 +106,11 @@ function createMovieCard(movie) {
 
   const title = document.createElement("h3");
   title.className = "movie-card-title";
-  title.textContent = movie.titleRu;
+  title.textContent = movie.titleEn;
 
   const meta = document.createElement("span");
   meta.className = "movie-card-meta";
-  meta.textContent = `${movie.year} · ${movie.titleEn}`;
+  meta.textContent = `${movie.year} · ${formatDuration(movie.runtimeMinutes || movie.duration)}`;
 
   body.append(title, meta);
   card.append(posterBox, body);
@@ -105,7 +123,7 @@ function renderCatalogRows() {
   els.levelsContainer.innerHTML = "";
 
   for (const level of LEVELS) {
-    const levelMovies = state.movies.filter((m) => m.level === level.id).slice(0, 10);
+    const levelMovies = state.movies.filter((m) => m.level === level.id && (m.type || "movie") === state.mediaType).slice(0, 10);
 
     const row = document.createElement("section");
     row.className = "level-row";
@@ -174,7 +192,7 @@ function renderCatalogRows() {
 
 function openLevelView(levelId) {
   const level = getLevelMeta(levelId);
-  const levelMovies = state.movies.filter((m) => m.level === level.id);
+  const levelMovies = state.movies.filter((m) => m.level === level.id && (m.type || "movie") === state.mediaType);
 
   els.levelViewTitle.textContent = level.title;
   els.levelViewBadge.textContent = level.cefr;
@@ -199,23 +217,29 @@ function closeLevelView() {
 }
 
 function renderIslandContent(movie) {
+  syncFavorite();
   const level = getLevelMeta(movie.level);
   els.modalLevelBadge.textContent = `${level.title} · ${level.cefr}`;
   els.modalRatingBadge.innerHTML = `${SVG_ICONS.star}<span>${movie.rating.toFixed(1)}</span>`;
-  els.modalTitleRu.textContent = movie.titleRu;
-  els.modalTitleEn.textContent = movie.titleEn;
+  els.modalTitleRu.textContent = movie.titleEn;
+  els.modalTitleEn.textContent = "";
+  els.modalTitleEn.classList.add("hidden");
   els.modalYear.textContent = String(movie.year);
-  els.modalDuration.textContent = movie.duration;
+  els.modalDuration.textContent = formatDuration(movie.runtimeMinutes || movie.duration);
   els.modalDescription.textContent = movie.description;
 
   els.modalPoster.src = movie.posterHigh || movie.poster;
-  els.modalPoster.alt = movie.titleRu;
+  els.modalPoster.alt = movie.titleEn;
   els.modalPoster.onerror = () => {
+    els.modalPoster.onerror = null;
     els.modalPoster.src = createPosterPlaceholder(movie.titleEn);
   };
 }
 
 async function openMovieIsland(movie) {
+  if(account.ready&&!account.user){window.dispatchEvent(new Event('lernish-auth-required'));return;}
+  clearTimeout(islandCloseTimer);
+  els.modalBackdrop.classList.remove("closing");
   state.selectedMovie = movie;
   renderIslandContent(movie);
 
@@ -223,6 +247,12 @@ async function openMovieIsland(movie) {
   els.modalBackdrop.setAttribute("aria-hidden", "false");
   document.body.classList.add("no-scroll");
 
+  clearTimeout(state.streamWarmTimer);
+  state.streamWarmTimer=setTimeout(()=>{
+    if(state.selectedMovie?.id!==movie.id || els.modalBackdrop.classList.contains('hidden') || !canWatch(movie.type))return;
+    const season=movie.seasons?.find(s=>s.season_number>0)?.season_number||1;
+    prepareVideoStreams(movie.type==='tv'?{...movie,season,episode:1}:movie);
+  },400);
   const enriched = await fetchMovieDetails(movie);
   if (state.selectedMovie && state.selectedMovie.id === movie.id) {
     state.selectedMovie = enriched;
@@ -231,16 +261,42 @@ async function openMovieIsland(movie) {
 }
 
 function closeMovieIsland() {
-  els.modalBackdrop.classList.add("hidden");
+  clearTimeout(state.streamWarmTimer);
+  els.modalBackdrop.classList.add("closing");
+  islandCloseTimer = setTimeout(() => { els.modalBackdrop.classList.add("hidden"); els.modalBackdrop.classList.remove("closing"); }, 180);
   els.modalBackdrop.setAttribute("aria-hidden", "true");
   document.body.classList.remove("no-scroll");
 }
 
 function bindUI() {
+  const tabs = [...document.querySelectorAll(".catalog-tab")];
+  const selectTab = tab => {
+    if(location.hash==='#profile')location.hash='home';
+    state.mediaType = tab.dataset.type;
+    for(const button of tabs) {
+      const active = button === tab;
+      button.classList.toggle("active",active);
+      button.setAttribute("aria-selected",String(active));
+      button.tabIndex = active ? 0 : -1;
+    }
+    closeLevelView();
+    renderCatalogRows();
+  };
+  for(const tab of tabs) {
+    tab.addEventListener("click",()=>selectTab(tab));
+    tab.addEventListener("keydown",event=>{
+      if(["ArrowLeft","ArrowRight"].includes(event.key)) {
+        event.preventDefault();
+        const other = tabs.find(t=>t!==tab); other.focus(); selectTab(other);
+      }
+    });
+  }
+
   els.themeToggleBtn.addEventListener("click", toggleTheme);
   els.levelBackBtn.addEventListener("click", closeLevelView);
   els.brandLogo.addEventListener("click", (e) => {
     e.preventDefault();
+    location.hash='home';
     closeLevelView();
   });
 
@@ -255,6 +311,7 @@ function bindUI() {
     if (!state.selectedMovie) return;
     const movieToPlay = state.selectedMovie;
     closeMovieIsland();
+    if(!canWatch(movieToPlay.type)){window.dispatchEvent(new Event('lernish-access-required'));return;}
     player.open(movieToPlay);
   });
 
@@ -268,10 +325,14 @@ function bindUI() {
 async function init() {
   initTheme();
   bindUI();
+  initAccount();
   try {
-    const res = await fetch("./src/data/movies.json");
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    state.movies = await res.json();
+    const lists = await Promise.all(["movies","series"].map(async name => {
+      const res = await fetch(new URL(`./data/${name}.json`,import.meta.url));
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }));
+    state.movies = lists.flat();
     renderCatalogRows();
   } catch (err) {
     els.levelsContainer.innerHTML = `<div style="padding: 28px; color: #ef4444;">Ошибка загрузки каталога (${err.message})</div>`;

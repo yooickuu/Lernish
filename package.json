@@ -1,19 +1,17 @@
 {
-  "name": "cinelevel",
+  "name": "lernish",
   "version": "1.0.0",
-  "description": "CineLevel — онлайн-кинотеатр для изучения английского языка по фильмам с интерактивными субтитрами",
+  "description": "Lernish — английский с фильмами и сериалами",
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "share": "ssh -o ExitOnForwardFailure=yes -R 80:localhost:8080 nokey@localhost.run",
-    "test": "node --test tests/core.test.js",
-    "build:pages": "node scripts/build-pages.mjs"
+    "share": "cloudflared tunnel --url http://127.0.0.1:8080 --no-autoupdate",
+    "test": "node --test tests/*.test.js",
+    "build:pages": "node scripts/build-pages.mjs",
+    "sync:series": "node scripts/sync-series.mjs"
   },
   "engines": {
     "node": ">=22.0.0"
   },
-  "dependencies": {
-    "@movie-web/providers": "^2.4.13",
-    "webtorrent": "^3.0.21"
-  }
+  "dependencies": {}
 }

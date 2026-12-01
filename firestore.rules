@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signed(){return request.auth != null;}
+  function owner(uid){return signed() && request.auth.uid == uid;}
+  function admin(){return signed() && request.auth.token.email_verified == true && exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower())) && get(/databases/$(database)/documents/admins/$(request.auth.token.email.lower())).data.enabled == true;}
+  match /admins/{email} { allow get: if signed() && request.auth.token.email.lower() == email; allow list, write: if false; }
+  match /users/{uid} {
+   allow get: if owner(uid) || admin();
+   allow list: if admin();
+   allow create, update: if owner(uid) && request.resource.data.keys().hasOnly(['email','updatedAt']) && request.resource.data.email == request.auth.token.email.lower() && request.resource.data.updatedAt == request.time;
+   allow delete: if false;
+   match /profile/{id} {
+    allow read, delete: if owner(uid);
+    allow create, update: if owner(uid) && id == 'main' && request.resource.data.keys().hasOnly(['avatar']) && request.resource.data.avatar is string && request.resource.data.avatar.size() <= 100000 && (request.resource.data.avatar == '' || request.resource.data.avatar.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+'));
+   }
+   match /favorites/{id} {
+    allow read, delete: if owner(uid);
+    allow create, update: if owner(uid) && request.resource.data.keys().hasOnly(['key','tmdbId','type','titleEn','poster']) && request.resource.data.key==id && request.resource.data.tmdbId is int && request.resource.data.type in ['movie','tv'] && request.resource.data.titleEn is string && request.resource.data.titleEn.size()<300 && request.resource.data.poster is string && request.resource.data.poster.size()<1000;
+   }
+   match /words/{id} {
+    allow read, delete: if owner(uid);
+    allow create, update: if owner(uid) && request.resource.data.keys().hasOnly(['key','word','translation','sentence','learned']) && request.resource.data.key==id && request.resource.data.word is string && request.resource.data.word.size()<=80 && request.resource.data.translation is string && request.resource.data.translation.size()<=300 && request.resource.data.sentence is string && request.resource.data.sentence.size()<=1000 && request.resource.data.learned is bool;
+   }
+  }
+  match /access/{uid} {
+   allow get: if owner(uid) || admin(); allow list: if admin();
+   allow create, update: if admin() && request.resource.data.keys().hasOnly(['email','movieUntil','tvUntil','updatedAt','updatedBy']) && request.resource.data.email == get(/databases/$(database)/documents/users/$(uid)).data.email && request.resource.data.movieUntil is timestamp && request.resource.data.tvUntil is timestamp && request.resource.data.updatedAt == request.time && request.resource.data.updatedBy == request.auth.uid;
+   allow delete: if false;
+  }
+ }
+}

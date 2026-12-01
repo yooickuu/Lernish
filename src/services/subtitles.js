@@ -1,8 +1,11 @@
-import { fetchApi } from "./api.js";
+import { authHeaders } from './account.js';
+import { readCache, writeCache, fetchTimed } from "./cache.js";
+import { resolveImdb } from "./tmdb.js";
+import { WYZIE_SUBS_URL, WYZIE_API_KEY, MEDIA_PROXY_URL as PROXY_WORKER_URL } from "../config.js";
 import { MYMEMORY_API_URL } from "../config.js";
 
-const subtitleCache = new Map();
 const sentenceCache = new Map();
+const pendingSentences = new Map();
 
 /**
  * Точно переводит таймкоды WebVTT и SRT (HH:MM:SS.mmm, HH:MM:SS,mmm, MM:SS.mmm) в секунды.
@@ -103,7 +106,7 @@ export function pairDualSubtitles(enCues, ruCues) {
       if (ruCue.start > enCue.end) break;
 
       const overlap = Math.min(enCue.end, ruCue.end) - Math.max(enCue.start, ruCue.start);
-      if (overlap > bestOverlap) {
+      if (overlap >= Math.min(enCue.end-enCue.start,ruCue.end-ruCue.start)*0.6 && overlap > bestOverlap) {
         bestOverlap = overlap;
         bestRu = ruCue;
       }
@@ -119,60 +122,91 @@ export function pairDualSubtitles(enCues, ruCues) {
 }
 
 /**
- * Загружает очищенные и закэшированные EN+RU субтитры строго по imdbId через /api/subtitles.
+ * Загружает очищенные и закэшированные EN+RU субтитры напрямую из Wyzie по IMDb ID и номеру эпизода.
  */
-export async function loadSubtitlesForMovie(movie, options = {}) {
-  if (!movie || !movie.tmdbId) return { cues: [], source: "" };
-
-  const cacheKey = String(movie.tmdbId);
-  if (subtitleCache.has(cacheKey)) {
-    return subtitleCache.get(cacheKey);
-  }
-
-  const params = new URLSearchParams({
-    tmdbId: String(movie.tmdbId)
-  });
-
+export function rankReleases(list) {
+  const score = s => {
+    const name = [s.release,s.releaseName,s.fileName,s.subtitleFileName,...(s.releases||[])].join(' ');
+    const flags = [...(s.match?.reasons||[]),...(s.quality?.flags||[])];
+    if(flags.some(f=>['wrong_episode','wrong_season','wrong_language','bad_timing','edition_mismatch'].includes(f)))return -1000;
+    return Number(s.match?.score||0)*3 + Number(s.rank?.score||0) + Number(s.quality?.score||0)
+      + (/web[ ._-]?dl|blu[ ._-]?ray/i.test(name)?20:0)
+      - (s.ai||s.machine?100:0) - (s.isHearingImpaired?5:0);
+  };
+  return [...list].filter(s=>score(s)>-1000).sort((a,b)=>score(b)-score(a));
+}
+export async function loadSubtitlesForMovie(movie, { signal, onEnglish } = {}) {
   try {
-    const data = await fetchApi(`/api/subtitles?${params.toString()}`, options);
-    let cues = [];
-
-    if (Array.isArray(data.cues) && data.cues.length) {
-      cues = data.cues.filter(c => Number.isFinite(c.start) && Number.isFinite(c.end) && c.end > c.start)
-        .map(c => ({ ...c, en: cleanSubtitleLine(c.en), ru: cleanSubtitleLine(c.ru) }));
-    } else {
-      const enCues = parseSubtitleText(data.enText || "");
-      const ruCues = parseSubtitleText(data.ruText || "");
-      cues = pairDualSubtitles(enCues, ruCues);
-    }
-
-    const result = {
-      cues,
-      source: data.source || (cues.length ? "EN+RU" : "Субтитры не найдены")
+    const imdbId = await resolveImdb(movie, { signal });
+    const key = `subs:v2:${imdbId}:${movie.season || 0}:${movie.episode || 0}`;
+    const cached = readCache(key);
+    if (cached) { onEnglish?.(cached.cues); return cached; }
+    const params = new URLSearchParams({ type:movie.type||"movie", id: imdbId, format: "srt,vtt", encoding: "utf-8", language: "en,ru", machine: "exclude" });
+    if(movie.videoFileName)params.set("video",movie.videoFileName);
+    if (movie.type === "tv") { params.set("season", movie.season); params.set("episode", movie.episode); }
+    if (!PROXY_WORKER_URL) params.set("key", WYZIE_API_KEY);
+    const base = PROXY_WORKER_URL ? `${PROXY_WORKER_URL.replace(/\/$/, "")}/subs` : WYZIE_SUBS_URL;
+    const response = await fetchTimed(`${base}?${params}`, { signal, headers:PROXY_WORKER_URL?await authHeaders():{} });
+    const data = JSON.parse(response.body);
+    const list = Array.isArray(data) ? data : data.subtitles || data.results || [];
+    const load = async languages => {
+      const candidates = rankReleases(list.filter(s=>languages.includes(String(s.language||s.lang||"").toLowerCase().split("-")[0]) && s.url));
+      for (const candidate of candidates.slice(0,2)) {
+        if(signal?.aborted) return [];
+        try {
+          const url = candidate.url.includes("/proxy?") && PROXY_WORKER_URL && new URL(candidate.url).origin===new URL(PROXY_WORKER_URL).origin ? candidate.url : PROXY_WORKER_URL ? `${PROXY_WORKER_URL.replace(/\/$/, "")}/proxy?url=${encodeURIComponent(candidate.url)}` : candidate.url;
+          const r = await fetchTimed(url, { signal }, 6000);
+          const cues = parseSubtitleText(r.body);
+          if(cues.length) return cues;
+        } catch { /* Следующий релиз того же языка. */ }
+      }
+      return [];
     };
-    if (cues.length && data.complete) subtitleCache.set(cacheKey, result);
+    let englishCues = [];
+    const [en,ru] = await Promise.all([
+      load(["en","eng"]).then(cues=>{
+        englishCues=pairDualSubtitles(cues,[]);
+        if(cues.length&&!signal?.aborted){
+          writeCache(key,{cues:englishCues,source:"Субтитры"},30*60000);
+          onEnglish?.(englishCues);
+        }
+        return cues;
+      }),
+      load(["ru","rus"])
+    ]);
+    // Keep cue identities: a late Russian download must not close the word popover.
+    const paired=pairDualSubtitles(en,ru);
+    englishCues.forEach((cue,i)=>{cue.ru=paired[i].ru});
+    const result = { cues:englishCues,source:en.length ? "Субтитры" : "Субтитры недоступны" };
+    if(result.cues.length&&!signal?.aborted) writeCache(key,result,ru.length ? 7*86400000 : 30*60000);
     return result;
-  } catch (error) {
-    return { cues: [], source: error.message };
-  }
+  } catch { return { cues:[],source:"Субтитры недоступны" }; }
 }
 
 /**
  * Резервный перевод целого предложения, если русская дорожка отсутствует.
  */
-export async function translateSentence(sentence) {
+export function translateSentence(sentence) {
+  const key = (sentence || '').trim();
+  if (pendingSentences.has(key)) return pendingSentences.get(key);
+  const pending = translateSentenceOnce(key).finally(() => pendingSentences.delete(key));
+  pendingSentences.set(key, pending);
+  return pending;
+}
+async function translateSentenceOnce(sentence) {
   const clean = (sentence || "").trim();
   if (!clean) return "";
   if (sentenceCache.has(clean)) return sentenceCache.get(clean);
+  const stored = readCache(`sentence:v2:${clean}`);
+  if(stored) return stored;
 
   try {
     const url = `${MYMEMORY_API_URL}?q=${encodeURIComponent(clean)}&langpair=en|ru`;
-    const res = await fetch(url);
-    if (!res.ok) return "";
-    const data = await res.json();
+    const res = await fetchTimed(url, {}, 5000);
+    const data = JSON.parse(res.body);
     const text = data?.responseData?.translatedText?.trim() || "";
-    if (text) sentenceCache.set(clean, text);
-    return text;
+    if (text && /[а-яё]/i.test(text) && text.toLowerCase()!==clean.toLowerCase()) { sentenceCache.set(clean, text); writeCache(`sentence:v2:${clean}`,text,30*86400000); }
+    return /[а-яё]/i.test(text)?text:"";
   } catch {
     return "";
   }

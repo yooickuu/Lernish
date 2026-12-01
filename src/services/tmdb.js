@@ -1,12 +1,12 @@
 import { TMDB_API_KEY, TMDB_BASE_URL, TMDB_IMAGE_BASE, TMDB_IMAGE_HIGH } from "../config.js";
 
-const tmdbCache = new Map();
+import { readCache, writeCache, fetchTimed } from "./cache.js";
 
 /**
  * Создаёт SVG-заглушку постера на случай, если изображение недоступно.
  */
 export function createPosterPlaceholder(title) {
-  const safeTitle = String(title || "CineLevel")
+  const safeTitle = String(title || "Lernish")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -28,47 +28,37 @@ export function createPosterPlaceholder(title) {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
-/**
- * Подтягивает актуальные метаданные и постер с TMDB API по tmdbId.
- * При отсутствии сети или ошибке возвращает локальные данные фильма.
- */
-export async function fetchMovieDetails(movie) {
-  if (!movie || !movie.tmdbId) return movie;
-
-  if (tmdbCache.has(movie.tmdbId)) {
-    return { ...movie, ...tmdbCache.get(movie.tmdbId) };
-  }
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 3500);
-
+export async function tmdbRequest(route, { signal } = {}) {
+  const cacheKey = `tmdb:en:${route}`;
+  const cached = readCache(cacheKey);
+  if (cached) return cached;
+  const separator = route.includes("?") ? "&" : "?";
+  const response = await fetchTimed(`${TMDB_BASE_URL}/${route}${separator}api_key=${TMDB_API_KEY}&language=en-US`, { signal });
+  return writeCache(cacheKey, JSON.parse(response.body), 7 * 86400000);
+}
+export async function fetchMovieDetails(movie, options = {}) {
+  if (!movie?.tmdbId) return movie;
   try {
-    const url = `${TMDB_BASE_URL}/movie/${movie.tmdbId}?api_key=${TMDB_API_KEY}&language=ru-RU`;
-    const response = await fetch(url, { signal: controller.signal });
-    if (!response.ok) {
-      throw new Error(`TMDB HTTP ${response.status}`);
-    }
-
-    const data = await response.json();
-    const enriched = {
+    const type = movie.type === "tv" ? "tv" : "movie";
+    const data = await tmdbRequest(`${type}/${movie.tmdbId}?append_to_response=external_ids`, options);
+    return { ...movie, type,
+      titleEn: data.title || data.name || movie.titleEn,
       poster: data.poster_path ? `${TMDB_IMAGE_BASE}${data.poster_path}` : movie.poster,
       posterHigh: data.poster_path ? `${TMDB_IMAGE_HIGH}${data.poster_path}` : movie.poster,
-      description: data.overview && data.overview.trim().length > 20 ? data.overview : movie.description,
-      rating: typeof data.vote_average === "number" && data.vote_average > 0
-        ? Number(data.vote_average.toFixed(1))
-        : movie.rating,
-      duration: data.runtime ? `${data.runtime} мин` : movie.duration,
-      imdbId: data.imdb_id || movie.imdbId || null
+      description: data.overview || movie.description,
+      runtimeMinutes: data.runtime || data.episode_run_time?.[0] || movie.runtimeMinutes || parseInt(movie.duration) || 0,
+      imdbId: data.imdb_id || data.external_ids?.imdb_id || movie.imdbId || "",
+      seasons: data.seasons?.filter(s => s.season_number > 0 && s.episode_count > 0) || movie.seasons
     };
-
-    tmdbCache.set(movie.tmdbId, enriched);
-    return { ...movie, ...enriched };
-  } catch {
-    return {
-      ...movie,
-      posterHigh: movie.poster
-    };
-  } finally {
-    clearTimeout(timeout);
-  }
+  } catch { return movie; }
+}
+export async function resolveImdb(movie, options = {}) {
+  if (movie.imdbId) return movie.imdbId;
+  const data = await tmdbRequest(`${movie.type === "tv" ? "tv" : "movie"}/${movie.tmdbId}/external_ids`, options);
+  if (!/^tt\d+$/.test(data.imdb_id || "")) throw new Error("Не найдены данные фильма");
+  return data.imdb_id;
+}
+export async function loadSeason(movie, season, options = {}) {
+  const data = await tmdbRequest(`tv/${movie.tmdbId}/season/${season}`, options);
+  return (data.episodes || []).map(e=>({...e,seasonTmdbId:data.id})).filter(e => e.episode_number > 0 && (!e.air_date || e.air_date <= new Date().toISOString().slice(0,10)));
 }
