@@ -1,0 +1,3362 @@
+[
+  {
+    "catalogQuery": "Peppa Pig",
+    "id": "tv-12225",
+    "type": "tv",
+    "tmdbId": 12225,
+    "imdbId": "tt0426769",
+    "level": "beginner",
+    "titleRu": "Свинка Пеппа",
+    "titleEn": "Peppa Pig",
+    "year": 2004,
+    "runtimeMinutes": 5,
+    "duration": 5,
+    "rating": 6.5,
+    "poster": "https://image.tmdb.org/t/p/w500/to20QQNaDy03E8ir5GiY0T0MYSt.jpg",
+    "description": "Peppa Pig is an energetic piggy who lives with Mummy, Daddy, and little brother George. She loves to jump in mud puddles and make loud snorting noises.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 52,
+        "air_date": "2004-05-31"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 52,
+        "air_date": "2006-09-04"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 52,
+        "air_date": "2009-05-04"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 52,
+        "air_date": "2011-05-23"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 52,
+        "air_date": "2016-10-24"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 52,
+        "air_date": "2019-02-03"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 65,
+        "air_date": "2021-03-08"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 52,
+        "air_date": "2023-09-04"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 63,
+        "air_date": null
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Bluey",
+    "id": "tv-82728",
+    "type": "tv",
+    "tmdbId": 82728,
+    "imdbId": "tt7678620",
+    "level": "beginner",
+    "titleRu": "Блуи",
+    "titleEn": "Bluey",
+    "year": 2018,
+    "runtimeMinutes": 7,
+    "duration": 7,
+    "rating": 8.6,
+    "poster": "https://image.tmdb.org/t/p/w500/2N7U3guYU3eHsJx8yiD061NLelo.jpg",
+    "description": "Bluey is an inexhaustible six year-old Blue Heeler dog, who loves to play and turns everyday family life into extraordinary adventures, developing her imagination as well as her mental, physical and emotional resilience.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Series 1",
+        "episode_count": 52,
+        "air_date": "2018-10-01"
+      },
+      {
+        "season_number": 2,
+        "name": "Series 2",
+        "episode_count": 52,
+        "air_date": "2020-03-17"
+      },
+      {
+        "season_number": 3,
+        "name": "Series 3",
+        "episode_count": 49,
+        "air_date": "2021-09-05"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Dora the Explorer",
+    "id": "tv-79",
+    "type": "tv",
+    "tmdbId": 79,
+    "imdbId": "tt0235917",
+    "level": "beginner",
+    "titleRu": "Даша-путешественница",
+    "titleEn": "Dora the Explorer",
+    "year": 2000,
+    "runtimeMinutes": 30,
+    "duration": 30,
+    "rating": 6.2,
+    "poster": "https://image.tmdb.org/t/p/w500/iaJNOSpEQgU4yePsbcC6yxneRNF.jpg",
+    "description": "A young girl named Dora goes on adventures with her red boot-wearing monkey named Boots.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 25,
+        "air_date": "2000-08-14"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 26,
+        "air_date": "2002-02-13"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 21,
+        "air_date": "2003-10-06"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 27,
+        "air_date": "2004-09-24"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 22,
+        "air_date": "2008-09-15"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 18,
+        "air_date": "2010-11-05"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 19,
+        "air_date": "2012-03-16"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 20,
+        "air_date": "2013-03-18"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Pocoyo",
+    "id": "tv-2437",
+    "type": "tv",
+    "tmdbId": 2437,
+    "imdbId": "tt0487849",
+    "level": "beginner",
+    "titleRu": "Покойо",
+    "titleEn": "Pocoyo",
+    "year": 2005,
+    "runtimeMinutes": 7,
+    "duration": 7,
+    "rating": 0,
+    "poster": "https://image.tmdb.org/t/p/w500/teyxg8Dmx2Wwk8ocMiqkv3OHBHe.jpg",
+    "description": "Pocoyo, the curious toddler dressed all in blue, joins Pato the yellow duck, Elly the pink elephant, Loula the dog, Sleepy Bird and many others in learning new things and having fun.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 52,
+        "air_date": "2005-05-10"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 55,
+        "air_date": "2006-08-07"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 52,
+        "air_date": "2010-07-03"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 53,
+        "air_date": "2016-11-25"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 52,
+        "air_date": "2024-07-22"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Ben and Holly’s Little Kingdom",
+    "id": "tv-32388",
+    "type": "tv",
+    "tmdbId": 32388,
+    "imdbId": "tt1436544",
+    "level": "beginner",
+    "titleRu": "Маленькое королевство Бена и Холли",
+    "titleEn": "Ben & Holly's Little Kingdom",
+    "year": 2009,
+    "runtimeMinutes": 11,
+    "duration": 11,
+    "rating": 6.1,
+    "poster": "https://image.tmdb.org/t/p/w500/iJfBAzPNojxE3LTcUhrev7TR0eH.jpg",
+    "description": "The friendship between fairy princess Holly and Ben Elf in an enchanted magical kingdom of elves and fairies.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 52,
+        "air_date": "2009-04-06"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 52,
+        "air_date": "2012-07-02"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Sarah & Duck",
+    "id": "tv-46866",
+    "type": "tv",
+    "tmdbId": 46866,
+    "imdbId": "tt3070014",
+    "level": "beginner",
+    "titleRu": "Sarah & Duck",
+    "titleEn": "Sarah & Duck",
+    "year": 2013,
+    "runtimeMinutes": 13,
+    "duration": 13,
+    "rating": 7.8,
+    "poster": "https://image.tmdb.org/t/p/w500/u4SwnXjUFDiyRPPBc4st9TGQefm.jpg",
+    "description": "Sarah is a 7-year-old girl with big eyes and a green hat. She lives with her best friend, a quacky, slightly manic fowl appropriately named Duck. Each episode features the pair setting out on simple but exciting adventures as they explore the world in their own imaginative way.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 40,
+        "air_date": "2013-02-18"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 40,
+        "air_date": "2014-08-11"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 40,
+        "air_date": "2016-10-18"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Hey Duggee",
+    "id": "tv-74280",
+    "type": "tv",
+    "tmdbId": 74280,
+    "imdbId": "tt4291050",
+    "level": "beginner",
+    "titleRu": "Hey Duggee",
+    "titleEn": "Hey Duggee",
+    "year": 2014,
+    "runtimeMinutes": 7,
+    "duration": 7,
+    "rating": 8.3,
+    "poster": "https://image.tmdb.org/t/p/w500/qh05P3y8t7ALIp1g19kdOv6Con6.jpg",
+    "description": "Animated preschool series about a clubhouse that is run by a big dog called Duggee.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 52,
+        "air_date": "2014-12-17"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 52,
+        "air_date": "2016-09-26"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 52,
+        "air_date": "2019-03-04"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 40,
+        "air_date": "2022-09-05"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 20,
+        "air_date": "2024-06-28"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Mickey Mouse Clubhouse",
+    "id": "tv-3934",
+    "type": "tv",
+    "tmdbId": 3934,
+    "imdbId": "tt0784896",
+    "level": "beginner",
+    "titleRu": "Клуб Микки Мауса",
+    "titleEn": "Mickey Mouse Clubhouse",
+    "year": 2006,
+    "runtimeMinutes": 50,
+    "duration": 50,
+    "rating": 6.8,
+    "poster": "https://image.tmdb.org/t/p/w500/gHtEhlAZHxMawOiPq7JoKwkmETQ.jpg",
+    "description": "Mickey and his friends Minnie, Donald, Pluto, Daisy, Goofy, Pete, Clarabelle and more go on fun and educational adventures.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 26,
+        "air_date": "2006-05-05"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 39,
+        "air_date": "2008-01-26"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 32,
+        "air_date": "2010-02-27"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 26,
+        "air_date": "2012-11-05"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Extra",
+    "id": "tv-3791",
+    "type": "tv",
+    "tmdbId": 3791,
+    "imdbId": "tt0934648",
+    "level": "elementary",
+    "titleRu": "Английский с экстра удовольствием",
+    "titleEn": "extr@ English",
+    "year": 2002,
+    "runtimeMinutes": 24,
+    "duration": 24,
+    "rating": 8.6,
+    "poster": "https://image.tmdb.org/t/p/w500/7sNXMsnX90UVPKqO2mRA8kSun1D.jpg",
+    "description": "extr@ is a language education television series scripted in the format of a Friends-esque sitcom which was in production from 2002 to 2004, and is mainly marketed to the instructional television market for middle school and high school language classes. Four versions were made, each in a different language; English, French, German, and Spanish.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 30,
+        "air_date": "2002-01-01"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Phineas and Ferb",
+    "id": "tv-1877",
+    "type": "tv",
+    "tmdbId": 1877,
+    "imdbId": "tt0852863",
+    "level": "elementary",
+    "titleRu": "Финес и Ферб",
+    "titleEn": "Phineas and Ferb",
+    "year": 2007,
+    "runtimeMinutes": 12,
+    "duration": 12,
+    "rating": 7.9,
+    "poster": "https://image.tmdb.org/t/p/w500/4lhRkyi8iczcebgK3fJJrtPqPIQ.jpg",
+    "description": "Each day, two kindhearted suburban stepbrothers on summer vacation embark on some grand new project, which annoys their controlling sister, Candace, who tries to bust them. Meanwhile, their pet platypus plots against evil Dr. Doofenshmirtz.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 47,
+        "air_date": "2007-08-17"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 66,
+        "air_date": "2009-02-19"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 62,
+        "air_date": "2011-03-04"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 48,
+        "air_date": "2012-12-07"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 38,
+        "air_date": "2025-05-26"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 2,
+        "air_date": "2026-10-06"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Arthur",
+    "id": "tv-2153",
+    "type": "tv",
+    "tmdbId": 2153,
+    "imdbId": "tt0169414",
+    "level": "elementary",
+    "titleRu": "Артур",
+    "titleEn": "Arthur",
+    "year": 1996,
+    "runtimeMinutes": 13,
+    "duration": 13,
+    "rating": 7,
+    "poster": "https://image.tmdb.org/t/p/w500/nYN8okmcsmhd4bGVcqifZ5OCumB.jpg",
+    "description": "The show revolves around the lives of 8-year-old Arthur Read, an anthropomorphic aardvark, his friends and family, and their daily interactions with each other.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 60,
+        "air_date": "1996-10-07"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 40,
+        "air_date": "1997-10-20"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 30,
+        "air_date": "1998-11-16"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 20,
+        "air_date": "1999-10-04"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 20,
+        "air_date": "2000-09-25"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 20,
+        "air_date": "2001-09-24"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 18,
+        "air_date": "2002-10-08"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 19,
+        "air_date": "2003-09-15"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 20,
+        "air_date": "2004-12-27"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 19,
+        "air_date": "2006-05-15"
+      },
+      {
+        "season_number": 11,
+        "name": "Season 11",
+        "episode_count": 19,
+        "air_date": "2007-06-25"
+      },
+      {
+        "season_number": 12,
+        "name": "Season 12",
+        "episode_count": 20,
+        "air_date": "2008-10-06"
+      },
+      {
+        "season_number": 13,
+        "name": "Season 13",
+        "episode_count": 19,
+        "air_date": "2009-10-12"
+      },
+      {
+        "season_number": 14,
+        "name": "Season 14",
+        "episode_count": 20,
+        "air_date": "2010-10-11"
+      },
+      {
+        "season_number": 15,
+        "name": "Season 15",
+        "episode_count": 19,
+        "air_date": "2011-10-10"
+      },
+      {
+        "season_number": 16,
+        "name": "Season 16",
+        "episode_count": 19,
+        "air_date": "2012-10-15"
+      },
+      {
+        "season_number": 17,
+        "name": "Season 17",
+        "episode_count": 20,
+        "air_date": "2013-11-11"
+      },
+      {
+        "season_number": 18,
+        "name": "Season 18",
+        "episode_count": 19,
+        "air_date": "2014-09-29"
+      },
+      {
+        "season_number": 19,
+        "name": "Season 19",
+        "episode_count": 19,
+        "air_date": "2015-06-02"
+      },
+      {
+        "season_number": 20,
+        "name": "Season 20",
+        "episode_count": 14,
+        "air_date": "2016-10-10"
+      },
+      {
+        "season_number": 21,
+        "name": "Season 21",
+        "episode_count": 13,
+        "air_date": "2017-10-24"
+      },
+      {
+        "season_number": 22,
+        "name": "Season 22",
+        "episode_count": 8,
+        "air_date": "2019-05-13"
+      },
+      {
+        "season_number": 23,
+        "name": "Season 23",
+        "episode_count": 5,
+        "air_date": "2019-09-30"
+      },
+      {
+        "season_number": 24,
+        "name": "Season 24",
+        "episode_count": 5,
+        "air_date": "2021-03-08"
+      },
+      {
+        "season_number": 25,
+        "name": "Season 25",
+        "episode_count": 8,
+        "air_date": "2022-02-21"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "The Magic School Bus",
+    "id": "tv-7248",
+    "type": "tv",
+    "tmdbId": 7248,
+    "imdbId": "tt0108847",
+    "level": "elementary",
+    "titleRu": "Волшебный Школьный Автобус",
+    "titleEn": "The Magic School Bus",
+    "year": 1994,
+    "runtimeMinutes": 25,
+    "duration": 25,
+    "rating": 7.6,
+    "poster": "https://image.tmdb.org/t/p/w500/3A70wxUpplD4V3IcL8WmNFBgAbV.jpg",
+    "description": "An eccentric schoolteacher takes her class on wondrous educational field trips with the help of a magical school bus.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 13,
+        "air_date": "1994-09-10"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 13,
+        "air_date": "1995-09-09"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 13,
+        "air_date": "1996-09-14"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 13,
+        "air_date": "1997-09-13"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "SpongeBob SquarePants",
+    "id": "tv-387",
+    "type": "tv",
+    "tmdbId": 387,
+    "imdbId": "tt0206512",
+    "level": "elementary",
+    "titleRu": "Губка Боб Квадратные Штаны",
+    "titleEn": "SpongeBob SquarePants",
+    "year": 1999,
+    "runtimeMinutes": 11,
+    "duration": 11,
+    "rating": 7.7,
+    "poster": "https://image.tmdb.org/t/p/w500/nm6f8EP0IUqGPEnDxacTAnoW6hC.jpg",
+    "description": "Deep down in the Pacific Ocean in the subterranean city of Bikini Bottom lives a square yellow sponge named SpongeBob SquarePants. SpongeBob lives in a pineapple with his pet snail, Gary, loves his job as a fry cook at the Krusty Krab, and has a knack for getting into all kinds of trouble without really trying. When he's not getting on the nerves of his cranky next door neighbor Squidward, SpongeBob can usually be found smack in the middle of all sorts of strange situations with his best buddy, the simple yet lovable starfish, Patrick, or his thrill-seeking surfer-girl squirrel pal, Sandy Cheeks.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 41,
+        "air_date": "1999-05-01"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 36,
+        "air_date": "2000-10-26"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 40,
+        "air_date": "2002-01-21"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 40,
+        "air_date": "2005-05-06"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 36,
+        "air_date": "2007-04-13"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 47,
+        "air_date": "2008-03-03"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 52,
+        "air_date": "2009-07-19"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 52,
+        "air_date": "2011-03-26"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 47,
+        "air_date": "2012-10-27"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 20,
+        "air_date": "2017-02-25"
+      },
+      {
+        "season_number": 11,
+        "name": "Season 11",
+        "episode_count": 51,
+        "air_date": "2017-09-23"
+      },
+      {
+        "season_number": 12,
+        "name": "Season 12",
+        "episode_count": 35,
+        "air_date": "2019-01-12"
+      },
+      {
+        "season_number": 13,
+        "name": "Season 13",
+        "episode_count": 64,
+        "air_date": "2020-10-22"
+      },
+      {
+        "season_number": 14,
+        "name": "Season 14",
+        "episode_count": 23,
+        "air_date": "2023-11-02"
+      },
+      {
+        "season_number": 15,
+        "name": "Season 15",
+        "episode_count": 24,
+        "air_date": "2024-12-03"
+      },
+      {
+        "season_number": 16,
+        "name": "Season 16",
+        "episode_count": 22,
+        "air_date": "2025-06-26"
+      },
+      {
+        "season_number": 17,
+        "name": "Season 17",
+        "episode_count": 26,
+        "air_date": "2026-06-12"
+      },
+      {
+        "season_number": 18,
+        "name": "Season 18",
+        "episode_count": 5,
+        "air_date": "2026-11-27"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Adventure Time",
+    "id": "tv-15260",
+    "type": "tv",
+    "tmdbId": 15260,
+    "imdbId": "tt1305826",
+    "level": "elementary",
+    "titleRu": "Время приключений",
+    "titleEn": "Adventure Time",
+    "year": 2010,
+    "runtimeMinutes": 11,
+    "duration": 11,
+    "rating": 8.5,
+    "poster": "https://image.tmdb.org/t/p/w500/wq2n0OLK4dL1eZBORliFMvIR6qf.jpg",
+    "description": "Young Finn and his shape-shifting dog buddy, Jake, go on a series of surreal adventures as they journey through the postapocalyptic Land of Ooo.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 26,
+        "air_date": "2010-04-05"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 26,
+        "air_date": "2010-10-11"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 26,
+        "air_date": "2011-07-11"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 26,
+        "air_date": "2012-04-02"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 52,
+        "air_date": "2012-11-12"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 43,
+        "air_date": "2014-04-21"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 26,
+        "air_date": "2015-11-02"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 27,
+        "air_date": "2016-03-26"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 14,
+        "air_date": "2017-04-21"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 13,
+        "air_date": "2017-09-17"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "We Bare Bears",
+    "id": "tv-63401",
+    "type": "tv",
+    "tmdbId": 63401,
+    "imdbId": "tt4839610",
+    "level": "elementary",
+    "titleRu": "Вся правда о медведях",
+    "titleEn": "We Bare Bears",
+    "year": 2015,
+    "runtimeMinutes": 11,
+    "duration": 11,
+    "rating": 7.7,
+    "poster": "https://image.tmdb.org/t/p/w500/5GcxIRFayG7g8cxUbYMNfeQd6LQ.jpg",
+    "description": "Three brother bears awkwardly attempt to find their place in civilized  society, whether they're looking for food, trying to make human friends,  or scheming to become famous on the internet. Grizzly, Panda and Ice  Bear stack atop one another when they leave their cave and explore the  hipster environs of the San Francisco Bay Area, and it's clear the  siblings have a lot to learn about a technologically driven world. By  their side on many adventures are best friend Chloe (the only human  character in the cast), fame-obsessed panda Nom Nom, and Charlie, aka  Bigfoot.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 25,
+        "air_date": "2015-08-24"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 23,
+        "air_date": "2016-02-11"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 47,
+        "air_date": "2017-04-03"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 43,
+        "air_date": "2018-07-30"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Hilda",
+    "id": "tv-82456",
+    "type": "tv",
+    "tmdbId": 82456,
+    "imdbId": "tt6385540",
+    "level": "elementary",
+    "titleRu": "Хильда",
+    "titleEn": "Hilda",
+    "year": 2018,
+    "runtimeMinutes": 27,
+    "duration": 27,
+    "rating": 8.4,
+    "poster": "https://image.tmdb.org/t/p/w500/4UsFbBjEhoOuYILSbMMG5p8c3k8.jpg",
+    "description": "Fearless, free-spirited Hilda finds new friends, adventure and magical creatures when she leaves her enchanted forest home and journeys to the city.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 13,
+        "air_date": "2018-09-21"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 13,
+        "air_date": "2020-12-14"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 8,
+        "air_date": "2023-12-07"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Friends",
+    "id": "tv-1668",
+    "type": "tv",
+    "tmdbId": 1668,
+    "imdbId": "tt0108778",
+    "level": "pre-intermediate",
+    "titleRu": "Друзья",
+    "titleEn": "Friends",
+    "year": 1994,
+    "runtimeMinutes": 48,
+    "duration": 48,
+    "rating": 8.4,
+    "poster": "https://image.tmdb.org/t/p/w500/zBOs8S3UOHyWLzOl9gF8lknBxlL.jpg",
+    "description": "Six young people from New York City, on their own and struggling to survive in the real world, find the companionship, comfort and support they get from each other to be the perfect antidote to the pressures of life.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 24,
+        "air_date": "1994-09-22"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 24,
+        "air_date": "1995-09-21"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 25,
+        "air_date": "1996-09-16"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 23,
+        "air_date": "1997-09-25"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 23,
+        "air_date": "1998-09-24"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 23,
+        "air_date": "1999-09-23"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 23,
+        "air_date": "2000-10-12"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 23,
+        "air_date": "2001-09-27"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 23,
+        "air_date": "2002-09-26"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 17,
+        "air_date": "2003-09-25"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "How I Met Your Mother",
+    "id": "tv-1100",
+    "type": "tv",
+    "tmdbId": 1100,
+    "imdbId": "tt0460649",
+    "level": "pre-intermediate",
+    "titleRu": "Как я встретил вашу маму",
+    "titleEn": "How I Met Your Mother",
+    "year": 2005,
+    "runtimeMinutes": 22,
+    "duration": 22,
+    "rating": 8.1,
+    "poster": "https://image.tmdb.org/t/p/w500/bcd5s6VHINRMEnnt4zXtd3m1GCO.jpg",
+    "description": "A father recounts to his children - through a series of flashbacks - the journey he and his four best friends took leading up to him meeting their mother.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 22,
+        "air_date": "2005-09-19"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 22,
+        "air_date": "2006-09-18"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 20,
+        "air_date": "2007-09-24"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 24,
+        "air_date": "2008-09-22"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 24,
+        "air_date": "2009-09-21"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 24,
+        "air_date": "2010-09-20"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 24,
+        "air_date": "2011-09-19"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 24,
+        "air_date": "2012-09-24"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 24,
+        "air_date": "2013-09-23"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Modern Family",
+    "id": "tv-1421",
+    "type": "tv",
+    "tmdbId": 1421,
+    "imdbId": "tt1442437",
+    "level": "pre-intermediate",
+    "titleRu": "Американская семейка",
+    "titleEn": "Modern Family",
+    "year": 2009,
+    "runtimeMinutes": 22,
+    "duration": 22,
+    "rating": 7.9,
+    "poster": "https://image.tmdb.org/t/p/w500/tbTOeLXT56sywk7OS0qCaHzFNO6.jpg",
+    "description": "The Pritchett-Dunphy-Tucker clan is a wonderfully large and blended family. They give us an honest and often hilarious look into the sometimes warm, sometimes twisted, embrace of the modern family.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 24,
+        "air_date": "2009-09-23"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 24,
+        "air_date": "2010-09-22"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 24,
+        "air_date": "2011-09-21"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 24,
+        "air_date": "2012-09-26"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 24,
+        "air_date": "2013-09-25"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 24,
+        "air_date": "2014-09-24"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 22,
+        "air_date": "2015-09-23"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 22,
+        "air_date": "2016-09-21"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 22,
+        "air_date": "2017-09-27"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 22,
+        "air_date": "2018-09-26"
+      },
+      {
+        "season_number": 11,
+        "name": "Season 11",
+        "episode_count": 18,
+        "air_date": "2019-09-25"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Young Sheldon",
+    "id": "tv-71728",
+    "type": "tv",
+    "tmdbId": 71728,
+    "imdbId": "tt6226232",
+    "level": "pre-intermediate",
+    "titleRu": "Детство Шелдона",
+    "titleEn": "Young Sheldon",
+    "year": 2017,
+    "runtimeMinutes": 22,
+    "duration": 22,
+    "rating": 8,
+    "poster": "https://image.tmdb.org/t/p/w500/9bZR5H7LrEo4i9gYoKvUhvcfr1y.jpg",
+    "description": "The early life of child genius Sheldon Cooper, later seen in The Big Bang Theory.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 22,
+        "air_date": "2017-09-25"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 22,
+        "air_date": "2018-09-24"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 21,
+        "air_date": "2019-09-26"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 18,
+        "air_date": "2020-11-05"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 22,
+        "air_date": "2021-10-07"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 22,
+        "air_date": "2022-09-29"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 14,
+        "air_date": "2024-02-15"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Full House",
+    "id": "tv-4313",
+    "type": "tv",
+    "tmdbId": 4313,
+    "imdbId": "tt0092359",
+    "level": "pre-intermediate",
+    "titleRu": "Полный дом",
+    "titleEn": "Full House",
+    "year": 1987,
+    "runtimeMinutes": 25,
+    "duration": 25,
+    "rating": 7.5,
+    "poster": "https://image.tmdb.org/t/p/w500/7g0EyKsIaYjYw3gCIBKMHHE0Kcu.jpg",
+    "description": "After the death of his wife, Danny enlists his best friend and his brother-in-law to help raise his three daughters, D.J., Stephanie, and Michelle.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 22,
+        "air_date": "1987-09-22"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 22,
+        "air_date": "1988-10-14"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 24,
+        "air_date": "1989-09-22"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 26,
+        "air_date": "1990-09-21"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 26,
+        "air_date": "1991-09-17"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 24,
+        "air_date": "1992-09-22"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 24,
+        "air_date": "1993-09-14"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 24,
+        "air_date": "1994-09-27"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "The Good Place",
+    "id": "tv-66573",
+    "type": "tv",
+    "tmdbId": 66573,
+    "imdbId": "tt4955642",
+    "level": "pre-intermediate",
+    "titleRu": "В лучшем мире",
+    "titleEn": "The Good Place",
+    "year": 2016,
+    "runtimeMinutes": 22,
+    "duration": 22,
+    "rating": 8,
+    "poster": "https://image.tmdb.org/t/p/w500/ywIQVVlZEMR5J48BNUOUZ1fjJvL.jpg",
+    "description": "Eleanor Shellstrop, an ordinary woman who, through an extraordinary string of events, enters the afterlife where she comes to realize that she hasn't been a very good person. With the help of her wise afterlife mentor, she's determined to shed her old way of living and discover the awesome (or at least the pretty good) person within.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 13,
+        "air_date": "2016-09-19"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 12,
+        "air_date": "2017-09-20"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 12,
+        "air_date": "2018-09-27"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 13,
+        "air_date": "2019-09-26"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "New Girl",
+    "id": "tv-1420",
+    "type": "tv",
+    "tmdbId": 1420,
+    "imdbId": "tt1826940",
+    "level": "pre-intermediate",
+    "titleRu": "Новенькая",
+    "titleEn": "New Girl",
+    "year": 2011,
+    "runtimeMinutes": 22,
+    "duration": 22,
+    "rating": 7.4,
+    "poster": "https://image.tmdb.org/t/p/w500/1eae2nOTTUqzy4XvxwMc3XOsPu3.jpg",
+    "description": "Jessica Day is an offbeat and adorable girl in her late 20s who, after a bad breakup, moves in with three single guys. Goofy, positive, vulnerable and honest to a fault, Jess has faith in people, even when she shouldn't. Although she's dorky and awkward, she's comfortable in her own skin. More prone to friendships with women, she's not used to hanging with the boys—especially at home.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 24,
+        "air_date": "2011-09-20"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 25,
+        "air_date": "2012-09-25"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 23,
+        "air_date": "2013-09-17"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 22,
+        "air_date": "2014-09-16"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 22,
+        "air_date": "2016-01-05"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 22,
+        "air_date": "2016-09-20"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 8,
+        "air_date": "2018-04-10"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Gilmore Girls",
+    "id": "tv-4586",
+    "type": "tv",
+    "tmdbId": 4586,
+    "imdbId": "tt0238784",
+    "level": "pre-intermediate",
+    "titleRu": "Девочки Гилмор",
+    "titleEn": "Gilmore Girls",
+    "year": 2000,
+    "runtimeMinutes": 44,
+    "duration": 44,
+    "rating": 7.9,
+    "poster": "https://image.tmdb.org/t/p/w500/4Cs0QhuxWhBKjYl5UsREjscER9v.jpg",
+    "description": "Set in the charming town of Stars Hollow, Connecticut, the series follows the captivating lives of Lorelai and Rory Gilmore, a mother/daughter pair who have a relationship most people only dream of.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 21,
+        "air_date": "2000-10-05"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 22,
+        "air_date": "2001-10-09"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 22,
+        "air_date": "2002-09-24"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 22,
+        "air_date": "2003-09-23"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 22,
+        "air_date": "2004-09-21"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 22,
+        "air_date": "2005-09-13"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 22,
+        "air_date": "2006-09-26"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "The Office",
+    "id": "tv-2316",
+    "type": "tv",
+    "tmdbId": 2316,
+    "imdbId": "tt0386676",
+    "level": "intermediate",
+    "titleRu": "Офис",
+    "titleEn": "The Office",
+    "year": 2005,
+    "runtimeMinutes": 45,
+    "duration": 45,
+    "rating": 8.6,
+    "poster": "https://image.tmdb.org/t/p/w500/zjW7g5PGsJMy7pIr0hKdBKWcH9V.jpg",
+    "description": "The everyday lives of office employees in the Scranton, Pennsylvania branch of the fictional Dunder Mifflin Paper Company.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 6,
+        "air_date": "2005-03-24"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 22,
+        "air_date": "2005-09-20"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 23,
+        "air_date": "2006-09-21"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 14,
+        "air_date": "2007-09-27"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 26,
+        "air_date": "2008-09-25"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 24,
+        "air_date": "2009-09-17"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 24,
+        "air_date": "2010-09-23"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 24,
+        "air_date": "2011-09-22"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 23,
+        "air_date": "2012-09-20"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Stranger Things",
+    "id": "tv-66732",
+    "type": "tv",
+    "tmdbId": 66732,
+    "imdbId": "tt4574334",
+    "level": "intermediate",
+    "titleRu": "Очень странные дела",
+    "titleEn": "Stranger Things",
+    "year": 2016,
+    "runtimeMinutes": 129,
+    "duration": 129,
+    "rating": 8.5,
+    "poster": "https://image.tmdb.org/t/p/w500/nW3cral1e2r3xfLySPE1U9bailS.jpg",
+    "description": "When a young boy vanishes, a small town uncovers a mystery involving secret experiments, terrifying supernatural forces, and one strange little girl.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 8,
+        "air_date": "2016-07-15"
+      },
+      {
+        "season_number": 2,
+        "name": "Stranger Things 2",
+        "episode_count": 9,
+        "air_date": "2017-10-27"
+      },
+      {
+        "season_number": 3,
+        "name": "Stranger Things 3",
+        "episode_count": 8,
+        "air_date": "2019-07-04"
+      },
+      {
+        "season_number": 4,
+        "name": "Stranger Things 4",
+        "episode_count": 9,
+        "air_date": "2022-05-27"
+      },
+      {
+        "season_number": 5,
+        "name": "Stranger Things 5",
+        "episode_count": 8,
+        "air_date": "2025-11-26"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Wednesday",
+    "id": "tv-119051",
+    "type": "tv",
+    "tmdbId": 119051,
+    "imdbId": "tt13443470",
+    "level": "intermediate",
+    "titleRu": "Уэнздей",
+    "titleEn": "Wednesday",
+    "year": 2022,
+    "runtimeMinutes": 49,
+    "duration": 49,
+    "rating": 8.3,
+    "poster": "https://image.tmdb.org/t/p/w500/lx7ipUuzHmbOa1qzMPj4ypZ7A8u.jpg",
+    "description": "Smart, sarcastic and a little dead inside, Wednesday Addams investigates twisted mysteries while making new friends — and foes — at Nevermore Academy.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 8,
+        "air_date": "2022-11-23"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 8,
+        "air_date": "2025-08-06"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Brooklyn Nine-Nine",
+    "id": "tv-48891",
+    "type": "tv",
+    "tmdbId": 48891,
+    "imdbId": "tt2467372",
+    "level": "intermediate",
+    "titleRu": "Бруклин 9-9",
+    "titleEn": "Brooklyn Nine-Nine",
+    "year": 2013,
+    "runtimeMinutes": 46,
+    "duration": 46,
+    "rating": 8.2,
+    "poster": "https://image.tmdb.org/t/p/w500/77mEUuM28cSV8YSn4EcF3koRHHT.jpg",
+    "description": "A single-camera ensemble comedy following the lives of an eclectic group of detectives in a New York precinct, including one slacker who is forced to shape up when he gets a new boss.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 22,
+        "air_date": "2013-09-17"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 23,
+        "air_date": "2014-09-28"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 23,
+        "air_date": "2015-09-27"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 22,
+        "air_date": "2016-09-20"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 22,
+        "air_date": "2017-09-26"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 18,
+        "air_date": "2019-01-10"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 13,
+        "air_date": "2020-02-06"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 9,
+        "air_date": "2021-08-12"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Lost",
+    "id": "tv-4607",
+    "type": "tv",
+    "tmdbId": 4607,
+    "imdbId": "tt0411008",
+    "level": "intermediate",
+    "titleRu": "Остаться в живых",
+    "titleEn": "Lost",
+    "year": 2004,
+    "runtimeMinutes": 105,
+    "duration": 105,
+    "rating": 8,
+    "poster": "https://image.tmdb.org/t/p/w500/1YxzGh8uvxGkAkgghgOVulFuO7W.jpg",
+    "description": "Stripped of everything, the survivors of a horrific plane crash must work together to stay alive. But the island holds many secrets.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 24,
+        "air_date": "2004-09-22"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 24,
+        "air_date": "2005-09-21"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 23,
+        "air_date": "2006-10-04"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 13,
+        "air_date": "2008-01-31"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 17,
+        "air_date": "2009-01-21"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 17,
+        "air_date": "2010-02-02"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "The Walking Dead",
+    "id": "tv-1402",
+    "type": "tv",
+    "tmdbId": 1402,
+    "imdbId": "tt1520211",
+    "level": "intermediate",
+    "titleRu": "Ходячие мертвецы",
+    "titleEn": "The Walking Dead",
+    "year": 2010,
+    "runtimeMinutes": 65,
+    "duration": 65,
+    "rating": 8.1,
+    "poster": "https://image.tmdb.org/t/p/w500/3metsxLVhlJU0mNj5gVfKIih0EF.jpg",
+    "description": "Sheriff's deputy Rick Grimes awakens from a coma to find a post-apocalyptic world dominated by flesh-eating zombies. He sets out to find his family and encounters many other survivors along the way.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 6,
+        "air_date": "2010-10-31"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 13,
+        "air_date": "2011-10-16"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 16,
+        "air_date": "2012-10-14"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 16,
+        "air_date": "2013-10-13"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 16,
+        "air_date": "2014-10-12"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 16,
+        "air_date": "2015-10-11"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 16,
+        "air_date": "2016-10-23"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 16,
+        "air_date": "2017-10-22"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 16,
+        "air_date": "2018-10-07"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 22,
+        "air_date": "2019-10-06"
+      },
+      {
+        "season_number": 11,
+        "name": "Season 11",
+        "episode_count": 24,
+        "air_date": "2021-08-22"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Only Murders in the Building",
+    "id": "tv-107113",
+    "type": "tv",
+    "tmdbId": 107113,
+    "imdbId": "tt11691774",
+    "level": "intermediate",
+    "titleRu": "Убийства в одном здании",
+    "titleEn": "Only Murders in the Building",
+    "year": 2021,
+    "runtimeMinutes": 41,
+    "duration": 41,
+    "rating": 8.4,
+    "poster": "https://image.tmdb.org/t/p/w500/3rYfn2on6qdgRLYCl3RldXMr0hK.jpg",
+    "description": "Three strangers share an obsession with true crime and suddenly find themselves wrapped up in one.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 10,
+        "air_date": "2021-08-31"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 10,
+        "air_date": "2022-06-28"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 10,
+        "air_date": "2023-08-07"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 10,
+        "air_date": "2024-08-27"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 10,
+        "air_date": "2025-09-09"
+      },
+      {
+        "season_number": 6,
+        "name": "Only Murders in London",
+        "episode_count": 10,
+        "air_date": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Ted Lasso",
+    "id": "tv-97546",
+    "type": "tv",
+    "tmdbId": 97546,
+    "imdbId": "tt10986410",
+    "level": "intermediate",
+    "titleRu": "Тед Лассо",
+    "titleEn": "Ted Lasso",
+    "year": 2020,
+    "runtimeMinutes": 56,
+    "duration": 56,
+    "rating": 8.4,
+    "poster": "https://image.tmdb.org/t/p/w500/htV1GTyatTXJB589hjiqUQPegjd.jpg",
+    "description": "Ted Lasso, an American football coach, moves to England when he's hired to manage a soccer team—despite having no experience. With cynical players and a doubtful town, will he get them to see the Ted Lasso Way?",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 10,
+        "air_date": "2020-08-14"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 12,
+        "air_date": "2021-07-23"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 12,
+        "air_date": "2023-03-14"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 10,
+        "air_date": "2026-08-04"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Sherlock",
+    "id": "tv-19885",
+    "type": "tv",
+    "tmdbId": 19885,
+    "imdbId": "tt1475582",
+    "level": "upper-intermediate",
+    "titleRu": "Шерлок",
+    "titleEn": "Sherlock",
+    "year": 2010,
+    "runtimeMinutes": 90,
+    "duration": 90,
+    "rating": 8.5,
+    "poster": "https://image.tmdb.org/t/p/w500/j1OzoewUK3fA7bjMX8oB1mwyG1P.jpg",
+    "description": "A modern update finds the famous sleuth and his doctor partner solving crime in 21st century London.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Series 1",
+        "episode_count": 3,
+        "air_date": "2010-07-25"
+      },
+      {
+        "season_number": 2,
+        "name": "Series 2",
+        "episode_count": 3,
+        "air_date": "2012-01-01"
+      },
+      {
+        "season_number": 3,
+        "name": "Series 3",
+        "episode_count": 3,
+        "air_date": "2014-01-01"
+      },
+      {
+        "season_number": 4,
+        "name": "Series 4",
+        "episode_count": 3,
+        "air_date": "2017-01-01"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Breaking Bad",
+    "id": "tv-1396",
+    "type": "tv",
+    "tmdbId": 1396,
+    "imdbId": "tt0903747",
+    "level": "upper-intermediate",
+    "titleRu": "Во все тяжкие",
+    "titleEn": "Breaking Bad",
+    "year": 2008,
+    "runtimeMinutes": 56,
+    "duration": 56,
+    "rating": 9,
+    "poster": "https://image.tmdb.org/t/p/w500/gwB6E7Zi5L3J9WA2y0zLeKuc3ul.jpg",
+    "description": "Walter White, a New Mexico chemistry teacher, is diagnosed with Stage III cancer and given a prognosis of only two years left to live. He becomes filled with a sense of fearlessness and an unrelenting desire to secure his family's financial future at any cost as he enters the dangerous world of drugs and crime.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 7,
+        "air_date": "2008-01-20"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 13,
+        "air_date": "2009-03-08"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 13,
+        "air_date": "2010-03-21"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 13,
+        "air_date": "2011-07-17"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 16,
+        "air_date": "2012-07-15"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Suits",
+    "id": "tv-37680",
+    "type": "tv",
+    "tmdbId": 37680,
+    "imdbId": "tt1632701",
+    "level": "upper-intermediate",
+    "titleRu": "Форс-мажоры",
+    "titleEn": "Suits",
+    "year": 2011,
+    "runtimeMinutes": 42,
+    "duration": 42,
+    "rating": 8.2,
+    "poster": "https://image.tmdb.org/t/p/w500/xMh0HsI037m9dgDz1vUlNN66dgx.jpg",
+    "description": "While running from a drug deal gone bad, Mike Ross, a brilliant young college-dropout, slips into a job interview with one of New York City's best legal closers, Harvey Specter. Tired of cookie-cutter law school grads, Harvey takes a gamble by hiring Mike on the spot after he recognizes his raw talent and photographic memory.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 12,
+        "air_date": "2011-06-23"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 16,
+        "air_date": "2012-06-14"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 16,
+        "air_date": "2013-07-16"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 16,
+        "air_date": "2014-06-11"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 16,
+        "air_date": "2015-06-24"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 16,
+        "air_date": "2016-07-13"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 16,
+        "air_date": "2017-07-12"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 16,
+        "air_date": "2018-07-18"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 10,
+        "air_date": "2019-07-17"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Better Call Saul",
+    "id": "tv-60059",
+    "type": "tv",
+    "tmdbId": 60059,
+    "imdbId": "tt3032476",
+    "level": "upper-intermediate",
+    "titleRu": "Лучше звоните Солу",
+    "titleEn": "Better Call Saul",
+    "year": 2015,
+    "runtimeMinutes": 70,
+    "duration": 70,
+    "rating": 8.7,
+    "poster": "https://image.tmdb.org/t/p/w500/o2jgxiP6PNaZQzlql8DgouwTBvz.jpg",
+    "description": "Six years before Saul Goodman meets Walter White. We meet him when the man who will become Saul Goodman is known as Jimmy McGill, a small-time lawyer searching for his destiny, and, more immediately, hustling to make ends meet. Working alongside, and, often, against Jimmy, is “fixer” Mike Ehrmantraut. The series tracks Jimmy’s transformation into Saul Goodman, the man who puts “criminal” in “criminal lawyer\".",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 10,
+        "air_date": "2015-02-08"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 10,
+        "air_date": "2016-02-15"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 10,
+        "air_date": "2017-04-10"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 10,
+        "air_date": "2018-08-06"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 10,
+        "air_date": "2020-02-23"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 13,
+        "air_date": "2022-04-18"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "House",
+    "id": "tv-1408",
+    "type": "tv",
+    "tmdbId": 1408,
+    "imdbId": "tt0412142",
+    "level": "upper-intermediate",
+    "titleRu": "Доктор Хаус",
+    "titleEn": "House",
+    "year": 2004,
+    "runtimeMinutes": 44,
+    "duration": 44,
+    "rating": 8.6,
+    "poster": "https://image.tmdb.org/t/p/w500/hXoGcvNOeWZkxbaitu7ZvEM0hQJ.jpg",
+    "description": "Dr. Gregory House, a drug-addicted, unconventional, misanthropic medical genius, leads a team of diagnosticians at the fictional Princeton–Plainsboro Teaching Hospital in New Jersey.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 22,
+        "air_date": "2004-11-16"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 24,
+        "air_date": "2005-09-13"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 24,
+        "air_date": "2006-09-05"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 16,
+        "air_date": "2007-09-25"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 24,
+        "air_date": "2008-09-16"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 21,
+        "air_date": "2009-09-21"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 23,
+        "air_date": "2010-09-20"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 22,
+        "air_date": "2011-10-03"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "The Mentalist",
+    "id": "tv-5920",
+    "type": "tv",
+    "tmdbId": 5920,
+    "imdbId": "tt1196946",
+    "level": "upper-intermediate",
+    "titleRu": "Менталист",
+    "titleEn": "The Mentalist",
+    "year": 2008,
+    "runtimeMinutes": 42,
+    "duration": 42,
+    "rating": 8.4,
+    "poster": "https://image.tmdb.org/t/p/w500/1xYLoNf4Zi3xppZ6JSmQgK1F3HS.jpg",
+    "description": "Patrick Jane, a former celebrity psychic medium, uses his razor sharp skills of observation and expertise at \"reading\" people to solve serious crimes with the California Bureau of Investigation.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 23,
+        "air_date": "2008-09-23"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 23,
+        "air_date": "2009-09-24"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 24,
+        "air_date": "2010-09-23"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 24,
+        "air_date": "2011-09-22"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 22,
+        "air_date": "2012-09-30"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 22,
+        "air_date": "2013-09-29"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 13,
+        "air_date": "2014-11-30"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Succession",
+    "id": "tv-76331",
+    "type": "tv",
+    "tmdbId": 76331,
+    "imdbId": "tt7660850",
+    "level": "upper-intermediate",
+    "titleRu": "Наследники",
+    "titleEn": "Succession",
+    "year": 2018,
+    "runtimeMinutes": 89,
+    "duration": 89,
+    "rating": 8.3,
+    "poster": "https://image.tmdb.org/t/p/w500/5vZjUwl2NxNJY2cH7e8tmXdIjBA.jpg",
+    "description": "Follow the lives of the Roy family as they contemplate their future once their aging father begins to step back from the media and entertainment conglomerate they control.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 10,
+        "air_date": "2018-06-03"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 10,
+        "air_date": "2019-08-11"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 9,
+        "air_date": "2021-10-17"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 10,
+        "air_date": "2023-03-26"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "The Newsroom",
+    "id": "tv-15621",
+    "type": "tv",
+    "tmdbId": 15621,
+    "imdbId": "tt1870479",
+    "level": "upper-intermediate",
+    "titleRu": "Служба новостей",
+    "titleEn": "The Newsroom",
+    "year": 2012,
+    "runtimeMinutes": 60,
+    "duration": 60,
+    "rating": 8.1,
+    "poster": "https://image.tmdb.org/t/p/w500/kuwGqzef27RZhM9w1y4TKCc5Mzx.jpg",
+    "description": "A behind-the-scenes look at the people who make a nightly cable-news program. Focusing on a network anchor, his new executive producer, the newsroom staff and their boss, the series tracks their quixotic mission to do the news well in the face of corporate and commercial obstacles-not to mention their own personal entanglements.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 10,
+        "air_date": "2012-06-24"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 9,
+        "air_date": "2013-07-14"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 6,
+        "air_date": "2014-11-09"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "The Crown",
+    "id": "tv-65494",
+    "type": "tv",
+    "tmdbId": 65494,
+    "imdbId": "tt4786824",
+    "level": "advanced",
+    "titleRu": "Корона",
+    "titleEn": "The Crown",
+    "year": 2016,
+    "runtimeMinutes": 73,
+    "duration": 73,
+    "rating": 8.2,
+    "poster": "https://image.tmdb.org/t/p/w500/1fgswE7VWpGQPD68DUFx6KPnWWa.jpg",
+    "description": "The gripping, decades-spanning inside story of Her Majesty Queen Elizabeth II and the Prime Ministers who shaped Britain's post-war destiny. \n\nThe Crown tells the inside story of two of the most famous addresses in the world – Buckingham Palace and 10 Downing Street – and the intrigues, love lives and machinations behind the great events that shaped the second half of the 20th century. Two houses, two courts, one Crown.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 10,
+        "air_date": "2016-11-04"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 10,
+        "air_date": "2017-12-08"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 10,
+        "air_date": "2019-11-17"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 10,
+        "air_date": "2020-11-15"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 10,
+        "air_date": "2022-11-09"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 10,
+        "air_date": "2023-11-16"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Black Mirror",
+    "id": "tv-42009",
+    "type": "tv",
+    "tmdbId": 42009,
+    "imdbId": "tt2085059",
+    "level": "advanced",
+    "titleRu": "Черное зеркало",
+    "titleEn": "Black Mirror",
+    "year": 2011,
+    "runtimeMinutes": 91,
+    "duration": 91,
+    "rating": 8.3,
+    "poster": "https://image.tmdb.org/t/p/w500/usjxU1cyXk9FDVCJFwIT01iCLty.jpg",
+    "description": "Twisted tales run wild in this mind-bending anthology series that reveals humanity's worst traits, greatest innovations and more.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 3,
+        "air_date": "2011-12-04"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 4,
+        "air_date": "2013-02-11"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 6,
+        "air_date": "2016-10-21"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 6,
+        "air_date": "2017-12-29"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 3,
+        "air_date": "2019-06-05"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 5,
+        "air_date": "2023-06-15"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 6,
+        "air_date": "2025-04-10"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "House of Cards",
+    "id": "tv-1425",
+    "type": "tv",
+    "tmdbId": 1425,
+    "imdbId": "tt1856010",
+    "level": "advanced",
+    "titleRu": "Карточный домик",
+    "titleEn": "House of Cards",
+    "year": 2013,
+    "runtimeMinutes": 55,
+    "duration": 55,
+    "rating": 8,
+    "poster": "https://image.tmdb.org/t/p/w500/ffsZwNarxYv9br5DyslkBXFspgp.jpg",
+    "description": "Betrayed by the White House, Congressman Frank Underwood embarks on a ruthless rise to power. Blackmail, seduction and ambition are his weapons.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 13,
+        "air_date": "2013-02-01"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 13,
+        "air_date": "2014-02-14"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 13,
+        "air_date": "2015-02-27"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 13,
+        "air_date": "2016-03-04"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 13,
+        "air_date": "2017-05-30"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 8,
+        "air_date": "2018-11-02"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Downton Abbey",
+    "id": "tv-33907",
+    "type": "tv",
+    "tmdbId": 33907,
+    "imdbId": "tt1606375",
+    "level": "advanced",
+    "titleRu": "Аббатство Даунтон",
+    "titleEn": "Downton Abbey",
+    "year": 2010,
+    "runtimeMinutes": 66,
+    "duration": 66,
+    "rating": 8.1,
+    "poster": "https://image.tmdb.org/t/p/w500/wTynUmuCh4ttvblV6CH0Efui1Wk.jpg",
+    "description": "A chronicle of the lives of the aristocratic Crawley family and their servants in the post-Edwardian era—with great events in history having an effect on their lives and on the British social hierarchy.\n\n",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Series 1",
+        "episode_count": 7,
+        "air_date": "2010-09-26"
+      },
+      {
+        "season_number": 2,
+        "name": "Series 2",
+        "episode_count": 8,
+        "air_date": "2011-09-18"
+      },
+      {
+        "season_number": 3,
+        "name": "Series 3",
+        "episode_count": 8,
+        "air_date": "2012-09-16"
+      },
+      {
+        "season_number": 4,
+        "name": "Series 4",
+        "episode_count": 8,
+        "air_date": "2013-09-22"
+      },
+      {
+        "season_number": 5,
+        "name": "Series 5",
+        "episode_count": 8,
+        "air_date": "2014-09-21"
+      },
+      {
+        "season_number": 6,
+        "name": "Series 6",
+        "episode_count": 8,
+        "air_date": "2015-09-20"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Peaky Blinders",
+    "id": "tv-60574",
+    "type": "tv",
+    "tmdbId": 60574,
+    "imdbId": "tt2442560",
+    "level": "advanced",
+    "titleRu": "Острые козырьки",
+    "titleEn": "Peaky Blinders",
+    "year": 2013,
+    "runtimeMinutes": 79,
+    "duration": 79,
+    "rating": 8.5,
+    "poster": "https://image.tmdb.org/t/p/w500/pVJzfWgb3sHN29hLaiI5jmBN9vx.jpg",
+    "description": "A gangster family epic set in 1919 Birmingham, England and centered on a gang who sew razor blades in the peaks of their caps, and their fierce boss Tommy Shelby, who means to move up in the world.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Series 1",
+        "episode_count": 6,
+        "air_date": "2013-09-12"
+      },
+      {
+        "season_number": 2,
+        "name": "Series 2",
+        "episode_count": 6,
+        "air_date": "2014-10-02"
+      },
+      {
+        "season_number": 3,
+        "name": "Series 3",
+        "episode_count": 6,
+        "air_date": "2016-05-05"
+      },
+      {
+        "season_number": 4,
+        "name": "Series 4",
+        "episode_count": 6,
+        "air_date": "2017-11-15"
+      },
+      {
+        "season_number": 5,
+        "name": "Series 5",
+        "episode_count": 6,
+        "air_date": "2019-08-25"
+      },
+      {
+        "season_number": 6,
+        "name": "Series 6",
+        "episode_count": 6,
+        "air_date": "2022-02-27"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "The West Wing",
+    "id": "tv-688",
+    "type": "tv",
+    "tmdbId": 688,
+    "imdbId": "tt0200276",
+    "level": "advanced",
+    "titleRu": "Западное крыло",
+    "titleEn": "The West Wing",
+    "year": 1999,
+    "runtimeMinutes": 40,
+    "duration": 40,
+    "rating": 8.3,
+    "poster": "https://image.tmdb.org/t/p/w500/yz1qWFZ8kjgQjqB9NX5kWMetX4w.jpg",
+    "description": "The West Wing provides a glimpse into presidential politics in the nation's capital as it tells the stories of the members of a fictional presidential administration. These interesting characters have humor and dedication that touches the heart while the politics that they discuss touch on everyday life.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 22,
+        "air_date": "1999-09-22"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 22,
+        "air_date": "2000-10-04"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 21,
+        "air_date": "2001-10-10"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 23,
+        "air_date": "2002-09-25"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 22,
+        "air_date": "2003-09-24"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 22,
+        "air_date": "2004-10-20"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 22,
+        "air_date": "2005-09-25"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "The Wire",
+    "id": "tv-1438",
+    "type": "tv",
+    "tmdbId": 1438,
+    "imdbId": "tt0306414",
+    "level": "advanced",
+    "titleRu": "Прослушка",
+    "titleEn": "The Wire",
+    "year": 2002,
+    "runtimeMinutes": 94,
+    "duration": 94,
+    "rating": 8.6,
+    "poster": "https://image.tmdb.org/t/p/w500/aoy6XphJtLvCfVmLFqBLaR56BAW.jpg",
+    "description": "Told from the points of view of both the Baltimore homicide and narcotics detectives and their targets, the series captures a universe in which the national war on drugs has become a permanent, self-sustaining bureaucracy, and distinctions between good and evil are routinely obliterated.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 13,
+        "air_date": "2002-06-02"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 12,
+        "air_date": "2003-06-01"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 12,
+        "air_date": "2004-09-19"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 13,
+        "air_date": "2006-09-10"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 10,
+        "air_date": "2008-01-06"
+      }
+    ]
+  },
+  {
+    "catalogQuery": "Fleabag",
+    "id": "tv-67070",
+    "type": "tv",
+    "tmdbId": 67070,
+    "imdbId": "tt5687612",
+    "level": "advanced",
+    "titleRu": "Дрянь",
+    "titleEn": "Fleabag",
+    "year": 2016,
+    "runtimeMinutes": 27,
+    "duration": 27,
+    "rating": 8.3,
+    "poster": "https://image.tmdb.org/t/p/w500/qkk7jlUm25pcRecvMLD2IPWg8Ec.jpg",
+    "description": "A portrait into the mind of a dry-witted, sexual, angry, porn-watching, grief-riddled woman, trying to make sense of the world. As she hurls herself headlong at modern living, Fleabag is thrown roughly up against the walls of contemporary London, with all its frenetic energy, late nights, and bright lights.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Series 1",
+        "episode_count": 6,
+        "air_date": "2016-07-21"
+      },
+      {
+        "season_number": 2,
+        "name": "Series 2",
+        "episode_count": 6,
+        "air_date": "2019-03-04"
+      }
+    ]
+  },
+  {
+    "id": "tv-37472",
+    "type": "tv",
+    "tmdbId": 37472,
+    "imdbId": "tt1710177",
+    "level": "beginner",
+    "titleEn": "Octonauts",
+    "titleRu": "Octonauts",
+    "year": 2010,
+    "duration": 15,
+    "runtimeMinutes": 15,
+    "rating": 7.1,
+    "poster": "https://image.tmdb.org/t/p/w500/iYUhUSKWKpSBahaWLUQIPckAy8p.jpg",
+    "description": "Follows an underwater exploring crew made up of stylized anthropomorphic animals, a team of eight adventurers who live in an undersea base, the Octopod, from where they go on undersea adventures with the help of a fleet of aquatic vehicles.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 50,
+        "air_date": "2010-10-05"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 22,
+        "air_date": "2012-11-19"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 20,
+        "air_date": "2013-09-04"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 24,
+        "air_date": "2015-09-23"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 27,
+        "air_date": "2020-12-30"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 26,
+        "air_date": null
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 26,
+        "air_date": null
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 26,
+        "air_date": null
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 26,
+        "air_date": null
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 11,
+        "air_date": null
+      }
+    ]
+  },
+  {
+    "id": "tv-40050",
+    "type": "tv",
+    "tmdbId": 40050,
+    "imdbId": "tt2014553",
+    "level": "beginner",
+    "titleEn": "Daniel Tiger's Neighborhood",
+    "titleRu": "Daniel Tiger's Neighborhood",
+    "year": 2012,
+    "duration": 28,
+    "runtimeMinutes": 28,
+    "rating": 7.1,
+    "poster": "https://image.tmdb.org/t/p/w500/pUbHrEFTWegyhIxFmtpOpAQsbfT.jpg",
+    "description": "The life of 4-year-old Daniel Tiger and his friends as they learn fun and practical strategies and skills necessary for growing and learning.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 78,
+        "air_date": "2012-09-03"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 38,
+        "air_date": "2014-08-18"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 48,
+        "air_date": "2016-09-05"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 36,
+        "air_date": "2018-07-11"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 37,
+        "air_date": "2020-08-17"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 35,
+        "air_date": "2022-09-05"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 29,
+        "air_date": "2024-08-12"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 6,
+        "air_date": "2026-06-29"
+      }
+    ]
+  },
+  {
+    "id": "tv-40075",
+    "type": "tv",
+    "tmdbId": 40075,
+    "imdbId": "tt1865718",
+    "level": "elementary",
+    "titleEn": "Gravity Falls",
+    "titleRu": "Gravity Falls",
+    "year": 2012,
+    "duration": 44,
+    "runtimeMinutes": 44,
+    "rating": 8.6,
+    "poster": "https://image.tmdb.org/t/p/w500/qwi3p6PzKfQZ4YXBzv3CP5pO2dE.jpg",
+    "description": "Twin brother and sister Dipper and Mabel Pines are in for an unexpected adventure when they spend the summer helping their great uncle Stan run a tourist trap in the mysterious town of Gravity Falls, Oregon.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 20,
+        "air_date": "2012-06-15"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 20,
+        "air_date": "2014-08-01"
+      }
+    ]
+  },
+  {
+    "id": "tv-72350",
+    "type": "tv",
+    "tmdbId": 72350,
+    "imdbId": "tt5531466",
+    "level": "elementary",
+    "titleEn": "DuckTales",
+    "titleRu": "DuckTales",
+    "year": 2017,
+    "duration": 23,
+    "runtimeMinutes": 23,
+    "rating": 7.9,
+    "poster": "https://image.tmdb.org/t/p/w500/3klapeIKLp9IBy4uHo7szTeMTdQ.jpg",
+    "description": "The adventures of billionaire Scrooge McDuck and his nephews Huey, Dewey and Louie, their famous uncle Donald Duck, pilot extraordinaire Launchpad, Mrs. Beakly, Webby and Roboduck. Adventures and hidden treasures are everywhere, in their hometown Duckburg and all around the world.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 23,
+        "air_date": "2017-08-12"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 24,
+        "air_date": "2018-10-20"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 22,
+        "air_date": "2020-04-04"
+      }
+    ]
+  },
+  {
+    "id": "tv-1418",
+    "type": "tv",
+    "tmdbId": 1418,
+    "imdbId": "tt0898266",
+    "level": "pre-intermediate",
+    "titleEn": "The Big Bang Theory",
+    "titleRu": "The Big Bang Theory",
+    "year": 2007,
+    "duration": 22,
+    "runtimeMinutes": 22,
+    "rating": 7.9,
+    "poster": "https://image.tmdb.org/t/p/w500/euKFiO5M125rpngFRBbSW83beeI.jpg",
+    "description": "Physicists Leonard and Sheldon find their nerd-centric social circle with pals Howard and Raj expanding when aspiring actress Penny moves in next door.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 17,
+        "air_date": "2007-09-24"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 23,
+        "air_date": "2008-09-22"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 23,
+        "air_date": "2009-09-21"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 24,
+        "air_date": "2010-09-23"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 24,
+        "air_date": "2011-09-22"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 24,
+        "air_date": "2012-09-27"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 24,
+        "air_date": "2013-09-26"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 24,
+        "air_date": "2014-09-22"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 24,
+        "air_date": "2015-09-21"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 24,
+        "air_date": "2016-09-19"
+      },
+      {
+        "season_number": 11,
+        "name": "Season 11",
+        "episode_count": 24,
+        "air_date": "2017-09-25"
+      },
+      {
+        "season_number": 12,
+        "name": "Season 12",
+        "episode_count": 24,
+        "air_date": "2018-09-24"
+      }
+    ]
+  },
+  {
+    "id": "tv-18347",
+    "type": "tv",
+    "tmdbId": 18347,
+    "imdbId": "tt1439629",
+    "level": "pre-intermediate",
+    "titleEn": "Community",
+    "titleRu": "Community",
+    "year": 2009,
+    "duration": 28,
+    "runtimeMinutes": 28,
+    "rating": 8,
+    "poster": "https://image.tmdb.org/t/p/w500/3KUjDt8XY7w2Ku70UE0SECmv1zP.jpg",
+    "description": "Follow the lives of a group of students at what is possibly the world’s worst community college in the fictional locale of Greendale, Colorado.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 25,
+        "air_date": "2009-09-17"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 24,
+        "air_date": "2010-09-23"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 22,
+        "air_date": "2011-09-22"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 13,
+        "air_date": "2013-02-07"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 13,
+        "air_date": "2014-01-02"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 13,
+        "air_date": "2015-03-17"
+      }
+    ]
+  },
+  {
+    "id": "tv-8592",
+    "type": "tv",
+    "tmdbId": 8592,
+    "imdbId": "tt1266020",
+    "level": "intermediate",
+    "titleEn": "Parks and Recreation",
+    "titleRu": "Parks and Recreation",
+    "year": 2009,
+    "duration": 22,
+    "runtimeMinutes": 22,
+    "rating": 8,
+    "poster": "https://image.tmdb.org/t/p/w500/5IOj62y2Eb2ngyYmEn1IJ7bFhzH.jpg",
+    "description": "In an attempt to beautify her town — and advance her career — Leslie Knope, a mid-level bureaucrat in the Parks and Recreation Department of Pawnee, Indiana, takes on bureaucrats, cranky neighbors, and single-issue fanatics whose weapons are lawsuits, the jumble of city codes, and the democratic process she loves so much.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 6,
+        "air_date": "2009-04-09"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 24,
+        "air_date": "2009-09-17"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 16,
+        "air_date": "2011-01-20"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 22,
+        "air_date": "2011-09-22"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 22,
+        "air_date": "2012-09-20"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 20,
+        "air_date": "2013-09-26"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 12,
+        "air_date": "2015-01-13"
+      }
+    ]
+  },
+  {
+    "id": "tv-62649",
+    "type": "tv",
+    "tmdbId": 62649,
+    "imdbId": "tt4477976",
+    "level": "intermediate",
+    "titleEn": "Superstore",
+    "titleRu": "Superstore",
+    "year": 2015,
+    "duration": 21,
+    "runtimeMinutes": 21,
+    "rating": 7.5,
+    "poster": "https://image.tmdb.org/t/p/w500/A2ogFsUOqMPh1oUixYXJsJ2L8ji.jpg",
+    "description": "A hilarious workplace comedy about a unique family of employees at a super-sized mega store. From the bright-eyed newbies and the seen-it-all veterans to the clueless summer hires and the in-it-for-life managers, together they hilariously tackle the day-to-day grind of rabid bargain hunters, riot-causing sales and nap-worthy training sessions.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 11,
+        "air_date": "2015-11-30"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 22,
+        "air_date": "2016-08-19"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 22,
+        "air_date": "2017-09-28"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 22,
+        "air_date": "2018-10-04"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 21,
+        "air_date": "2019-09-26"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 15,
+        "air_date": "2020-10-28"
+      }
+    ]
+  },
+  {
+    "id": "tv-87739",
+    "type": "tv",
+    "tmdbId": 87739,
+    "imdbId": "tt10048342",
+    "level": "upper-intermediate",
+    "titleEn": "The Queen's Gambit",
+    "titleRu": "The Queen's Gambit",
+    "year": 2020,
+    "duration": 68,
+    "runtimeMinutes": 68,
+    "rating": 8.4,
+    "poster": "https://image.tmdb.org/t/p/w500/zU0htwkhNvBQdVSIKB9s6hgVeFK.jpg",
+    "description": "In a 1950s orphanage, a young girl reveals an astonishing talent for chess and begins an unlikely journey to stardom while grappling with addiction.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Limited Series",
+        "episode_count": 7,
+        "air_date": "2020-10-23"
+      }
+    ]
+  },
+  {
+    "id": "tv-95396",
+    "type": "tv",
+    "tmdbId": 95396,
+    "imdbId": "tt11280740",
+    "level": "upper-intermediate",
+    "titleEn": "Severance",
+    "titleRu": "Severance",
+    "year": 2022,
+    "duration": 80,
+    "runtimeMinutes": 80,
+    "rating": 8.4,
+    "poster": "https://image.tmdb.org/t/p/w500/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+    "description": "Mark leads a team of office workers whose memories have been surgically divided between their work and personal lives. When a mysterious colleague appears outside of work, it begins a journey to discover the truth about their jobs.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 9,
+        "air_date": "2022-02-17"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 10,
+        "air_date": "2025-01-16"
+      }
+    ]
+  },
+  {
+    "id": "tv-1104",
+    "type": "tv",
+    "tmdbId": 1104,
+    "imdbId": "tt0804503",
+    "level": "advanced",
+    "titleEn": "Mad Men",
+    "titleRu": "Mad Men",
+    "year": 2007,
+    "duration": 58,
+    "runtimeMinutes": 58,
+    "rating": 8.1,
+    "poster": "https://image.tmdb.org/t/p/w500/5jOedTeytYzlJZwU66MFjmLHhHX.jpg",
+    "description": "Set in 1960-1970 New York, this sexy, stylized and provocative drama follows the lives of the ruthlessly competitive men and women of Madison Avenue advertising.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 13,
+        "air_date": "2007-07-19"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 13,
+        "air_date": "2008-07-27"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 13,
+        "air_date": "2009-08-16"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 13,
+        "air_date": "2010-07-25"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 13,
+        "air_date": "2012-03-25"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 13,
+        "air_date": "2013-04-07"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 14,
+        "air_date": "2014-04-13"
+      }
+    ]
+  },
+  {
+    "id": "tv-4549",
+    "type": "tv",
+    "tmdbId": 4549,
+    "imdbId": "tt0080306",
+    "level": "advanced",
+    "titleEn": "Yes Minister",
+    "titleRu": "Yes Minister",
+    "year": 1980,
+    "duration": 30,
+    "runtimeMinutes": 30,
+    "rating": 8.3,
+    "poster": "https://image.tmdb.org/t/p/w500/njXnI22XiHLNgBjRsgqGJAxgm9P.jpg",
+    "description": "Satirical sitcom set in the office of a UK Cabinet minister, Jim Hacker MP, who struggles with Civil Service bureaucracy and political machinations as he tries to get on with government business.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Series 1",
+        "episode_count": 7,
+        "air_date": "1980-02-25"
+      },
+      {
+        "season_number": 2,
+        "name": "Series 2",
+        "episode_count": 7,
+        "air_date": "1981-02-23"
+      },
+      {
+        "season_number": 3,
+        "name": "Series 3",
+        "episode_count": 7,
+        "air_date": "1982-11-11"
+      }
+    ]
+  }
+]
