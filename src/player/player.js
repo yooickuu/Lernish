@@ -352,10 +352,24 @@ export class LernishPlayer {
     this.hidePopover();
     const streamToken = this.streamToken;
     this.showStatus("Загрузка...");
-    this.startTimer = setTimeout(() => this.failSource("Видео загружается слишком долго. Попробуйте позже."), 15000);
+    this.startTimer = setTimeout(() => this.failSource("Видео загружается слишком долго. Попробуйте позже."), 20000);
 
     if (stream.type === "hls" && window.Hls && window.Hls.isSupported()) {
-      this.hls = new window.Hls({ enableWorker: true, startLevel: 0, startPosition: startTime, maxBufferLength: 90, maxMaxBufferLength: 120, maxBufferSize: 80 * 1000 * 1000, backBufferLength: 20, capLevelToPlayerSize: true, abrBandWidthFactor: 0.65, abrBandWidthUpFactor: 0.5 });
+      this.hls = new window.Hls({
+        enableWorker: true,
+        startLevel: 0,
+        startPosition: startTime,
+        maxBufferLength: 25,
+        maxMaxBufferLength: 45,
+        maxBufferSize: 30 * 1000 * 1000,
+        backBufferLength: 15,
+        capLevelToPlayerSize: true,
+        abrBandWidthFactor: 0.7,
+        abrBandWidthUpFactor: 0.55,
+        fragLoadingTimeOut: 15000,
+        manifestLoadingTimeOut: 10000,
+        levelLoadingTimeOut: 10000
+      });
       this.hls.loadSource(stream.url);
       this.hls.attachMedia(this.video);
       this.video.playbackRate = Number(this.speedSelect.value);
@@ -628,16 +642,17 @@ export class LernishPlayer {
     this.positionPopover(wordEl);
 
     const token = ++this.lookupToken;
+    const expectedCue = cue;
     const showWord = async () => {
       const translation = localWord || await translateWord(word);
-      if(token !== this.lookupToken) return;
+      if(token !== this.lookupToken || this.activeCue !== expectedCue || this.activeWordEl !== wordEl) return;
       this.popoverWordRu.textContent = translation || "Перевод недоступен";
       this.positionPopover(wordEl);
     };
     const showSentence = async () => {
-      const translation = cue.ru || await translateSentence(cue.en);
-      if(token !== this.lookupToken) return;
-      if(translation) cue.ru = translation;
+      const translation = expectedCue.ru || await translateSentence(expectedCue.en);
+      if(token !== this.lookupToken || this.activeCue !== expectedCue || this.activeWordEl !== wordEl) return;
+      if(translation) expectedCue.ru = translation;
       this.popoverSentenceRu.textContent = translation || "Перевод предложения недоступен";
       this.positionPopover(wordEl);
     };

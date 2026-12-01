@@ -102,13 +102,28 @@ export function pairDualSubtitles(enCues, ruCues) {
     let bestOverlap = 0;
 
     for (const ruCue of ruCues) {
-      if (ruCue.end < enCue.start) continue;
-      if (ruCue.start > enCue.end) break;
+      if (ruCue.end < enCue.start - 1.2) continue;
+      if (ruCue.start > enCue.end + 1.2) break;
 
       const overlap = Math.min(enCue.end, ruCue.end) - Math.max(enCue.start, ruCue.start);
-      if (overlap >= Math.min(enCue.end-enCue.start,ruCue.end-ruCue.start)*0.6 && overlap > bestOverlap) {
+      if (overlap >= Math.min(enCue.end - enCue.start, ruCue.end - ruCue.start) * 0.25 && overlap > bestOverlap) {
         bestOverlap = overlap;
         bestRu = ruCue;
+      }
+    }
+
+    if (!bestRu) {
+      const enMid = (enCue.start + enCue.end) / 2;
+      let minDist = 1.0;
+      for (const ruCue of ruCues) {
+        if (ruCue.end < enCue.start - 1.2) continue;
+        if (ruCue.start > enCue.end + 1.2) break;
+        const ruMid = (ruCue.start + ruCue.end) / 2;
+        const dist = Math.abs(enMid - ruMid);
+        if (dist < minDist) {
+          minDist = dist;
+          bestRu = ruCue;
+        }
       }
     }
 

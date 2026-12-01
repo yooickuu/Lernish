@@ -28,7 +28,7 @@ export function parseMasterPlaylist(html) {
   const block = html.match(/window\.masterPlaylist\s*=\s*\{([\s\S]*?)\n\s*\}(?!,)/)?.[1];
   const address = block?.match(/\burl:\s*['"]([^'"]+)['"]/)?.[1];
   if (!address) throw new Error('Playlist not found');
-  const url = validTarget(address, 'vixsrc.to');
+  const url = validTarget(address, 'vixsrc.to,vixcloud.co');
   for (const key of ['token', 'expires', 'asn']) {
     const value = block.match(new RegExp(`['"]${key}['"]\\s*:\\s*['"]([^'"]*)['"]`))?.[1];
     if (value !== undefined) url.searchParams.set(key, value);
@@ -52,15 +52,21 @@ async function resolveSource(url, signal) {
     (type==='tv' && ![season,episode].every(v=>/^[1-9]\d*$/.test(v || '')))) return {status:400,error:'Некорректный фильм или серия.'};
   const route=type==='tv'?`tv/${id}/${season}/${episode}`:`movie/${id}`;
   const base='https://vixsrc.to';
-  const headers={'User-Agent':'Mozilla/5.0',Referer:`${base}/${route}`};
+  const headers={
+    'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+    'Accept':'application/json, text/html, */*',
+    'Accept-Language':'en-US,en;q=0.9',
+    Referer:`${base}/${route}`
+  };
   const options={headers,signal:AbortSignal.any([signal,AbortSignal.timeout(18000)])};
   const response=await fetch(`${base}/api/${route}`,options);
   if(response.status===404) return {status:404,error:'Этого фильма или серии пока нет у источника. Выберите другой.'};
-  if(!response.ok) throw new Error('Source unavailable');
+  if(!response.ok) return {status:502,error:`Источник временно недоступен (${response.status}).`};
   const data=await response.json();
-  const embed=validTarget(new URL(data.src,base).href,'vixsrc.to');
+  if(!data?.src) return {status:404,error:'Этого фильма или серии пока нет у источника. Выберите другой.'};
+  const embed=validTarget(new URL(data.src,base).href,'vixsrc.to,vixcloud.co');
   const page=await fetch(embed,options);
-  if(!page.ok) throw new Error('Source unavailable');
+  if(!page.ok) return {status:502,error:`Страница источника недоступна (${page.status}).`};
   const playlist=parseMasterPlaylist(await page.text());
   // Два транспорта одного источника; резерв не задерживает первый старт.
   const alternative=new URL(playlist);alternative.searchParams.set('cf','0');

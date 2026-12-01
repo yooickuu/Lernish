@@ -138,9 +138,11 @@ function getWordCandidates(rawWord) {
   const contractions={"don't":"do not","doesn't":"does not","didn't":"did not","can't":"cannot","won't":"will not","isn't":"is not","aren't":"are not","wasn't":"was not","weren't":"were not","i'm":"i am","you're":"you are","we're":"we are","they're":"they are","i've":"i have","you've":"you have","it's":"it is","that's":"that is","let's":"let us"};
   const candidates = [clean, contractions[clean]].filter(Boolean);
 
-  // Удаление притяжательной формы ('s)
-  if (clean.endsWith("'s")) {
-    candidates.push(clean.slice(0, -2));
+  // Удаление притяжательной формы и сокращений ('s, n't, 're, 've, 'll, 'd, 'm)
+  if (clean.endsWith("'s")) candidates.push(clean.slice(0, -2));
+  if (clean.endsWith("n't") && clean.length > 4) candidates.push(clean.slice(0, -3));
+  for (const suffix of ["'re", "'ve", "'ll", "'d", "'m"]) {
+    if (clean.endsWith(suffix)) candidates.push(clean.slice(0, -suffix.length));
   }
 
   // -ies -> -y (movies -> movie / stories -> story)

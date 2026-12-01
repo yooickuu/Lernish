@@ -3358,5 +3358,4805 @@
         "air_date": "1982-11-11"
       }
     ]
+  },
+  {
+    "id": "tv-45140",
+    "type": "tv",
+    "tmdbId": 45140,
+    "imdbId": "tt2771780",
+    "level": "beginner",
+    "titleEn": "Teen Titans Go!",
+    "titleRu": "Teen Titans Go!",
+    "year": 2013,
+    "duration": 11,
+    "runtimeMinutes": 11,
+    "rating": 6.4,
+    "poster": "https://image.tmdb.org/t/p/w500/kPKAigYUlWRpnfo4Ptiwlz4FWXU.jpg",
+    "description": "Robin, Starfire, Raven, Beast Boy and Cyborg return in all-new, comedic adventures. They may be super heroes who save the world every day ... but somebody still has to do the laundry!",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 52,
+        "air_date": "2013-04-23"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 52,
+        "air_date": "2014-06-12"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 53,
+        "air_date": "2015-07-31"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 52,
+        "air_date": "2016-10-20"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 54,
+        "air_date": "2018-06-25"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 50,
+        "air_date": "2019-11-27"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 53,
+        "air_date": "2021-04-17"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 36,
+        "air_date": "2023-02-06"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 52,
+        "air_date": "2025-03-01"
+      }
+    ]
+  },
+  {
+    "id": "tv-3022",
+    "type": "tv",
+    "tmdbId": 3022,
+    "imdbId": "tt0101188",
+    "level": "beginner",
+    "titleEn": "Rugrats",
+    "titleRu": "Rugrats",
+    "year": 1991,
+    "duration": 11,
+    "runtimeMinutes": 11,
+    "rating": 7.6,
+    "poster": "https://image.tmdb.org/t/p/w500/wmsINbZuEBLNP2Z26Xffx5NHJpW.jpg",
+    "description": "Focuses on a group of toddlers, most prominently Tommy, Chuckie, Phil, Lil, and Angelica, and their day-to-day lives, usually involving common life experiences that become adventures in the babies' imaginations. Adults in the series are almost always unaware of what the children are up to; however, this only provides more room for the babies to explore and discover their surroundings.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 25,
+        "air_date": "1991-08-11"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 51,
+        "air_date": "1992-09-06"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 50,
+        "air_date": "1993-09-26"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 27,
+        "air_date": "1997-05-06"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 25,
+        "air_date": "1998-05-29"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 32,
+        "air_date": "1999-01-18"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 18,
+        "air_date": "1999-10-02"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 63,
+        "air_date": "2000-02-14"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 31,
+        "air_date": "2002-09-21"
+      }
+    ]
+  },
+  {
+    "id": "tv-38693",
+    "type": "tv",
+    "tmdbId": 38693,
+    "imdbId": "tt1871731",
+    "level": "beginner",
+    "titleEn": "Ninjago: Masters of Spinjitzu",
+    "titleRu": "Ninjago: Masters of Spinjitzu",
+    "year": 2012,
+    "duration": 11,
+    "runtimeMinutes": 11,
+    "rating": 8,
+    "poster": "https://image.tmdb.org/t/p/w500/wz6ZqlyndVpdRayZi1gbYHWcqFi.jpg",
+    "description": "When the fate of their world, Ninjago, is challenged by great threats, it's up to the ninja: Kai, Jay, Cole, Zane, Lloyd and Nya to save the world.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Rise of the Snakes",
+        "episode_count": 13,
+        "air_date": "2012-01-11"
+      },
+      {
+        "season_number": 2,
+        "name": "Legacy of the Green Ninja",
+        "episode_count": 13,
+        "air_date": "2012-07-18"
+      },
+      {
+        "season_number": 3,
+        "name": "Rebooted",
+        "episode_count": 8,
+        "air_date": "2014-01-29"
+      },
+      {
+        "season_number": 4,
+        "name": "Tournament of Elements",
+        "episode_count": 10,
+        "air_date": "2015-02-23"
+      },
+      {
+        "season_number": 5,
+        "name": "Possession",
+        "episode_count": 10,
+        "air_date": "2015-06-29"
+      },
+      {
+        "season_number": 6,
+        "name": "Skybound",
+        "episode_count": 10,
+        "air_date": "2016-06-09"
+      },
+      {
+        "season_number": 7,
+        "name": "Hands of Time",
+        "episode_count": 10,
+        "air_date": "2017-05-15"
+      },
+      {
+        "season_number": 8,
+        "name": "Sons of Garmadon",
+        "episode_count": 10,
+        "air_date": "2018-04-16"
+      },
+      {
+        "season_number": 9,
+        "name": "Hunted",
+        "episode_count": 10,
+        "air_date": "2018-09-03"
+      },
+      {
+        "season_number": 10,
+        "name": "March of the Oni",
+        "episode_count": 4,
+        "air_date": "2019-01-19"
+      },
+      {
+        "season_number": 11,
+        "name": "Secrets of the Forbidden Spinjitzu",
+        "episode_count": 30,
+        "air_date": "2019-06-22"
+      },
+      {
+        "season_number": 12,
+        "name": "Prime Empire",
+        "episode_count": 16,
+        "air_date": "2020-07-19"
+      },
+      {
+        "season_number": 13,
+        "name": "Master of the Mountain",
+        "episode_count": 16,
+        "air_date": "2020-07-06"
+      },
+      {
+        "season_number": 14,
+        "name": "The Island",
+        "episode_count": 4,
+        "air_date": "2021-03-07"
+      },
+      {
+        "season_number": 15,
+        "name": "Seabound",
+        "episode_count": 16,
+        "air_date": "2021-04-04"
+      },
+      {
+        "season_number": 16,
+        "name": "Crystalized",
+        "episode_count": 30,
+        "air_date": "2022-05-20"
+      }
+    ]
+  },
+  {
+    "id": "tv-82",
+    "type": "tv",
+    "tmdbId": 82,
+    "imdbId": "tt0105941",
+    "level": "beginner",
+    "titleEn": "Animaniacs",
+    "titleRu": "Animaniacs",
+    "year": 1993,
+    "duration": 7,
+    "runtimeMinutes": 7,
+    "rating": 8,
+    "poster": "https://image.tmdb.org/t/p/w500/c1b2UtrhbMOdHKISB2ZvINo9eyc.jpg",
+    "description": "The two Warner Brothers Yakko and Wakko and their Warner sister Dot had been (supposedly) created in the 1930's, but their cartoons were too screwy for the general public to handle. The three Warners were locked up in the studio water tower until they escaped in the 90's. There, they run wild, causing chaos everywhere!",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 172,
+        "air_date": "1993-09-13"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 12,
+        "air_date": "1994-09-10"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 46,
+        "air_date": "1995-09-09"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 22,
+        "air_date": "1996-09-07"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 23,
+        "air_date": "1997-09-08"
+      }
+    ]
+  },
+  {
+    "id": "tv-537",
+    "type": "tv",
+    "tmdbId": 537,
+    "imdbId": "tt0115200",
+    "level": "beginner",
+    "titleEn": "Hey Arnold!",
+    "titleRu": "Hey Arnold!",
+    "year": 1996,
+    "duration": 12,
+    "runtimeMinutes": 12,
+    "rating": 8,
+    "poster": "https://image.tmdb.org/t/p/w500/c1Yv042okfvMdT1Ulwlat9Tj70B.jpg",
+    "description": "The daily life of Arnold--a fourth-grader with a wild imagination, street smarts and a head shaped like a football.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 38,
+        "air_date": "1996-10-07"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 37,
+        "air_date": "1997-09-22"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 38,
+        "air_date": "1998-08-31"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 31,
+        "air_date": "1999-03-10"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 42,
+        "air_date": "2001-03-04"
+      }
+    ]
+  },
+  {
+    "id": "tv-607",
+    "type": "tv",
+    "tmdbId": 607,
+    "imdbId": "tt0175058",
+    "level": "beginner",
+    "titleEn": "The Powerpuff Girls",
+    "titleRu": "The Powerpuff Girls",
+    "year": 1998,
+    "duration": 12,
+    "runtimeMinutes": 12,
+    "rating": 7.5,
+    "poster": "https://image.tmdb.org/t/p/w500/468mmhMd21pY4Yx0S0woqeEcxtL.jpg",
+    "description": "A series about Blossom, Bubbles, and Buttercup, three kindergarten-aged girls with superpowers, as well as their \"father\", the brainy scientist Professor Utonium, who all live in the fictional city of Townsville, USA. The girls are frequently called upon by the town's childlike and naive mayor to help fight nearby criminals using their powers.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 24,
+        "air_date": "1998-11-18"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 26,
+        "air_date": "1999-06-25"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 24,
+        "air_date": "2000-07-28"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 10,
+        "air_date": "2001-04-14"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 33,
+        "air_date": "2002-12-06"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 18,
+        "air_date": "2004-06-25"
+      }
+    ]
+  },
+  {
+    "id": "tv-1996",
+    "type": "tv",
+    "tmdbId": 1996,
+    "imdbId": "tt0053502",
+    "level": "beginner",
+    "titleEn": "The Flintstones",
+    "titleRu": "The Flintstones",
+    "year": 1960,
+    "duration": 25,
+    "runtimeMinutes": 25,
+    "rating": 7.4,
+    "poster": "https://image.tmdb.org/t/p/w500/30P6ifagQ3fguTsI33KMmDLTAx6.jpg",
+    "description": "The misadventures of two modern-day Stone Age families, the Flintstones and the Rubbles.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 28,
+        "air_date": "1960-09-30"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 32,
+        "air_date": "1961-09-15"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 28,
+        "air_date": "1962-09-14"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 26,
+        "air_date": "1963-09-19"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 26,
+        "air_date": "1964-09-17"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 26,
+        "air_date": "1965-09-17"
+      }
+    ]
+  },
+  {
+    "id": "tv-61175",
+    "type": "tv",
+    "tmdbId": 61175,
+    "imdbId": "tt3061046",
+    "level": "beginner",
+    "titleEn": "Steven Universe",
+    "titleRu": "Steven Universe",
+    "year": 2013,
+    "duration": 11,
+    "runtimeMinutes": 11,
+    "rating": 8.4,
+    "poster": "https://image.tmdb.org/t/p/w500/8zRstOgaipruJPlsHK2diMx4lPy.jpg",
+    "description": "A young boy takes his mother's place in a group of gemstone-based beings, and must learn to control his powers.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 49,
+        "air_date": "2013-11-04"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 29,
+        "air_date": "2015-03-13"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 24,
+        "air_date": "2016-05-12"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 24,
+        "air_date": "2016-08-11"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 28,
+        "air_date": "2017-05-29"
+      }
+    ]
+  },
+  {
+    "id": "tv-5687",
+    "type": "tv",
+    "tmdbId": 5687,
+    "imdbId": "tt0081933",
+    "level": "beginner",
+    "titleEn": "The Smurfs",
+    "titleRu": "The Smurfs",
+    "year": 1981,
+    "duration": 11,
+    "runtimeMinutes": 11,
+    "rating": 7,
+    "poster": "https://image.tmdb.org/t/p/w500/cezQyM5cO454vUdLiLOkv78K64D.jpg",
+    "description": "Classic Saturday-morning cartoon series featuring magical blue elf-like creatures called Smurfs. The Smurfs, named for their personalities, inhabit a village of mushroom houses in an enchanted forest. These loveable creatures are led by Papa Smurf and live carefree... except for one major threat to their existance: Gargamel, an evil but inept wizard who lives in a stone-built house in the forest; and his feline companion, the equally nasty Azrael. ",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 39,
+        "air_date": "1981-09-12"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 46,
+        "air_date": "1982-09-18"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 55,
+        "air_date": "1983-09-17"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 48,
+        "air_date": "1984-09-15"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 40,
+        "air_date": "1985-09-21"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 63,
+        "air_date": "1986-09-13"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 67,
+        "air_date": "1987-09-19"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 24,
+        "air_date": "1988-09-10"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 40,
+        "air_date": "1989-09-09"
+      }
+    ]
+  },
+  {
+    "id": "tv-37606",
+    "type": "tv",
+    "tmdbId": 37606,
+    "imdbId": "tt1942683",
+    "level": "beginner",
+    "titleEn": "The Amazing World of Gumball",
+    "titleRu": "The Amazing World of Gumball",
+    "year": 2011,
+    "duration": 11,
+    "runtimeMinutes": 11,
+    "rating": 8.5,
+    "poster": "https://image.tmdb.org/t/p/w500/VYnnyA2hyxi3VUPgCA71mMtt69.jpg",
+    "description": "The life of Gumball Watterson, a 12-year old cat who attends middle school in Elmore. Accompanied by his pet, adoptive brother, and best friend Darwin Watterson, he frequently finds himself involved in various shenanigans around the city, during which he interacts with various family members: Anais, Richard, and Nicole Watterson, and other various citizens.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 36,
+        "air_date": "2011-05-03"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 40,
+        "air_date": "2012-08-07"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 40,
+        "air_date": "2014-06-05"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 40,
+        "air_date": "2015-07-07"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 40,
+        "air_date": "2016-09-01"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 44,
+        "air_date": "2018-01-05"
+      }
+    ]
+  },
+  {
+    "id": "tv-3452",
+    "type": "tv",
+    "tmdbId": 3452,
+    "imdbId": "tt0106004",
+    "level": "elementary",
+    "titleEn": "Frasier",
+    "titleRu": "Frasier",
+    "year": 1993,
+    "duration": 24,
+    "runtimeMinutes": 24,
+    "rating": 7.7,
+    "poster": "https://image.tmdb.org/t/p/w500/gYAb6GCVEFsU9hzMCG5rxaxoIv3.jpg",
+    "description": "After many years spent at the “Cheers” bar, Frasier moves back home to Seattle to work as a radio psychiatrist after his policeman father gets shot in the hip on duty.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 24,
+        "air_date": "1993-09-16"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 24,
+        "air_date": "1994-09-20"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 24,
+        "air_date": "1995-09-19"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 24,
+        "air_date": "1996-09-17"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 24,
+        "air_date": "1997-09-23"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 24,
+        "air_date": "1998-09-24"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 24,
+        "air_date": "1999-09-23"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 24,
+        "air_date": "2000-10-24"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 24,
+        "air_date": "2001-09-25"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 24,
+        "air_date": "2002-09-24"
+      },
+      {
+        "season_number": 11,
+        "name": "Season 11",
+        "episode_count": 24,
+        "air_date": "2003-09-23"
+      }
+    ]
+  },
+  {
+    "id": "tv-85077",
+    "type": "tv",
+    "tmdbId": 85077,
+    "imdbId": "tt5622316",
+    "level": "elementary",
+    "titleEn": "The Chosen",
+    "titleRu": "The Chosen",
+    "year": 2019,
+    "duration": 60,
+    "runtimeMinutes": 60,
+    "rating": 8.9,
+    "poster": "https://image.tmdb.org/t/p/w500/nr0r7YTn1l84KLG1iCSO5ofHTvO.jpg",
+    "description": "The life of Christ through the eyes of those who encountered him.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 8,
+        "air_date": "2019-04-21"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 8,
+        "air_date": "2021-04-04"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 8,
+        "air_date": "2022-12-11"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 8,
+        "air_date": "2024-06-02"
+      },
+      {
+        "season_number": 5,
+        "name": "Last Supper",
+        "episode_count": 8,
+        "air_date": "2025-06-15"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 6,
+        "air_date": "2026-11-15"
+      },
+      {
+        "season_number": 7,
+        "name": "Resurrection",
+        "episode_count": 1,
+        "air_date": "2028-03-31"
+      }
+    ]
+  },
+  {
+    "id": "tv-1018",
+    "type": "tv",
+    "tmdbId": 1018,
+    "imdbId": "tt0052451",
+    "level": "elementary",
+    "titleEn": "Bonanza",
+    "titleRu": "Bonanza",
+    "year": 1959,
+    "duration": 49,
+    "runtimeMinutes": 49,
+    "rating": 7.5,
+    "poster": "https://image.tmdb.org/t/p/w500/wQ1iVrG871anxkEUwWTRdPRi0j1.jpg",
+    "description": "The High-Sierra adventures of Ben Cartwright and his sons as they run and defend their ranch while helping the surrounding community.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 32,
+        "air_date": "1959-09-12"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 34,
+        "air_date": "1960-09-10"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 34,
+        "air_date": "1961-09-24"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 34,
+        "air_date": "1962-09-23"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 34,
+        "air_date": "1963-09-22"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 34,
+        "air_date": "1964-09-20"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 33,
+        "air_date": "1965-09-12"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 34,
+        "air_date": "1966-09-11"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 34,
+        "air_date": "1967-09-17"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 30,
+        "air_date": "1968-09-15"
+      },
+      {
+        "season_number": 11,
+        "name": "Season 11",
+        "episode_count": 28,
+        "air_date": "1969-09-14"
+      },
+      {
+        "season_number": 12,
+        "name": "Season12",
+        "episode_count": 28,
+        "air_date": "1970-09-13"
+      },
+      {
+        "season_number": 13,
+        "name": "Season 13",
+        "episode_count": 26,
+        "air_date": "1971-09-19"
+      },
+      {
+        "season_number": 14,
+        "name": "Season 14",
+        "episode_count": 16,
+        "air_date": "1972-09-12"
+      }
+    ]
+  },
+  {
+    "id": "tv-103540",
+    "type": "tv",
+    "tmdbId": 103540,
+    "imdbId": "tt12324366",
+    "level": "elementary",
+    "titleEn": "Percy Jackson and the Olympians",
+    "titleRu": "Percy Jackson and the Olympians",
+    "year": 2023,
+    "duration": 46,
+    "runtimeMinutes": 46,
+    "rating": 7.3,
+    "poster": "https://image.tmdb.org/t/p/w500/zofPiEpwCRYaezOncTlQwXebHFU.jpg",
+    "description": "Percy Jackson is on a dangerous quest. Outrunning monsters and outwitting gods, he must journey across America to return Zeus's master bolt and stop an all-out war. With the help of his friends Annabeth and Grover, Percy's journey will lead him closer to the answers he seeks: how to fit into a world where he feels out of place, and who he's destined to be.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 8,
+        "air_date": "2023-12-19"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 8,
+        "air_date": "2025-12-10"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 8,
+        "air_date": "2026-11-20"
+      }
+    ]
+  },
+  {
+    "id": "tv-4482",
+    "type": "tv",
+    "tmdbId": 4482,
+    "imdbId": "tt0057733",
+    "level": "elementary",
+    "titleEn": "Bewitched",
+    "titleRu": "Bewitched",
+    "year": 1964,
+    "duration": 25,
+    "runtimeMinutes": 25,
+    "rating": 7.8,
+    "poster": "https://image.tmdb.org/t/p/w500/7UZVO1SclbgVWM2ELrwWGaS7i94.jpg",
+    "description": "Samantha Stephens is a seemingly normal suburban housewife who also happens to be a genuine witch, with all the requisite magical powers. Her husband Darrin insists that Samantha keep her witchcraft under wraps, but situations invariably require her to indulge her powers while keeping her bothersome mother Endora at bay.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 36,
+        "air_date": "1964-09-17"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 38,
+        "air_date": "1965-09-16"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 33,
+        "air_date": "1966-09-15"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 33,
+        "air_date": "1967-09-07"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 30,
+        "air_date": "1968-09-26"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 30,
+        "air_date": "1969-09-18"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 28,
+        "air_date": "1970-09-24"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 26,
+        "air_date": "1971-09-15"
+      }
+    ]
+  },
+  {
+    "id": "tv-52",
+    "type": "tv",
+    "tmdbId": 52,
+    "imdbId": "tt0165598",
+    "level": "elementary",
+    "titleEn": "That '70s Show",
+    "titleRu": "That '70s Show",
+    "year": 1998,
+    "duration": 25,
+    "runtimeMinutes": 25,
+    "rating": 7.9,
+    "poster": "https://image.tmdb.org/t/p/w500/laEZvTqM80UaplUaDSCCbWhlyEV.jpg",
+    "description": "Crank up the 8-track and flash back to a time when platform shoes and puka shells were all the rage in this hilarious retro-sitcom. For Eric, Kelso, Jackie, Hyde, Donna and Fez, a group of high school teens who spend most of their time hanging out in Eric’s basement, life in the ‘70s isn’t always so groovy. But between trying to figure out the meaning of life, avoiding their parents, and dealing with out-of-control hormones, they’ve learned one thing for sure: they’ll always get by with a little help from their friends.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 25,
+        "air_date": "1998-08-23"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 26,
+        "air_date": "1999-09-28"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 25,
+        "air_date": "2000-10-03"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 27,
+        "air_date": "2001-09-25"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 25,
+        "air_date": "2002-09-17"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 25,
+        "air_date": "2003-10-29"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 25,
+        "air_date": "2004-09-08"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 22,
+        "air_date": "2005-11-02"
+      }
+    ]
+  },
+  {
+    "id": "tv-14929",
+    "type": "tv",
+    "tmdbId": 14929,
+    "imdbId": "tt1094229",
+    "level": "elementary",
+    "titleEn": "Heartland",
+    "titleRu": "Heartland",
+    "year": 2007,
+    "duration": 45,
+    "runtimeMinutes": 45,
+    "rating": 8.2,
+    "poster": "https://image.tmdb.org/t/p/w500/osAYIqIGtnVpqz4FDdGjCezE11z.jpg",
+    "description": "Life is hard on the Flemings' ranch in the Alberta foothills where abused or neglected horses find refuge with a kind, hard-working family. Debts abound and the bank is about to foreclose. Can they keep the ranch running?",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 13,
+        "air_date": "2007-10-14"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 18,
+        "air_date": "2008-10-05"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 18,
+        "air_date": "2009-10-04"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 18,
+        "air_date": "2010-09-26"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 18,
+        "air_date": "2011-09-18"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 18,
+        "air_date": "2012-09-16"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 18,
+        "air_date": "2013-10-06"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 18,
+        "air_date": "2014-09-28"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 18,
+        "air_date": "2015-10-04"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 18,
+        "air_date": "2016-10-02"
+      },
+      {
+        "season_number": 11,
+        "name": "Season 11",
+        "episode_count": 18,
+        "air_date": "2017-09-24"
+      },
+      {
+        "season_number": 12,
+        "name": "Season 12",
+        "episode_count": 11,
+        "air_date": "2019-01-06"
+      },
+      {
+        "season_number": 13,
+        "name": "Season 13",
+        "episode_count": 10,
+        "air_date": "2019-09-22"
+      },
+      {
+        "season_number": 14,
+        "name": "Season 14",
+        "episode_count": 10,
+        "air_date": "2021-01-10"
+      },
+      {
+        "season_number": 15,
+        "name": "Season 15",
+        "episode_count": 10,
+        "air_date": "2021-10-17"
+      },
+      {
+        "season_number": 16,
+        "name": "Season 16",
+        "episode_count": 15,
+        "air_date": "2022-10-02"
+      },
+      {
+        "season_number": 17,
+        "name": "Season 17",
+        "episode_count": 10,
+        "air_date": "2023-10-01"
+      },
+      {
+        "season_number": 18,
+        "name": "Season 18",
+        "episode_count": 10,
+        "air_date": "2024-09-29"
+      },
+      {
+        "season_number": 19,
+        "name": "Season 19",
+        "episode_count": 10,
+        "air_date": "2025-10-05"
+      },
+      {
+        "season_number": 20,
+        "name": "Season 20",
+        "episode_count": 10,
+        "air_date": "2026-10-04"
+      }
+    ]
+  },
+  {
+    "id": "tv-605",
+    "type": "tv",
+    "tmdbId": 605,
+    "imdbId": "tt0115341",
+    "level": "elementary",
+    "titleEn": "Sabrina, the Teenage Witch",
+    "titleRu": "Sabrina, the Teenage Witch",
+    "year": 1996,
+    "duration": 22,
+    "runtimeMinutes": 22,
+    "rating": 7.8,
+    "poster": "https://image.tmdb.org/t/p/w500/nNhj3coHNVVJPVM7fm5PEYVTCMO.jpg",
+    "description": "On her sixteenth birthday, Sabrina Spellman discovers she has magical powers. She lives with her 600-year-old aunts Hilda and Zelda as well as talking cat Salem in the fictional town of Westbridge, Massachusetts.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 24,
+        "air_date": "1996-09-27"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 26,
+        "air_date": "1997-09-26"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 25,
+        "air_date": "1998-09-25"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 22,
+        "air_date": "1999-09-24"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 22,
+        "air_date": "2000-09-22"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 22,
+        "air_date": "2001-10-05"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 22,
+        "air_date": "2002-09-20"
+      }
+    ]
+  },
+  {
+    "id": "tv-2352",
+    "type": "tv",
+    "tmdbId": 2352,
+    "imdbId": "tt0106080",
+    "level": "elementary",
+    "titleEn": "The Nanny",
+    "titleRu": "The Nanny",
+    "year": 1993,
+    "duration": 24,
+    "runtimeMinutes": 24,
+    "rating": 8,
+    "poster": "https://image.tmdb.org/t/p/w500/4syShXMjaPAP3mG81ekhruv94sd.jpg",
+    "description": "That flashy girl from Flushing with the heart of an angel (and the voice of a slighty more nasal angel). The comic misadventures of the sweet and sassy Fran Fine, her sophisticated employer, Broadway producer Mr. Sheffield, his boisterous brood and his wisecracking staff.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 22,
+        "air_date": "1993-11-03"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 26,
+        "air_date": "1994-09-12"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 26,
+        "air_date": "1995-09-11"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 26,
+        "air_date": "1996-09-18"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 23,
+        "air_date": "1997-10-01"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 21,
+        "air_date": "1998-09-30"
+      }
+    ]
+  },
+  {
+    "id": "tv-1759",
+    "type": "tv",
+    "tmdbId": 1759,
+    "imdbId": "tt0086687",
+    "level": "elementary",
+    "titleEn": "The Cosby Show",
+    "titleRu": "The Cosby Show",
+    "year": 1984,
+    "duration": 24,
+    "runtimeMinutes": 24,
+    "rating": 7,
+    "poster": "https://image.tmdb.org/t/p/w500/dc6sR5FWN4uX8fZENq2UTsrSg3x.jpg",
+    "description": "The Cosby Show is an American television situation comedy starring Bill Cosby, which aired for eight seasons on NBC from September 20, 1984 until April 30, 1992. The show focuses on the Huxtable family, an upper middle-class African-American family living in Brooklyn, New York.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 24,
+        "air_date": "1984-09-20"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 25,
+        "air_date": "1985-09-26"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 25,
+        "air_date": "1986-09-25"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 23,
+        "air_date": "1987-09-24"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 25,
+        "air_date": "1988-10-06"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 26,
+        "air_date": "1989-09-21"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 25,
+        "air_date": "1990-09-20"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 24,
+        "air_date": "1991-09-19"
+      }
+    ]
+  },
+  {
+    "id": "tv-79744",
+    "type": "tv",
+    "tmdbId": 79744,
+    "imdbId": "tt7587890",
+    "level": "pre-intermediate",
+    "titleEn": "The Rookie",
+    "titleRu": "The Rookie",
+    "year": 2018,
+    "duration": 43,
+    "runtimeMinutes": 43,
+    "rating": 8.5,
+    "poster": "https://image.tmdb.org/t/p/w500/70kTz0OmjjZe7zHvIDrq2iKW7PJ.jpg",
+    "description": "Starting over isn't easy, especially for small-town guy John Nolan who, after a life-altering incident, is pursuing his dream of being an LAPD officer. As the force's oldest rookie, he's met with skepticism from some higher-ups who see him as just a walking midlife crisis.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 20,
+        "air_date": "2018-10-16"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 20,
+        "air_date": "2019-09-29"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 14,
+        "air_date": "2021-01-03"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 22,
+        "air_date": "2021-09-26"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 22,
+        "air_date": "2022-09-25"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 10,
+        "air_date": "2024-02-20"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 18,
+        "air_date": "2025-01-07"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 18,
+        "air_date": "2026-01-06"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 1,
+        "air_date": "2027-01-06"
+      }
+    ]
+  },
+  {
+    "id": "tv-2691",
+    "type": "tv",
+    "tmdbId": 2691,
+    "imdbId": "tt0369179",
+    "level": "pre-intermediate",
+    "titleEn": "Two and a Half Men",
+    "titleRu": "Two and a Half Men",
+    "year": 2003,
+    "duration": 21,
+    "runtimeMinutes": 21,
+    "rating": 7.4,
+    "poster": "https://image.tmdb.org/t/p/w500/xgfjxyV3g1S68opzuvG6G87muDp.jpg",
+    "description": "A hedonistic jingle writer's free-wheeling life comes to an abrupt halt when his brother and 10-year-old nephew move into his beach-front house.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 24,
+        "air_date": "2003-09-22"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 24,
+        "air_date": "2004-09-20"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 24,
+        "air_date": "2005-09-19"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 24,
+        "air_date": "2006-09-18"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 19,
+        "air_date": "2007-09-24"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 24,
+        "air_date": "2008-09-22"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 22,
+        "air_date": "2009-09-21"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 16,
+        "air_date": "2010-09-20"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 24,
+        "air_date": "2011-09-19"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 23,
+        "air_date": "2012-09-27"
+      },
+      {
+        "season_number": 11,
+        "name": "Season 11",
+        "episode_count": 22,
+        "air_date": "2013-09-26"
+      },
+      {
+        "season_number": 12,
+        "name": "Season 12",
+        "episode_count": 16,
+        "air_date": "2014-10-30"
+      }
+    ]
+  },
+  {
+    "id": "tv-4620",
+    "type": "tv",
+    "tmdbId": 4620,
+    "imdbId": "tt0796264",
+    "level": "pre-intermediate",
+    "titleEn": "Eureka",
+    "titleRu": "Eureka",
+    "year": 2006,
+    "duration": 44,
+    "runtimeMinutes": 44,
+    "rating": 7.7,
+    "poster": "https://image.tmdb.org/t/p/w500/f2l5hUk63hPqYTucnFy2HmElFV0.jpg",
+    "description": "The sleepy Pacific Northwest town of Eureka is hiding a mysterious secret. The government has been relocating the world's geniuses and their families to this rustic town for years where innovation and chaos have lived hand in hand. U.S. Marshal Jack Carter stumbles upon this odd town after wrecking his car and becoming stranded there. When the denizens of the town unleash an unknown scientific creation, Carter jumps in to try to restore order and consequently learns of one of the country's best kept secrets.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 12,
+        "air_date": "2006-07-18"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 13,
+        "air_date": "2007-07-10"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 18,
+        "air_date": "2008-07-29"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 21,
+        "air_date": "2010-07-09"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 13,
+        "air_date": "2012-04-16"
+      }
+    ]
+  },
+  {
+    "id": "tv-136315",
+    "type": "tv",
+    "tmdbId": 136315,
+    "imdbId": "tt14452776",
+    "level": "pre-intermediate",
+    "titleEn": "The Bear",
+    "titleRu": "The Bear",
+    "year": 2022,
+    "duration": 62,
+    "runtimeMinutes": 62,
+    "rating": 8.2,
+    "poster": "https://image.tmdb.org/t/p/w500/eKfVzzEazSIjJMrw9ADa2x8ksLz.jpg",
+    "description": "Carmy, a young fine-dining chef, comes home to Chicago to run his family sandwich shop. As he fights to transform the shop and himself, he works alongside a rough-around-the-edges crew that ultimately reveal themselves as his chosen family.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 8,
+        "air_date": "2022-06-23"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 10,
+        "air_date": "2023-06-22"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 10,
+        "air_date": "2024-06-26"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 10,
+        "air_date": "2025-06-25"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 8,
+        "air_date": "2026-06-25"
+      }
+    ]
+  },
+  {
+    "id": "tv-1400",
+    "type": "tv",
+    "tmdbId": 1400,
+    "imdbId": "tt0098904",
+    "level": "pre-intermediate",
+    "titleEn": "Seinfeld",
+    "titleRu": "Seinfeld",
+    "year": 1989,
+    "duration": 28,
+    "runtimeMinutes": 28,
+    "rating": 8.2,
+    "poster": "https://image.tmdb.org/t/p/w500/aCw8ONfyz3AhngVQa1E2Ss4KSUQ.jpg",
+    "description": "A stand-up comedian and his three offbeat friends weather the pitfalls and payoffs of life in New York City in the '90s. It's a show about nothing.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 5,
+        "air_date": "1989-07-05"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 12,
+        "air_date": "1991-01-23"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 23,
+        "air_date": "1991-09-18"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 24,
+        "air_date": "1992-08-12"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 22,
+        "air_date": "1993-09-16"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 24,
+        "air_date": "1994-09-22"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 24,
+        "air_date": "1995-09-21"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 22,
+        "air_date": "1996-09-19"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 24,
+        "air_date": "1997-09-25"
+      }
+    ]
+  },
+  {
+    "id": "tv-1434",
+    "type": "tv",
+    "tmdbId": 1434,
+    "imdbId": "tt0182576",
+    "level": "pre-intermediate",
+    "titleEn": "Family Guy",
+    "titleRu": "Family Guy",
+    "year": 1999,
+    "duration": 30,
+    "runtimeMinutes": 30,
+    "rating": 7.4,
+    "poster": "https://image.tmdb.org/t/p/w500/3PFsEuAiyLkWsP4GG6dIV37Q6gu.jpg",
+    "description": "Sick, twisted, politically incorrect and Freakin' Sweet animated series featuring the adventures of the dysfunctional Griffin family. Bumbling Peter and long-suffering Lois have three kids. Stewie (a brilliant but sadistic baby bent on killing his mother and taking over the world), Meg (the oldest, and is the most unpopular girl in town) and Chris (the middle kid, he's not very bright but has a passion for movies). The final member of the family is Brian - a talking dog and much more than a pet, he keeps Stewie in check whilst sipping Martinis and sorting through his own life issues.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 7,
+        "air_date": "1999-01-31"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 21,
+        "air_date": "1999-09-23"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 22,
+        "air_date": "2001-07-11"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 30,
+        "air_date": "2005-05-01"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 18,
+        "air_date": "2006-09-10"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 12,
+        "air_date": "2007-09-23"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 16,
+        "air_date": "2008-09-28"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 20,
+        "air_date": "2009-09-27"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 18,
+        "air_date": "2010-09-26"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 23,
+        "air_date": "2011-09-25"
+      },
+      {
+        "season_number": 11,
+        "name": "Season 11",
+        "episode_count": 22,
+        "air_date": "2012-09-30"
+      },
+      {
+        "season_number": 12,
+        "name": "Season 12",
+        "episode_count": 21,
+        "air_date": "2013-09-29"
+      },
+      {
+        "season_number": 13,
+        "name": "Season 13",
+        "episode_count": 18,
+        "air_date": "2014-09-28"
+      },
+      {
+        "season_number": 14,
+        "name": "Season 14",
+        "episode_count": 20,
+        "air_date": "2015-09-27"
+      },
+      {
+        "season_number": 15,
+        "name": "Season 15",
+        "episode_count": 20,
+        "air_date": "2016-09-25"
+      },
+      {
+        "season_number": 16,
+        "name": "Season 16",
+        "episode_count": 20,
+        "air_date": "2017-10-01"
+      },
+      {
+        "season_number": 17,
+        "name": "Season 17",
+        "episode_count": 20,
+        "air_date": "2018-09-30"
+      },
+      {
+        "season_number": 18,
+        "name": "Season 18",
+        "episode_count": 20,
+        "air_date": "2019-09-29"
+      },
+      {
+        "season_number": 19,
+        "name": "Season 19",
+        "episode_count": 20,
+        "air_date": "2020-09-27"
+      },
+      {
+        "season_number": 20,
+        "name": "Season 20",
+        "episode_count": 20,
+        "air_date": "2021-09-26"
+      },
+      {
+        "season_number": 21,
+        "name": "Season 21",
+        "episode_count": 20,
+        "air_date": "2022-09-25"
+      },
+      {
+        "season_number": 22,
+        "name": "Season 22",
+        "episode_count": 15,
+        "air_date": "2023-10-01"
+      },
+      {
+        "season_number": 23,
+        "name": "Season 23",
+        "episode_count": 18,
+        "air_date": "2025-02-16"
+      },
+      {
+        "season_number": 24,
+        "name": "Season 24",
+        "episode_count": 15,
+        "air_date": "2026-02-15"
+      }
+    ]
+  },
+  {
+    "id": "tv-2710",
+    "type": "tv",
+    "tmdbId": 2710,
+    "imdbId": "tt0472954",
+    "level": "pre-intermediate",
+    "titleEn": "It's Always Sunny in Philadelphia",
+    "titleRu": "It's Always Sunny in Philadelphia",
+    "year": 2005,
+    "duration": 22,
+    "runtimeMinutes": 22,
+    "rating": 8.2,
+    "poster": "https://image.tmdb.org/t/p/w500/o0tMMK33JqmtpcWw0H41cEr9xQB.jpg",
+    "description": "Four egocentric friends run a neighborhood Irish pub in Philadelphia and try to find their way through the adult world of work and relationships. Unfortunately, their warped views and precarious judgments often lead them to trouble, creating a myriad of uncomfortable situations that usually only get worse before they get better.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 7,
+        "air_date": "2005-08-04"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 10,
+        "air_date": "2006-06-29"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 15,
+        "air_date": "2007-09-13"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 13,
+        "air_date": "2008-09-18"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 12,
+        "air_date": "2009-09-17"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 13,
+        "air_date": "2010-09-16"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 13,
+        "air_date": "2011-09-15"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 10,
+        "air_date": "2012-10-11"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 10,
+        "air_date": "2013-09-04"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 10,
+        "air_date": "2015-01-14"
+      },
+      {
+        "season_number": 11,
+        "name": "Season 11",
+        "episode_count": 10,
+        "air_date": "2016-01-06"
+      },
+      {
+        "season_number": 12,
+        "name": "Season 12",
+        "episode_count": 10,
+        "air_date": "2017-01-04"
+      },
+      {
+        "season_number": 13,
+        "name": "Season 13",
+        "episode_count": 10,
+        "air_date": "2018-09-05"
+      },
+      {
+        "season_number": 14,
+        "name": "Season 14",
+        "episode_count": 10,
+        "air_date": "2019-09-25"
+      },
+      {
+        "season_number": 15,
+        "name": "Season 15",
+        "episode_count": 8,
+        "air_date": "2021-12-01"
+      },
+      {
+        "season_number": 16,
+        "name": "Season 16",
+        "episode_count": 8,
+        "air_date": "2023-06-07"
+      },
+      {
+        "season_number": 17,
+        "name": "Season 17",
+        "episode_count": 8,
+        "air_date": "2025-07-09"
+      },
+      {
+        "season_number": 18,
+        "name": "Season 18",
+        "episode_count": 10,
+        "air_date": "2026-08-17"
+      }
+    ]
+  },
+  {
+    "id": "tv-456",
+    "type": "tv",
+    "tmdbId": 456,
+    "imdbId": "tt0096697",
+    "level": "pre-intermediate",
+    "titleEn": "The Simpsons",
+    "titleRu": "The Simpsons",
+    "year": 1989,
+    "duration": 21,
+    "runtimeMinutes": 21,
+    "rating": 8,
+    "poster": "https://image.tmdb.org/t/p/w500/tf0CUEynk6GfmrlHIQKQ5mfFP5P.jpg",
+    "description": "Set in Springfield, the average American town, the show focuses on the antics and everyday adventures of the Simpson family; Homer, Marge, Bart, Lisa and Maggie, as well as a virtual cast of thousands. Since the beginning, the series has been a pop culture icon, attracting hundreds of celebrities to guest star. The show has also made name for itself in its fearless satirical take on politics, media and American life in general.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 13,
+        "air_date": "1989-12-17"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 22,
+        "air_date": "1990-10-11"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 24,
+        "air_date": "1991-09-19"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 22,
+        "air_date": "1992-09-24"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 22,
+        "air_date": "1993-09-30"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 25,
+        "air_date": "1994-09-04"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 25,
+        "air_date": "1995-09-17"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 25,
+        "air_date": "1996-10-27"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 25,
+        "air_date": "1997-09-21"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 23,
+        "air_date": "1998-08-23"
+      },
+      {
+        "season_number": 11,
+        "name": "Season 11",
+        "episode_count": 22,
+        "air_date": "1999-09-26"
+      },
+      {
+        "season_number": 12,
+        "name": "Season 12",
+        "episode_count": 21,
+        "air_date": "2000-11-01"
+      },
+      {
+        "season_number": 13,
+        "name": "Season 13",
+        "episode_count": 22,
+        "air_date": "2001-11-06"
+      },
+      {
+        "season_number": 14,
+        "name": "Season 14",
+        "episode_count": 22,
+        "air_date": "2002-11-03"
+      },
+      {
+        "season_number": 15,
+        "name": "Season 15",
+        "episode_count": 22,
+        "air_date": "2003-11-02"
+      },
+      {
+        "season_number": 16,
+        "name": "Season 16",
+        "episode_count": 21,
+        "air_date": "2004-11-07"
+      },
+      {
+        "season_number": 17,
+        "name": "Season 17",
+        "episode_count": 22,
+        "air_date": "2005-09-11"
+      },
+      {
+        "season_number": 18,
+        "name": "Season 18",
+        "episode_count": 22,
+        "air_date": "2006-09-10"
+      },
+      {
+        "season_number": 19,
+        "name": "Season 19",
+        "episode_count": 20,
+        "air_date": "2007-09-23"
+      },
+      {
+        "season_number": 20,
+        "name": "Season 20",
+        "episode_count": 21,
+        "air_date": "2008-09-28"
+      },
+      {
+        "season_number": 21,
+        "name": "Season 21",
+        "episode_count": 23,
+        "air_date": "2009-09-27"
+      },
+      {
+        "season_number": 22,
+        "name": "Season 22",
+        "episode_count": 22,
+        "air_date": "2010-09-26"
+      },
+      {
+        "season_number": 23,
+        "name": "Season 23",
+        "episode_count": 22,
+        "air_date": "2011-09-25"
+      },
+      {
+        "season_number": 24,
+        "name": "Season 24",
+        "episode_count": 22,
+        "air_date": "2012-09-30"
+      },
+      {
+        "season_number": 25,
+        "name": "Season 25",
+        "episode_count": 22,
+        "air_date": "2013-09-29"
+      },
+      {
+        "season_number": 26,
+        "name": "Season 26",
+        "episode_count": 22,
+        "air_date": "2014-09-28"
+      },
+      {
+        "season_number": 27,
+        "name": "Season 27",
+        "episode_count": 22,
+        "air_date": "2015-09-27"
+      },
+      {
+        "season_number": 28,
+        "name": "Season 28",
+        "episode_count": 22,
+        "air_date": "2016-09-25"
+      },
+      {
+        "season_number": 29,
+        "name": "Season 29",
+        "episode_count": 21,
+        "air_date": "2017-10-01"
+      },
+      {
+        "season_number": 30,
+        "name": "Season 30",
+        "episode_count": 23,
+        "air_date": "2018-09-30"
+      },
+      {
+        "season_number": 31,
+        "name": "Season 31",
+        "episode_count": 22,
+        "air_date": "2019-09-29"
+      },
+      {
+        "season_number": 32,
+        "name": "Season 32",
+        "episode_count": 22,
+        "air_date": "2020-09-27"
+      },
+      {
+        "season_number": 33,
+        "name": "Season 33",
+        "episode_count": 22,
+        "air_date": "2021-09-26"
+      },
+      {
+        "season_number": 34,
+        "name": "Season 34",
+        "episode_count": 22,
+        "air_date": "2022-09-25"
+      },
+      {
+        "season_number": 35,
+        "name": "Season 35",
+        "episode_count": 18,
+        "air_date": "2023-10-01"
+      },
+      {
+        "season_number": 36,
+        "name": "Season 36",
+        "episode_count": 18,
+        "air_date": "2024-09-29"
+      },
+      {
+        "season_number": 37,
+        "name": "Season 37",
+        "episode_count": 15,
+        "air_date": "2025-09-28"
+      },
+      {
+        "season_number": 38,
+        "name": "Season 38",
+        "episode_count": 15,
+        "air_date": "2026-09-27"
+      }
+    ]
+  },
+  {
+    "id": "tv-59941",
+    "type": "tv",
+    "tmdbId": 59941,
+    "imdbId": "tt3444938",
+    "level": "pre-intermediate",
+    "titleEn": "The Tonight Show Starring Jimmy Fallon",
+    "titleRu": "The Tonight Show Starring Jimmy Fallon",
+    "year": 2014,
+    "duration": 42,
+    "runtimeMinutes": 42,
+    "rating": 5.8,
+    "poster": "https://image.tmdb.org/t/p/w500/1N4o5PmmqhlVDrcdJ2RlCFWbLGX.jpg",
+    "description": "After Jay Leno's second retirement from the program, Jimmy Fallon stepped in as his permanent replacement. After 42 years in Los Angeles the program was brought back to New York.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 191,
+        "air_date": "2014-02-17"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 263,
+        "air_date": "2015-01-05"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 144,
+        "air_date": "2016-01-04"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 208,
+        "air_date": "2016-09-19"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 190,
+        "air_date": "2017-09-25"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 194,
+        "air_date": "2018-09-24"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 201,
+        "air_date": "2019-09-23"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 197,
+        "air_date": "2020-09-21"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 194,
+        "air_date": "2021-09-19"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 132,
+        "air_date": "2022-09-19"
+      },
+      {
+        "season_number": 11,
+        "name": "Season 11",
+        "episode_count": 182,
+        "air_date": "2023-10-01"
+      },
+      {
+        "season_number": 12,
+        "name": "Season 12",
+        "episode_count": 163,
+        "air_date": "2024-09-22"
+      },
+      {
+        "season_number": 13,
+        "name": "Season 13",
+        "episode_count": 155,
+        "air_date": "2025-09-22"
+      },
+      {
+        "season_number": 14,
+        "name": "Season 14",
+        "episode_count": 35,
+        "air_date": "2026-09-21"
+      }
+    ]
+  },
+  {
+    "id": "tv-83631",
+    "type": "tv",
+    "tmdbId": 83631,
+    "imdbId": "tt7908628",
+    "level": "pre-intermediate",
+    "titleEn": "What We Do in the Shadows",
+    "titleRu": "What We Do in the Shadows",
+    "year": 2019,
+    "duration": 33,
+    "runtimeMinutes": 33,
+    "rating": 8,
+    "poster": "https://image.tmdb.org/t/p/w500/wa3ZQE9kLnqwN3vQ0NNjg1NPsCa.jpg",
+    "description": "A documentary-style look into the daily (or rather, nightly) lives of a group of vampires in Staten Island who have “lived” together for hundreds and hundreds of years.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 10,
+        "air_date": "2019-03-27"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 10,
+        "air_date": "2020-04-15"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 10,
+        "air_date": "2021-09-02"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 10,
+        "air_date": "2022-07-12"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 10,
+        "air_date": "2023-07-13"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 11,
+        "air_date": "2024-10-21"
+      }
+    ]
+  },
+  {
+    "id": "tv-84773",
+    "type": "tv",
+    "tmdbId": 84773,
+    "imdbId": "tt7631058",
+    "level": "intermediate",
+    "titleEn": "The Lord of the Rings: The Rings of Power",
+    "titleRu": "The Lord of the Rings: The Rings of Power",
+    "year": 2022,
+    "duration": 71,
+    "runtimeMinutes": 71,
+    "rating": 7.2,
+    "poster": "https://image.tmdb.org/t/p/w500/bMXWXKM9ydUmMTNvDnYo9QtCBRt.jpg",
+    "description": "Beginning in a time of relative peace, we follow an ensemble cast of characters as they confront the re-emergence of evil to Middle-earth. From the darkest depths of the Misty Mountains, to the majestic forests of Lindon, to the breathtaking island kingdom of Númenor, to the furthest reaches of the map, these kingdoms and characters will carve out legacies that live on long after they are gone.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 8,
+        "air_date": "2022-09-01"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 8,
+        "air_date": "2024-08-29"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 8,
+        "air_date": "2026-11-11"
+      }
+    ]
+  },
+  {
+    "id": "tv-57243",
+    "type": "tv",
+    "tmdbId": 57243,
+    "imdbId": "tt0436992",
+    "level": "intermediate",
+    "titleEn": "Doctor Who",
+    "titleRu": "Doctor Who",
+    "year": 2005,
+    "duration": 60,
+    "runtimeMinutes": 60,
+    "rating": 7.6,
+    "poster": "https://image.tmdb.org/t/p/w500/lHfmc6d8pOVFrD0eOKPiDbjeucG.jpg",
+    "description": "The Doctor is a Time Lord: a 900 year old alien with 2 hearts, part of a gifted civilization who mastered time travel. The Doctor saves planets for a living—more of a hobby actually, and the Doctor's very, very good at it.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Series 1",
+        "episode_count": 13,
+        "air_date": "2005-03-26"
+      },
+      {
+        "season_number": 2,
+        "name": "Series 2",
+        "episode_count": 13,
+        "air_date": "2006-04-15"
+      },
+      {
+        "season_number": 3,
+        "name": "Series 3",
+        "episode_count": 13,
+        "air_date": "2007-04-01"
+      },
+      {
+        "season_number": 4,
+        "name": "Series 4",
+        "episode_count": 13,
+        "air_date": "2008-04-05"
+      },
+      {
+        "season_number": 5,
+        "name": "Series 5",
+        "episode_count": 13,
+        "air_date": "2010-04-03"
+      },
+      {
+        "season_number": 6,
+        "name": "Series 6",
+        "episode_count": 13,
+        "air_date": "2011-04-23"
+      },
+      {
+        "season_number": 7,
+        "name": "Series 7",
+        "episode_count": 13,
+        "air_date": "2012-09-01"
+      },
+      {
+        "season_number": 8,
+        "name": "Series 8",
+        "episode_count": 12,
+        "air_date": "2014-08-23"
+      },
+      {
+        "season_number": 9,
+        "name": "Series 9",
+        "episode_count": 12,
+        "air_date": "2015-09-19"
+      },
+      {
+        "season_number": 10,
+        "name": "Series 10",
+        "episode_count": 12,
+        "air_date": "2017-04-15"
+      },
+      {
+        "season_number": 11,
+        "name": "Series 11",
+        "episode_count": 10,
+        "air_date": "2018-10-07"
+      },
+      {
+        "season_number": 12,
+        "name": "Series 12",
+        "episode_count": 10,
+        "air_date": "2020-01-01"
+      },
+      {
+        "season_number": 13,
+        "name": "Flux",
+        "episode_count": 6,
+        "air_date": "2021-10-31"
+      }
+    ]
+  },
+  {
+    "id": "tv-33880",
+    "type": "tv",
+    "tmdbId": 33880,
+    "imdbId": "tt1695360",
+    "level": "intermediate",
+    "titleEn": "The Legend of Korra",
+    "titleRu": "The Legend of Korra",
+    "year": 2012,
+    "duration": 23,
+    "runtimeMinutes": 23,
+    "rating": 8.2,
+    "poster": "https://image.tmdb.org/t/p/w500/dZgYvSfuh1YHDrJuILlVQ5oA2hF.jpg",
+    "description": "Avatar Korra, a headstrong, rebellious, feisty young woman who continually challenges and breaks with tradition, is on her quest to become a fully realized Avatar. In this story, the Avatar struggles to find balance within herself.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Book One: Air",
+        "episode_count": 12,
+        "air_date": "2012-04-14"
+      },
+      {
+        "season_number": 2,
+        "name": "Book Two: Spirits",
+        "episode_count": 14,
+        "air_date": "2013-09-13"
+      },
+      {
+        "season_number": 3,
+        "name": "Book Three: Change",
+        "episode_count": 13,
+        "air_date": "2014-06-27"
+      },
+      {
+        "season_number": 4,
+        "name": "Book Four: Balance",
+        "episode_count": 13,
+        "air_date": "2014-10-03"
+      }
+    ]
+  },
+  {
+    "id": "tv-1411",
+    "type": "tv",
+    "tmdbId": 1411,
+    "imdbId": "tt1839578",
+    "level": "intermediate",
+    "titleEn": "Person of Interest",
+    "titleRu": "Person of Interest",
+    "year": 2011,
+    "duration": 44,
+    "runtimeMinutes": 44,
+    "rating": 8.1,
+    "poster": "https://image.tmdb.org/t/p/w500/f8aIvYk5h7Z8EP3dinCmVgQFYow.jpg",
+    "description": "John Reese, former CIA paramilitary operative, is presumed dead and teams up with reclusive billionaire Finch to prevent violent crimes in New York City by initiating their own type of justice. With the special training that Reese has had in Covert Operations and Finch's genius software inventing mind, the two are a perfect match for the job that they have to complete. With the help of surveillance equipment, they work \"outside the law\" and get the right criminal behind bars. ",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 23,
+        "air_date": "2011-09-22"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 22,
+        "air_date": "2012-09-27"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 23,
+        "air_date": "2013-09-24"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 22,
+        "air_date": "2014-09-23"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 13,
+        "air_date": "2016-05-03"
+      }
+    ]
+  },
+  {
+    "id": "tv-4616",
+    "type": "tv",
+    "tmdbId": 4616,
+    "imdbId": "tt0112230",
+    "level": "intermediate",
+    "titleEn": "Xena: Warrior Princess",
+    "titleRu": "Xena: Warrior Princess",
+    "year": 1995,
+    "duration": 44,
+    "runtimeMinutes": 44,
+    "rating": 7.5,
+    "poster": "https://image.tmdb.org/t/p/w500/qjUn6GVZVDifLHB7bvVrgZsOfzE.jpg",
+    "description": "Xena is an infamous warrior on a quest to seek redemption for her past sins against the innocent. Accompanied by her comrade-in-arms Gabrielle, the campy couple use their formidable fighting skills to help those who are unable to defend themselves.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 24,
+        "air_date": "1995-09-04"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 22,
+        "air_date": "1996-09-30"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 22,
+        "air_date": "1997-09-29"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 22,
+        "air_date": "1998-09-28"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 22,
+        "air_date": "1999-09-27"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 22,
+        "air_date": "2000-10-02"
+      }
+    ]
+  },
+  {
+    "id": "tv-1399",
+    "type": "tv",
+    "tmdbId": 1399,
+    "imdbId": "tt0944947",
+    "level": "intermediate",
+    "titleEn": "Game of Thrones",
+    "titleRu": "Game of Thrones",
+    "year": 2011,
+    "duration": 80,
+    "runtimeMinutes": 80,
+    "rating": 8.5,
+    "poster": "https://image.tmdb.org/t/p/w500/1XS1oqL89opfnbLl8WnZY1O1uJx.jpg",
+    "description": "Seven noble families fight for control of the mythical land of Westeros. Friction between the houses leads to full-scale war. All while a very ancient evil awakens in the farthest north. Amidst the war, a neglected military order of misfits, the Night's Watch, is all that stands between the realms of men and icy horrors beyond.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 10,
+        "air_date": "2011-04-17"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 10,
+        "air_date": "2012-04-01"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 10,
+        "air_date": "2013-03-31"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 10,
+        "air_date": "2014-04-06"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 10,
+        "air_date": "2015-04-12"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 10,
+        "air_date": "2016-04-24"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 7,
+        "air_date": "2017-07-16"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 6,
+        "air_date": "2019-04-14"
+      }
+    ]
+  },
+  {
+    "id": "tv-121",
+    "type": "tv",
+    "tmdbId": 121,
+    "imdbId": "tt0056751",
+    "level": "intermediate",
+    "titleEn": "Doctor Who",
+    "titleRu": "Doctor Who",
+    "year": 1963,
+    "duration": 25,
+    "runtimeMinutes": 25,
+    "rating": 7.9,
+    "poster": "https://image.tmdb.org/t/p/w500/xinqAmYrZ1TEwowcQhgTkZVtVE0.jpg",
+    "description": "The adventures of The Doctor, a time-traveling humanoid alien known as a Time Lord. He explores the universe in his TARDIS, a sentient time-traveling spaceship. Its exterior appears as a blue British police box, which was a common sight in Britain in 1963 when the series first aired. Along with a succession of companions, The Doctor faces a variety of foes while working to save civilizations, help ordinary people, and right many wrongs.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 42,
+        "air_date": "1963-11-23"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 39,
+        "air_date": "1964-10-31"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 45,
+        "air_date": "1965-09-11"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 43,
+        "air_date": "1966-09-10"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 40,
+        "air_date": "1967-09-02"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 44,
+        "air_date": "1968-08-10"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 25,
+        "air_date": "1970-01-03"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 25,
+        "air_date": "1971-01-02"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 26,
+        "air_date": "1972-01-01"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 26,
+        "air_date": "1972-12-30"
+      },
+      {
+        "season_number": 11,
+        "name": "Season 11",
+        "episode_count": 26,
+        "air_date": "1973-12-15"
+      },
+      {
+        "season_number": 12,
+        "name": "Season 12",
+        "episode_count": 20,
+        "air_date": "1974-12-28"
+      },
+      {
+        "season_number": 13,
+        "name": "Season 13",
+        "episode_count": 26,
+        "air_date": "1975-08-30"
+      },
+      {
+        "season_number": 14,
+        "name": "Season 14",
+        "episode_count": 26,
+        "air_date": "1976-09-04"
+      },
+      {
+        "season_number": 15,
+        "name": "Season 15",
+        "episode_count": 26,
+        "air_date": "1977-09-03"
+      },
+      {
+        "season_number": 16,
+        "name": "The Key to Time",
+        "episode_count": 26,
+        "air_date": "1978-09-02"
+      },
+      {
+        "season_number": 17,
+        "name": "Season 17",
+        "episode_count": 20,
+        "air_date": "1979-09-01"
+      },
+      {
+        "season_number": 18,
+        "name": "Season 18",
+        "episode_count": 28,
+        "air_date": "1980-08-30"
+      },
+      {
+        "season_number": 19,
+        "name": "Season 19",
+        "episode_count": 26,
+        "air_date": "1982-01-04"
+      },
+      {
+        "season_number": 20,
+        "name": "Season 20",
+        "episode_count": 22,
+        "air_date": "1983-01-03"
+      },
+      {
+        "season_number": 21,
+        "name": "Season 21",
+        "episode_count": 24,
+        "air_date": "1984-01-05"
+      },
+      {
+        "season_number": 22,
+        "name": "Season 22",
+        "episode_count": 13,
+        "air_date": "1985-01-05"
+      },
+      {
+        "season_number": 23,
+        "name": "The Trial of a Time Lord",
+        "episode_count": 14,
+        "air_date": "1986-09-06"
+      },
+      {
+        "season_number": 24,
+        "name": "Season 24",
+        "episode_count": 14,
+        "air_date": "1987-09-07"
+      },
+      {
+        "season_number": 25,
+        "name": "Season 25",
+        "episode_count": 14,
+        "air_date": "1988-10-05"
+      },
+      {
+        "season_number": 26,
+        "name": "Season 26",
+        "episode_count": 14,
+        "air_date": "1989-09-06"
+      }
+    ]
+  },
+  {
+    "id": "tv-4604",
+    "type": "tv",
+    "tmdbId": 4604,
+    "imdbId": "tt0279600",
+    "level": "intermediate",
+    "titleEn": "Smallville",
+    "titleRu": "Smallville",
+    "year": 2001,
+    "duration": 43,
+    "runtimeMinutes": 43,
+    "rating": 8.2,
+    "poster": "https://image.tmdb.org/t/p/w500/pUhJGETy2sec4vEkiqJ9eGeIywc.jpg",
+    "description": "The origins of the world’s greatest hero–from Krypton refugee Kal-el’s arrival on Earth through his tumultuous teen years to Clark Kent’s final steps toward embracing his destiny as the Man of Steel.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 21,
+        "air_date": "2001-10-16"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 23,
+        "air_date": "2002-09-24"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 22,
+        "air_date": "2003-10-01"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 22,
+        "air_date": "2004-09-22"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 22,
+        "air_date": "2005-09-29"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 22,
+        "air_date": "2006-09-28"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 20,
+        "air_date": "2007-09-27"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 22,
+        "air_date": "2008-09-18"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 21,
+        "air_date": "2009-09-25"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 21,
+        "air_date": "2010-09-24"
+      }
+    ]
+  },
+  {
+    "id": "tv-60625",
+    "type": "tv",
+    "tmdbId": 60625,
+    "imdbId": "tt2861424",
+    "level": "intermediate",
+    "titleEn": "Rick and Morty",
+    "titleRu": "Rick and Morty",
+    "year": 2013,
+    "duration": 24,
+    "runtimeMinutes": 24,
+    "rating": 8.7,
+    "poster": "https://image.tmdb.org/t/p/w500/owhkU6KRqdXoUQpjV8uyZGPtX58.jpg",
+    "description": "Follows a sociopathic genius scientist who drags his inherently timid grandson on adventures across the universe.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 11,
+        "air_date": "2013-12-02"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 10,
+        "air_date": "2015-07-26"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 10,
+        "air_date": "2017-04-01"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 10,
+        "air_date": "2019-11-10"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 10,
+        "air_date": "2021-06-20"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 10,
+        "air_date": "2022-09-04"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 10,
+        "air_date": "2023-10-15"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 10,
+        "air_date": "2025-05-25"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 10,
+        "air_date": "2026-05-24"
+      }
+    ]
+  },
+  {
+    "id": "tv-655",
+    "type": "tv",
+    "tmdbId": 655,
+    "imdbId": "tt0092455",
+    "level": "intermediate",
+    "titleEn": "Star Trek: The Next Generation",
+    "titleRu": "Star Trek: The Next Generation",
+    "year": 1987,
+    "duration": 45,
+    "runtimeMinutes": 45,
+    "rating": 8.4,
+    "poster": "https://image.tmdb.org/t/p/w500/vkLzXddgUKH5VcpnYiRzpJFrZhz.jpg",
+    "description": "Follow the intergalactic adventures of Capt. Jean-Luc Picard and his loyal crew aboard the all-new USS Enterprise NCC-1701D, as they explore new worlds.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 25,
+        "air_date": "1987-09-28"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 22,
+        "air_date": "1988-11-21"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 26,
+        "air_date": "1989-09-25"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 26,
+        "air_date": "1990-09-24"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 26,
+        "air_date": "1991-09-23"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 26,
+        "air_date": "1992-09-21"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 25,
+        "air_date": "1993-09-20"
+      }
+    ]
+  },
+  {
+    "id": "tv-95480",
+    "type": "tv",
+    "tmdbId": 95480,
+    "imdbId": "tt5875444",
+    "level": "upper-intermediate",
+    "titleEn": "Slow Horses",
+    "titleRu": "Slow Horses",
+    "year": 2022,
+    "duration": 62,
+    "runtimeMinutes": 62,
+    "rating": 8.1,
+    "poster": "https://image.tmdb.org/t/p/w500/AdYr4DjOgXvDUMwu6vEhZy1Rnxk.jpg",
+    "description": "Follow a dysfunctional team of MI5 agents—and their obnoxious boss, the notorious Jackson Lamb—as they navigate the espionage world's smoke and mirrors to defend England from sinister forces.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 6,
+        "air_date": "2022-04-01"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 6,
+        "air_date": "2022-12-02"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 6,
+        "air_date": "2023-11-29"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 6,
+        "air_date": "2024-09-04"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 6,
+        "air_date": "2025-09-24"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 6,
+        "air_date": "2026-09-16"
+      }
+    ]
+  },
+  {
+    "id": "tv-247718",
+    "type": "tv",
+    "tmdbId": 247718,
+    "imdbId": "tt31510819",
+    "level": "upper-intermediate",
+    "titleEn": "MobLand",
+    "titleRu": "MobLand",
+    "year": 2025,
+    "duration": 47,
+    "runtimeMinutes": 47,
+    "rating": 8.7,
+    "poster": "https://image.tmdb.org/t/p/w500/5Xc7WpWsgflfgEMoBlf9TmWhfbH.jpg",
+    "description": "Two mob families clash in a war that threatens to topple empires and lives.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 10,
+        "air_date": "2025-03-30"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 10,
+        "air_date": "2026-09-18"
+      }
+    ]
+  },
+  {
+    "id": "tv-69740",
+    "type": "tv",
+    "tmdbId": 69740,
+    "imdbId": "tt5071412",
+    "level": "upper-intermediate",
+    "titleEn": "Ozark",
+    "titleRu": "Ozark",
+    "year": 2017,
+    "duration": 72,
+    "runtimeMinutes": 72,
+    "rating": 8.2,
+    "poster": "https://image.tmdb.org/t/p/w500/pCGyPVrI9Fzw6rE1Pvi4BIXF6ET.jpg",
+    "description": "A financial adviser drags his family from Chicago to the Missouri Ozarks, where he must launder $500 million in five years to appease a drug boss.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 10,
+        "air_date": "2017-07-21"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 10,
+        "air_date": "2018-08-31"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 10,
+        "air_date": "2020-03-27"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 14,
+        "air_date": "2022-01-21"
+      }
+    ]
+  },
+  {
+    "id": "tv-2734",
+    "type": "tv",
+    "tmdbId": 2734,
+    "imdbId": "tt0203259",
+    "level": "upper-intermediate",
+    "titleEn": "Law & Order: Special Victims Unit",
+    "titleRu": "Law & Order: Special Victims Unit",
+    "year": 1999,
+    "duration": 42,
+    "runtimeMinutes": 42,
+    "rating": 8,
+    "poster": "https://image.tmdb.org/t/p/w500/pHNhUwSXuDQ9jPZOCb8SgJaQZsc.jpg",
+    "description": "In the criminal justice system, sexually-based offenses are considered especially heinous. In New York City, the dedicated detectives who investigate these vicious felonies are members of an elite squad known as the Special Victims Unit. These are their stories.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 22,
+        "air_date": "1999-09-20"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 21,
+        "air_date": "2000-10-20"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 23,
+        "air_date": "2001-09-28"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 25,
+        "air_date": "2002-09-27"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 25,
+        "air_date": "2003-09-23"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 23,
+        "air_date": "2004-09-21"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 22,
+        "air_date": "2005-09-20"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 22,
+        "air_date": "2006-09-19"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 19,
+        "air_date": "2007-09-25"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 22,
+        "air_date": "2008-09-22"
+      },
+      {
+        "season_number": 11,
+        "name": "Season 11",
+        "episode_count": 24,
+        "air_date": "2009-09-23"
+      },
+      {
+        "season_number": 12,
+        "name": "Season 12",
+        "episode_count": 24,
+        "air_date": "2010-09-22"
+      },
+      {
+        "season_number": 13,
+        "name": "Season 13",
+        "episode_count": 23,
+        "air_date": "2011-09-21"
+      },
+      {
+        "season_number": 14,
+        "name": "Season 14",
+        "episode_count": 24,
+        "air_date": "2012-09-26"
+      },
+      {
+        "season_number": 15,
+        "name": "Season 15",
+        "episode_count": 24,
+        "air_date": "2013-09-25"
+      },
+      {
+        "season_number": 16,
+        "name": "Season 16",
+        "episode_count": 23,
+        "air_date": "2014-09-24"
+      },
+      {
+        "season_number": 17,
+        "name": "Season 17",
+        "episode_count": 23,
+        "air_date": "2015-09-23"
+      },
+      {
+        "season_number": 18,
+        "name": "Season 18",
+        "episode_count": 21,
+        "air_date": "2016-09-21"
+      },
+      {
+        "season_number": 19,
+        "name": "Season 19",
+        "episode_count": 24,
+        "air_date": "2017-09-27"
+      },
+      {
+        "season_number": 20,
+        "name": "Season 20",
+        "episode_count": 24,
+        "air_date": "2018-09-27"
+      },
+      {
+        "season_number": 21,
+        "name": "Season 21",
+        "episode_count": 20,
+        "air_date": "2019-09-26"
+      },
+      {
+        "season_number": 22,
+        "name": "Season 22",
+        "episode_count": 16,
+        "air_date": "2020-11-12"
+      },
+      {
+        "season_number": 23,
+        "name": "Season 23",
+        "episode_count": 22,
+        "air_date": "2021-09-23"
+      },
+      {
+        "season_number": 24,
+        "name": "Season 24",
+        "episode_count": 22,
+        "air_date": "2022-09-22"
+      },
+      {
+        "season_number": 25,
+        "name": "Season 25",
+        "episode_count": 13,
+        "air_date": "2024-01-18"
+      },
+      {
+        "season_number": 26,
+        "name": "Season 26",
+        "episode_count": 22,
+        "air_date": "2024-10-03"
+      },
+      {
+        "season_number": 27,
+        "name": "Season 27",
+        "episode_count": 21,
+        "air_date": "2025-09-25"
+      },
+      {
+        "season_number": 28,
+        "name": "Season 28",
+        "episode_count": 8,
+        "air_date": "2026-10-08"
+      }
+    ]
+  },
+  {
+    "id": "tv-549",
+    "type": "tv",
+    "tmdbId": 549,
+    "imdbId": "tt0098844",
+    "level": "upper-intermediate",
+    "titleEn": "Law & Order",
+    "titleRu": "Law & Order",
+    "year": 1990,
+    "duration": 42,
+    "runtimeMinutes": 42,
+    "rating": 7.3,
+    "poster": "https://image.tmdb.org/t/p/w500/hmd2tEtjolLWpNLCTvXS2PO5VCi.jpg",
+    "description": "In cases ripped from the headlines, police investigate serious and often deadly crimes, weighing the evidence and questioning the suspects until someone is taken into custody. The district attorney's office then builds a case to convict the perpetrator by proving the person guilty beyond a reasonable doubt. Working together, these expert teams navigate all sides of the complex criminal justice system to make New York a safer place.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 22,
+        "air_date": "1990-09-13"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 22,
+        "air_date": "1991-09-17"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 22,
+        "air_date": "1992-09-23"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 22,
+        "air_date": "1993-09-15"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 23,
+        "air_date": "1994-09-21"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 23,
+        "air_date": "1995-09-20"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 23,
+        "air_date": "1996-09-18"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 24,
+        "air_date": "1997-09-24"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 24,
+        "air_date": "1998-09-23"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 24,
+        "air_date": "1999-09-22"
+      },
+      {
+        "season_number": 11,
+        "name": "Season 11",
+        "episode_count": 24,
+        "air_date": "2000-10-18"
+      },
+      {
+        "season_number": 12,
+        "name": "Season 12",
+        "episode_count": 24,
+        "air_date": "2001-09-26"
+      },
+      {
+        "season_number": 13,
+        "name": "Season 13",
+        "episode_count": 24,
+        "air_date": "2002-10-02"
+      },
+      {
+        "season_number": 14,
+        "name": "Season 14",
+        "episode_count": 24,
+        "air_date": "2003-09-24"
+      },
+      {
+        "season_number": 15,
+        "name": "Season 15",
+        "episode_count": 24,
+        "air_date": "2004-09-22"
+      },
+      {
+        "season_number": 16,
+        "name": "Season 16",
+        "episode_count": 22,
+        "air_date": "2005-09-21"
+      },
+      {
+        "season_number": 17,
+        "name": "Season 17",
+        "episode_count": 22,
+        "air_date": "2006-09-22"
+      },
+      {
+        "season_number": 18,
+        "name": "Season 18",
+        "episode_count": 18,
+        "air_date": "2008-01-02"
+      },
+      {
+        "season_number": 19,
+        "name": "Season 19",
+        "episode_count": 22,
+        "air_date": "2008-11-05"
+      },
+      {
+        "season_number": 20,
+        "name": "Season 20",
+        "episode_count": 23,
+        "air_date": "2009-09-25"
+      },
+      {
+        "season_number": 21,
+        "name": "Season 21",
+        "episode_count": 10,
+        "air_date": "2022-02-24"
+      },
+      {
+        "season_number": 22,
+        "name": "Season 22",
+        "episode_count": 22,
+        "air_date": "2022-09-22"
+      },
+      {
+        "season_number": 23,
+        "name": "Season 23",
+        "episode_count": 13,
+        "air_date": "2024-01-18"
+      },
+      {
+        "season_number": 24,
+        "name": "Season 24",
+        "episode_count": 22,
+        "air_date": "2024-10-03"
+      },
+      {
+        "season_number": 25,
+        "name": "Season 25",
+        "episode_count": 21,
+        "air_date": "2025-09-25"
+      },
+      {
+        "season_number": 26,
+        "name": "Season 26",
+        "episode_count": 8,
+        "air_date": "2026-10-08"
+      }
+    ]
+  },
+  {
+    "id": "tv-4386",
+    "type": "tv",
+    "tmdbId": 4386,
+    "imdbId": "tt0096542",
+    "level": "upper-intermediate",
+    "titleEn": "Baywatch",
+    "titleRu": "Baywatch",
+    "year": 1989,
+    "duration": 42,
+    "runtimeMinutes": 42,
+    "rating": 6,
+    "poster": "https://image.tmdb.org/t/p/w500/34t8WxHn1OcIVpcTxmjYmjX9tE4.jpg",
+    "description": "Join the Baywatch lifeguards on their thrilling adventures filled with beautiful beaches and those iconic red swimsuits.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 22,
+        "air_date": "1989-04-23"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 22,
+        "air_date": "1991-09-23"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 22,
+        "air_date": "1992-09-14"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 22,
+        "air_date": "1993-09-20"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 22,
+        "air_date": "1994-09-26"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 22,
+        "air_date": "1995-09-25"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 22,
+        "air_date": "1996-09-23"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 22,
+        "air_date": "1997-09-22"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 22,
+        "air_date": "1998-09-21"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 22,
+        "air_date": "1999-09-20"
+      },
+      {
+        "season_number": 11,
+        "name": "Season 11",
+        "episode_count": 22,
+        "air_date": "2000-10-02"
+      }
+    ]
+  },
+  {
+    "id": "tv-4614",
+    "type": "tv",
+    "tmdbId": 4614,
+    "imdbId": "tt0364845",
+    "level": "upper-intermediate",
+    "titleEn": "NCIS",
+    "titleRu": "NCIS",
+    "year": 2003,
+    "duration": 43,
+    "runtimeMinutes": 43,
+    "rating": 7.6,
+    "poster": "https://image.tmdb.org/t/p/w500/y4fGncqELtnvRQuwSpuH8LncZqU.jpg",
+    "description": "From murder and espionage to terrorism and stolen submarines, a team of special agents investigates any crime that has any connection to Navy and Marine Corps personnel, regardless of rank or position.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 23,
+        "air_date": "2003-09-23"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 23,
+        "air_date": "2004-09-28"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 24,
+        "air_date": "2005-09-20"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 24,
+        "air_date": "2006-09-19"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 19,
+        "air_date": "2007-09-25"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 25,
+        "air_date": "2008-09-23"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 24,
+        "air_date": "2009-09-22"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 24,
+        "air_date": "2010-09-21"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 24,
+        "air_date": "2011-09-20"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 24,
+        "air_date": "2012-09-25"
+      },
+      {
+        "season_number": 11,
+        "name": "Season 11",
+        "episode_count": 24,
+        "air_date": "2013-09-24"
+      },
+      {
+        "season_number": 12,
+        "name": "Season 12",
+        "episode_count": 24,
+        "air_date": "2014-09-23"
+      },
+      {
+        "season_number": 13,
+        "name": "Season 13",
+        "episode_count": 24,
+        "air_date": "2015-09-22"
+      },
+      {
+        "season_number": 14,
+        "name": "Season 14",
+        "episode_count": 24,
+        "air_date": "2016-09-20"
+      },
+      {
+        "season_number": 15,
+        "name": "Season 15",
+        "episode_count": 24,
+        "air_date": "2017-09-26"
+      },
+      {
+        "season_number": 16,
+        "name": "Season 16",
+        "episode_count": 24,
+        "air_date": "2018-09-25"
+      },
+      {
+        "season_number": 17,
+        "name": "Season 17",
+        "episode_count": 20,
+        "air_date": "2019-09-24"
+      },
+      {
+        "season_number": 18,
+        "name": "Season 18",
+        "episode_count": 16,
+        "air_date": "2020-11-17"
+      },
+      {
+        "season_number": 19,
+        "name": "Season 19",
+        "episode_count": 21,
+        "air_date": "2021-09-20"
+      },
+      {
+        "season_number": 20,
+        "name": "Season 20",
+        "episode_count": 22,
+        "air_date": "2022-09-19"
+      },
+      {
+        "season_number": 21,
+        "name": "Season 21",
+        "episode_count": 10,
+        "air_date": "2024-02-12"
+      },
+      {
+        "season_number": 22,
+        "name": "Season 22",
+        "episode_count": 20,
+        "air_date": "2024-10-14"
+      },
+      {
+        "season_number": 23,
+        "name": "Season 23",
+        "episode_count": 20,
+        "air_date": "2025-10-14"
+      },
+      {
+        "season_number": 24,
+        "name": "Season 24",
+        "episode_count": 20,
+        "air_date": "2026-10-06"
+      }
+    ]
+  },
+  {
+    "id": "tv-4057",
+    "type": "tv",
+    "tmdbId": 4057,
+    "imdbId": "tt0452046",
+    "level": "upper-intermediate",
+    "titleEn": "Criminal Minds",
+    "titleRu": "Criminal Minds",
+    "year": 2005,
+    "duration": 54,
+    "runtimeMinutes": 54,
+    "rating": 8.3,
+    "poster": "https://image.tmdb.org/t/p/w500/hWSb4UnIjlTvnvrP98NbFSO60HA.jpg",
+    "description": "An elite team of FBI profilers analyze the country's most twisted criminal minds, anticipating their next moves before they strike again. The Behavioral Analysis Unit's most experienced agent is David Rossi, a founding member of the BAU who returns to help the team solve new cases.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 22,
+        "air_date": "2005-09-22"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 23,
+        "air_date": "2006-09-20"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 20,
+        "air_date": "2007-09-26"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 26,
+        "air_date": "2008-09-24"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 23,
+        "air_date": "2009-09-23"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 24,
+        "air_date": "2010-09-22"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 24,
+        "air_date": "2011-09-21"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 24,
+        "air_date": "2012-09-26"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 24,
+        "air_date": "2013-09-25"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 23,
+        "air_date": "2014-10-01"
+      },
+      {
+        "season_number": 11,
+        "name": "Season 11",
+        "episode_count": 22,
+        "air_date": "2015-09-30"
+      },
+      {
+        "season_number": 12,
+        "name": "Season 12",
+        "episode_count": 22,
+        "air_date": "2016-09-28"
+      },
+      {
+        "season_number": 13,
+        "name": "Season 13",
+        "episode_count": 22,
+        "air_date": "2017-09-27"
+      },
+      {
+        "season_number": 14,
+        "name": "Season 14",
+        "episode_count": 15,
+        "air_date": "2018-10-03"
+      },
+      {
+        "season_number": 15,
+        "name": "Season 15",
+        "episode_count": 10,
+        "air_date": "2020-01-08"
+      },
+      {
+        "season_number": 16,
+        "name": "Season 16",
+        "episode_count": 10,
+        "air_date": "2022-11-24"
+      },
+      {
+        "season_number": 17,
+        "name": "Season 17",
+        "episode_count": 10,
+        "air_date": "2024-06-06"
+      },
+      {
+        "season_number": 18,
+        "name": "Season 18",
+        "episode_count": 10,
+        "air_date": "2025-05-08"
+      },
+      {
+        "season_number": 19,
+        "name": "Season 19",
+        "episode_count": 10,
+        "air_date": "2026-05-28"
+      }
+    ]
+  },
+  {
+    "id": "tv-153312",
+    "type": "tv",
+    "tmdbId": 153312,
+    "imdbId": "tt16358384",
+    "level": "upper-intermediate",
+    "titleEn": "Tulsa King",
+    "titleRu": "Tulsa King",
+    "year": 2022,
+    "duration": 36,
+    "runtimeMinutes": 36,
+    "rating": 8.3,
+    "poster": "https://image.tmdb.org/t/p/w500/y13WOeZ2rz2Ezpws0RJ0I8sQpG4.jpg",
+    "description": "New York mafia capo Dwight \"The General\" Manfredi is released from prison after 25 years and exiled by his boss to set up shop in Tulsa, Oklahoma. Realizing that his mob family may not have his best interests in mind, Dwight slowly builds a crew.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 9,
+        "air_date": "2022-11-13"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 10,
+        "air_date": "2024-09-15"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 10,
+        "air_date": "2025-09-21"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 10,
+        "air_date": "2026-10-16"
+      }
+    ]
+  },
+  {
+    "id": "tv-1431",
+    "type": "tv",
+    "tmdbId": 1431,
+    "imdbId": "tt0247082",
+    "level": "upper-intermediate",
+    "titleEn": "CSI: Crime Scene Investigation",
+    "titleRu": "CSI: Crime Scene Investigation",
+    "year": 2000,
+    "duration": 43,
+    "runtimeMinutes": 43,
+    "rating": 7.6,
+    "poster": "https://image.tmdb.org/t/p/w500/i5hmoRjHNWady4AtAGICTUXknKH.jpg",
+    "description": "A Las Vegas team of forensic investigators are trained to solve criminal cases by scouring the crime scene, collecting irrefutable evidence and finding the missing pieces that solve the mystery.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 23,
+        "air_date": "2000-10-06"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 23,
+        "air_date": "2001-09-27"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 23,
+        "air_date": "2002-09-25"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 23,
+        "air_date": "2003-09-24"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 25,
+        "air_date": "2004-09-23"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 24,
+        "air_date": "2005-09-22"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 24,
+        "air_date": "2006-09-21"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 17,
+        "air_date": "2007-09-27"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 24,
+        "air_date": "2008-10-09"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 23,
+        "air_date": "2009-09-24"
+      },
+      {
+        "season_number": 11,
+        "name": "Season 11",
+        "episode_count": 22,
+        "air_date": "2010-09-23"
+      },
+      {
+        "season_number": 12,
+        "name": "Season 12",
+        "episode_count": 22,
+        "air_date": "2011-09-21"
+      },
+      {
+        "season_number": 13,
+        "name": "Season 13",
+        "episode_count": 22,
+        "air_date": "2012-09-26"
+      },
+      {
+        "season_number": 14,
+        "name": "Season 14",
+        "episode_count": 22,
+        "air_date": "2013-09-25"
+      },
+      {
+        "season_number": 15,
+        "name": "Season 15",
+        "episode_count": 18,
+        "air_date": "2014-09-28"
+      }
+    ]
+  },
+  {
+    "id": "tv-1413",
+    "type": "tv",
+    "tmdbId": 1413,
+    "imdbId": "tt1844624",
+    "level": "advanced",
+    "titleEn": "American Horror Story",
+    "titleRu": "American Horror Story",
+    "year": 2011,
+    "duration": 39,
+    "runtimeMinutes": 39,
+    "rating": 8.1,
+    "poster": "https://image.tmdb.org/t/p/w500/yCkPLQ10qKIUgRBXmQVVMF1h96d.jpg",
+    "description": "An anthology horror drama series centering on different characters and locations, including a house with a murderous past, an asylum, a witch coven, a freak show, a hotel, a farmhouse in Roanoke, a cult, the apocalypse and a summer camp.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Murder House",
+        "episode_count": 12,
+        "air_date": "2011-10-05"
+      },
+      {
+        "season_number": 2,
+        "name": "Asylum",
+        "episode_count": 13,
+        "air_date": "2012-10-17"
+      },
+      {
+        "season_number": 3,
+        "name": "Coven",
+        "episode_count": 13,
+        "air_date": "2013-10-09"
+      },
+      {
+        "season_number": 4,
+        "name": "Freak Show",
+        "episode_count": 13,
+        "air_date": "2014-10-08"
+      },
+      {
+        "season_number": 5,
+        "name": "Hotel",
+        "episode_count": 12,
+        "air_date": "2015-10-07"
+      },
+      {
+        "season_number": 6,
+        "name": "Roanoke",
+        "episode_count": 10,
+        "air_date": "2016-09-14"
+      },
+      {
+        "season_number": 7,
+        "name": "Cult",
+        "episode_count": 11,
+        "air_date": "2017-09-05"
+      },
+      {
+        "season_number": 8,
+        "name": "Apocalypse",
+        "episode_count": 10,
+        "air_date": "2018-09-12"
+      },
+      {
+        "season_number": 9,
+        "name": "1984",
+        "episode_count": 9,
+        "air_date": "2019-09-18"
+      },
+      {
+        "season_number": 10,
+        "name": "Double Feature",
+        "episode_count": 10,
+        "air_date": "2021-08-25"
+      },
+      {
+        "season_number": 11,
+        "name": "NYC",
+        "episode_count": 10,
+        "air_date": "2022-10-19"
+      },
+      {
+        "season_number": 12,
+        "name": "Delicate",
+        "episode_count": 9,
+        "air_date": "2023-09-20"
+      },
+      {
+        "season_number": 13,
+        "name": "13",
+        "episode_count": 13,
+        "air_date": "2026-09-24"
+      }
+    ]
+  },
+  {
+    "id": "tv-1622",
+    "type": "tv",
+    "tmdbId": 1622,
+    "imdbId": "tt0460681",
+    "level": "advanced",
+    "titleEn": "Supernatural",
+    "titleRu": "Supernatural",
+    "year": 2005,
+    "duration": 45,
+    "runtimeMinutes": 45,
+    "rating": 8.3,
+    "poster": "https://image.tmdb.org/t/p/w500/8iixmfGx5EIFPdpNvB2JvI3VIqX.jpg",
+    "description": "When they were boys, Sam and Dean Winchester lost their mother to a mysterious and demonic supernatural force. Subsequently, their father raised them to be soldiers. He taught them about the paranormal evil that lives in the dark corners and on the back roads of America ... and he taught them how to kill it. Now, the Winchester brothers crisscross the country in their '67 Chevy Impala, battling every kind of supernatural threat they encounter along the way. ",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 22,
+        "air_date": "2005-09-13"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 22,
+        "air_date": "2006-09-28"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 16,
+        "air_date": "2007-10-04"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 22,
+        "air_date": "2008-09-18"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 22,
+        "air_date": "2009-09-10"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 22,
+        "air_date": "2010-09-24"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 23,
+        "air_date": "2011-09-23"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 23,
+        "air_date": "2012-10-03"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 23,
+        "air_date": "2013-10-08"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 23,
+        "air_date": "2014-10-07"
+      },
+      {
+        "season_number": 11,
+        "name": "Season 11",
+        "episode_count": 23,
+        "air_date": "2015-10-07"
+      },
+      {
+        "season_number": 12,
+        "name": "Season 12",
+        "episode_count": 23,
+        "air_date": "2016-10-13"
+      },
+      {
+        "season_number": 13,
+        "name": "Season 13",
+        "episode_count": 23,
+        "air_date": "2017-10-12"
+      },
+      {
+        "season_number": 14,
+        "name": "Season 14",
+        "episode_count": 20,
+        "air_date": "2018-10-11"
+      },
+      {
+        "season_number": 15,
+        "name": "Season 15",
+        "episode_count": 20,
+        "air_date": "2019-10-10"
+      }
+    ]
+  },
+  {
+    "id": "tv-82104",
+    "type": "tv",
+    "tmdbId": 82104,
+    "imdbId": "tt8295472",
+    "level": "advanced",
+    "titleEn": "The Order",
+    "titleRu": "The Order",
+    "year": 2019,
+    "duration": 50,
+    "runtimeMinutes": 50,
+    "rating": 7.6,
+    "poster": "https://image.tmdb.org/t/p/w500/yMPjmuSd5Fac8YMNOwofGALQWjR.jpg",
+    "description": "Out to avenge his mother's death, a college student pledges a secret order and lands in a war between werewolves and practitioners of dark magic.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 10,
+        "air_date": "2019-03-07"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 10,
+        "air_date": "2020-06-18"
+      }
+    ]
+  },
+  {
+    "id": "tv-124364",
+    "type": "tv",
+    "tmdbId": 124364,
+    "imdbId": "tt9813792",
+    "level": "advanced",
+    "titleEn": "FROM",
+    "titleRu": "FROM",
+    "year": 2022,
+    "duration": 49,
+    "runtimeMinutes": 49,
+    "rating": 8.5,
+    "poster": "https://image.tmdb.org/t/p/w500/pRtJagIxpfODzzb0T0NAvZSzErC.jpg",
+    "description": "Unravel the mystery of a nightmarish town in middle America that traps all those who enter. As the unwilling residents fight to keep a sense of normalcy and search for a way out, they must also survive the threats of the surrounding forest – including the terrifying creatures that come out when the sun goes down.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 10,
+        "air_date": "2022-02-20"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 10,
+        "air_date": "2023-04-23"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 10,
+        "air_date": "2024-09-22"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 10,
+        "air_date": "2026-04-19"
+      }
+    ]
+  },
+  {
+    "id": "tv-1620",
+    "type": "tv",
+    "tmdbId": 1620,
+    "imdbId": "tt0313043",
+    "level": "advanced",
+    "titleEn": "CSI: Miami",
+    "titleRu": "CSI: Miami",
+    "year": 2002,
+    "duration": 42,
+    "runtimeMinutes": 42,
+    "rating": 7.7,
+    "poster": "https://image.tmdb.org/t/p/w500/pNW64pjaHvf6purNaFhq4SHYRfl.jpg",
+    "description": "The show follows Crime Scene Investigators working for the Miami-Dade Police Department as they use physical evidence, similar to their Las Vegas counterparts, to solve grisly murders. The series mixes deduction, gritty subject matter, and character-driven drama in the same vein as the original series in the CSI franchise, except that the Miami CSIs are cops first, scientists second.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 24,
+        "air_date": "2002-09-23"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 24,
+        "air_date": "2003-09-22"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 24,
+        "air_date": "2004-09-20"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 25,
+        "air_date": "2005-09-20"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 24,
+        "air_date": "2006-09-18"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 21,
+        "air_date": "2007-09-24"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 25,
+        "air_date": "2008-09-22"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 24,
+        "air_date": "2009-09-21"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 22,
+        "air_date": "2010-10-03"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 19,
+        "air_date": "2011-09-25"
+      }
+    ]
+  },
+  {
+    "id": "tv-693",
+    "type": "tv",
+    "tmdbId": 693,
+    "imdbId": "tt0410975",
+    "level": "advanced",
+    "titleEn": "Desperate Housewives",
+    "titleRu": "Desperate Housewives",
+    "year": 2004,
+    "duration": 42,
+    "runtimeMinutes": 42,
+    "rating": 7.9,
+    "poster": "https://image.tmdb.org/t/p/w500/4qeI51jDzH81PpUUNaJCBrfm7f6.jpg",
+    "description": "Looking down on her friends and family isn't a way of life for Mary Alice Young... it's a way of death. One day, in her perfect house, in the loveliest of suburbs, Mary Alice ended it all. Now she's taking us into the lives of her family, friends and neighbors, commenting from her elevated P.O.V.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 23,
+        "air_date": "2004-10-03"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 23,
+        "air_date": "2005-09-25"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 23,
+        "air_date": "2006-09-24"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 17,
+        "air_date": "2007-09-30"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 24,
+        "air_date": "2008-09-28"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 23,
+        "air_date": "2009-09-27"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 22,
+        "air_date": "2010-09-26"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 22,
+        "air_date": "2011-09-25"
+      }
+    ]
+  },
+  {
+    "id": "tv-1405",
+    "type": "tv",
+    "tmdbId": 1405,
+    "imdbId": "tt0773262",
+    "level": "advanced",
+    "titleEn": "Dexter",
+    "titleRu": "Dexter",
+    "year": 2006,
+    "duration": 60,
+    "runtimeMinutes": 60,
+    "rating": 8.2,
+    "poster": "https://image.tmdb.org/t/p/w500/i8ORB1biusVy703lGxUi5Rle6zA.jpg",
+    "description": "Dexter Morgan, a blood spatter pattern analyst for the Miami Metro Police also leads a secret life as a serial killer, hunting down criminals who have slipped through the cracks of justice.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 12,
+        "air_date": "2006-10-01"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 12,
+        "air_date": "2007-09-30"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 12,
+        "air_date": "2008-09-28"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 12,
+        "air_date": "2009-09-27"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 12,
+        "air_date": "2010-09-26"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 12,
+        "air_date": "2011-10-02"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 12,
+        "air_date": "2012-09-30"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 12,
+        "air_date": "2013-06-30"
+      }
+    ]
+  },
+  {
+    "id": "tv-46952",
+    "type": "tv",
+    "tmdbId": 46952,
+    "imdbId": "tt2741602",
+    "level": "advanced",
+    "titleEn": "The Blacklist",
+    "titleRu": "The Blacklist",
+    "year": 2013,
+    "duration": 43,
+    "runtimeMinutes": 43,
+    "rating": 7.6,
+    "poster": "https://image.tmdb.org/t/p/w500/4HTfd1PhgFUenJxVuBDNdLmdr0c.jpg",
+    "description": "Raymond \"Red\" Reddington, one of the FBI's most wanted fugitives, surrenders in person at FBI Headquarters in Washington, D.C. He claims that he and the FBI have the same interests: bringing down dangerous criminals and terrorists. In the last two decades, he's made a list of criminals and terrorists that matter the most but the FBI cannot find because it does not know they exist. Reddington calls this \"The Blacklist\". Reddington will co-operate, but insists that he will speak only to Elizabeth Keen, a rookie FBI profiler.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 22,
+        "air_date": "2013-09-23"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 22,
+        "air_date": "2014-09-22"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 23,
+        "air_date": "2015-10-01"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 22,
+        "air_date": "2016-09-22"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 22,
+        "air_date": "2017-09-27"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 22,
+        "air_date": "2019-01-03"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 19,
+        "air_date": "2019-10-04"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 22,
+        "air_date": "2020-11-13"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 22,
+        "air_date": "2021-10-21"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 22,
+        "air_date": "2023-02-26"
+      }
+    ]
+  },
+  {
+    "id": "tv-17610",
+    "type": "tv",
+    "tmdbId": 17610,
+    "imdbId": "tt1378167",
+    "level": "advanced",
+    "titleEn": "NCIS: Los Angeles",
+    "titleRu": "NCIS: Los Angeles",
+    "year": 2009,
+    "duration": 45,
+    "runtimeMinutes": 45,
+    "rating": 7.5,
+    "poster": "https://image.tmdb.org/t/p/w500/TIIgcznwNfNr3KOZvxn26eKV99.jpg",
+    "description": "The exploits of the Los Angeles–based Office of Special Projects (OSP), an elite division of the Naval Criminal Investigative Service that specializes in undercover assignments.",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 24,
+        "air_date": "2009-09-22"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 24,
+        "air_date": "2010-09-21"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 24,
+        "air_date": "2011-09-20"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 24,
+        "air_date": "2012-09-25"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 24,
+        "air_date": "2013-09-24"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 24,
+        "air_date": "2014-09-29"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 24,
+        "air_date": "2015-09-21"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 24,
+        "air_date": "2016-09-25"
+      },
+      {
+        "season_number": 9,
+        "name": "Season 9",
+        "episode_count": 24,
+        "air_date": "2017-10-01"
+      },
+      {
+        "season_number": 10,
+        "name": "Season 10",
+        "episode_count": 24,
+        "air_date": "2018-09-30"
+      },
+      {
+        "season_number": 11,
+        "name": "Season 11",
+        "episode_count": 22,
+        "air_date": "2019-09-29"
+      },
+      {
+        "season_number": 12,
+        "name": "Season 12",
+        "episode_count": 18,
+        "air_date": "2020-11-08"
+      },
+      {
+        "season_number": 13,
+        "name": "Season 13",
+        "episode_count": 22,
+        "air_date": "2021-10-10"
+      },
+      {
+        "season_number": 14,
+        "name": "Season 14",
+        "episode_count": 21,
+        "air_date": "2022-10-09"
+      }
+    ]
+  },
+  {
+    "id": "tv-1981",
+    "type": "tv",
+    "tmdbId": 1981,
+    "imdbId": "tt0158552",
+    "level": "advanced",
+    "titleEn": "Charmed",
+    "titleRu": "Charmed",
+    "year": 1998,
+    "duration": 42,
+    "runtimeMinutes": 42,
+    "rating": 8.1,
+    "poster": "https://image.tmdb.org/t/p/w500/z4bPJ1BWU2EtV69NII2GVvsugQ2.jpg",
+    "description": "Three sisters (Prue, Piper and Phoebe) reunite and unlock their powers to become the Charmed Ones, the most powerful good witches of all time, whose prophesied destiny is to protect innocent lives from evil beings such as demons and warlocks. Each sister possesses unique magical powers that grow and evolve, while they attempt to maintain normal lives in modern day San Francisco. ",
+    "seasons": [
+      {
+        "season_number": 1,
+        "name": "Season 1",
+        "episode_count": 22,
+        "air_date": "1998-10-07"
+      },
+      {
+        "season_number": 2,
+        "name": "Season 2",
+        "episode_count": 22,
+        "air_date": "1999-09-30"
+      },
+      {
+        "season_number": 3,
+        "name": "Season 3",
+        "episode_count": 22,
+        "air_date": "2000-10-05"
+      },
+      {
+        "season_number": 4,
+        "name": "Season 4",
+        "episode_count": 22,
+        "air_date": "2001-10-04"
+      },
+      {
+        "season_number": 5,
+        "name": "Season 5",
+        "episode_count": 23,
+        "air_date": "2002-09-22"
+      },
+      {
+        "season_number": 6,
+        "name": "Season 6",
+        "episode_count": 23,
+        "air_date": "2003-09-28"
+      },
+      {
+        "season_number": 7,
+        "name": "Season 7",
+        "episode_count": 22,
+        "air_date": "2004-09-12"
+      },
+      {
+        "season_number": 8,
+        "name": "Season 8",
+        "episode_count": 22,
+        "air_date": "2005-09-25"
+      }
+    ]
   }
 ]
