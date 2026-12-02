@@ -168,7 +168,12 @@ export default {
     try {access=await authorizeMedia(request,url,env);}catch{return reply({error:'Viewing access is unavailable. Open your profile.'},403);}
     try {
       if(url.pathname==='/resolve') {
-        const {status,...result}=await (env.VIDEO_PROVIDER==='vixsrc'?resolveSource:resolveVidlink)(url,request.signal);
+        const [vix, vid] = await Promise.allSettled([resolveSource(url, request.signal), resolveVidlink(url, request.signal)]);
+        const vixRes = vix.status === "fulfilled" ? vix.value : { status: 502, error: "Provider unavailable" };
+        const vidRes = vid.status === "fulfilled" ? vid.value : { status: 502, error: "Provider unavailable" };
+        const sources = [...(vixRes.sources || []), ...(vidRes.sources || [])];
+        const status = sources.length ? 200 : (vixRes.status === 404 || vidRes.status === 404 ? 404 : 502);
+        const result = sources.length ? { sources } : { error: vixRes.error || vidRes.error || "No video is available." };
         if(result.sources)for(const source of result.sources){source.url=await protectLink(source.url,access,env);for(const track of source.subtitles||[])track.url=await protectLink(track.url,access,env);}
         return reply(result,status);
       }
