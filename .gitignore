@@ -6,3 +6,5 @@ dist/
 .vercel/
 backend/lib/worker.mjs
 .wrangler/
+.vercel
+.env*
