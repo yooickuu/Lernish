@@ -1,5 +1,4 @@
 {
-  "version": 2,
   "functions": {
     "api/media.js": {
       "maxDuration": 60
@@ -7,28 +6,8 @@
   },
   "rewrites": [
     {
-      "source": "/resolve",
-      "destination": "/api/media?__route=resolve"
-    },
-    {
-      "source": "/api/stream",
-      "destination": "/api/media?__route=resolve"
-    },
-    {
-      "source": "/proxy",
-      "destination": "/api/media?__route=proxy"
-    },
-    {
-      "source": "/api/proxy",
-      "destination": "/api/media?__route=proxy"
-    },
-    {
-      "source": "/subs",
-      "destination": "/api/media?__route=subs"
-    },
-    {
-      "source": "/health",
-      "destination": "/api/media?__route=health"
+      "source": "/(.*)",
+      "destination": "/api/media?__route=$1"
     }
   ]
 }
