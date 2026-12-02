@@ -46,30 +46,41 @@ export function preferEnglish(text) {
   }).join('\n');
 }
 
-async function getHexaToken(signal) {
+let hexaToken = { value: "", uses: 0, until: 0 };
+async function getHexaToken(signal, forceNew = false) {
+  if (!forceNew && hexaToken.value && hexaToken.uses < 8 && hexaToken.until > Date.now()) {
+    hexaToken.uses++;
+    return hexaToken.value;
+  }
   const chH = { origin: "https://hexa.su", referer: "https://hexa.su/", "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36" };
   const challenge = await (await fetch("https://cap.hexa.su/15d2cf0395/challenge", { method: "POST", headers: chH, signal })).json();
   const encRes = await (await fetch("https://enc-dec.app/api/enc-hexa", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ challenge_data: challenge }), signal })).json();
   if (encRes.status !== 200 || !encRes.result) throw new Error("Hexa enc failed");
   const redeem = await (await fetch("https://cap.hexa.su/15d2cf0395/redeem", { method: "POST", headers: { ...chH, "Content-Type": "application/json" }, body: JSON.stringify(encRes.result), signal })).json();
   if (!redeem.token) throw new Error("Hexa redeem failed");
+  hexaToken = { value: redeem.token, uses: 1, until: Date.now() + 8 * 60000 };
   return redeem.token;
 }
 async function resolveHexa(url, signal) {
   const id = url.searchParams.get("tmdbId"), type = url.searchParams.get("type") || "movie";
   const season = url.searchParams.get("season"), episode = url.searchParams.get("episode");
   if (!/^[1-9]\d*$/.test(id || "") || !["movie", "tv"].includes(type) || (type === "tv" && ![season, episode].every(v => /^[1-9]\d*$/.test(v || "")))) return { status: 400, error: "Invalid movie or episode." };
-  const reqSignal = AbortSignal.any([signal, AbortSignal.timeout(8000)]);
-  const token = await getHexaToken(reqSignal);
-  const key = Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, "0")).join("");
+  const reqSignal = AbortSignal.any([signal, AbortSignal.timeout(22000)]);
   const endpoint = type === "tv"
     ? `https://theemoviedb.hexa.su/api/tmdb/tv/${id}/season/${season}/episode/${episode}/images`
     : `https://theemoviedb.hexa.su/api/tmdb/movie/${id}/images`;
-  const resp = await fetch(endpoint, {
-    headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36", Referer: "https://hexa.su/", Accept: "text/plain", "X-Fingerprint-Lite": "e9136c41504646444", "X-Cap-Token": token, "X-Api-Key": key },
-    signal: reqSignal
-  });
-  if (!resp.ok) return { status: 502, error: "Hexa upstream error" };
+  let resp, key;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const token = await getHexaToken(reqSignal, attempt > 0);
+    key = Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, "0")).join("");
+    resp = await fetch(endpoint, {
+      headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36", Referer: "https://hexa.su/", Accept: "text/plain", "X-Fingerprint-Lite": "e9136c41504646444", "X-Cap-Token": token, "X-Api-Key": key },
+      signal: reqSignal
+    });
+    if (resp.ok) break;
+    hexaToken.until = 0;
+  }
+  if (!resp || !resp.ok) return { status: 502, error: "Hexa upstream error" };
   const encrypted = await resp.text();
   const dec = await (await fetch("https://enc-dec.app/api/dec-hexa", {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: encrypted, key }), signal: reqSignal
@@ -206,13 +217,25 @@ export default {
     try {access=await authorizeMedia(request,url,env);}catch{return reply({error:'Viewing access is unavailable. Open your profile.'},403);}
     try {
       if(url.pathname==='/resolve') {
+        globalThis.__resolveCache ||= new Map();
+        const rKey = `${url.searchParams.get("type")||"movie"}:${url.searchParams.get("tmdbId")}:${url.searchParams.get("season")||0}:${url.searchParams.get("episode")||0}`;
+        const hit = globalThis.__resolveCache.get(rKey);
+        if (hit && hit.until > Date.now()) {
+          const cloned = structuredClone(hit.result);
+          if (cloned.sources) for (const s of cloned.sources) { s.url = await protectLink(s.url, access, env); for (const t of s.subtitles||[]) t.url = await protectLink(t.url, access, env); }
+          return reply(cloned, 200);
+        }
         const [vix, vid] = await Promise.allSettled([resolveHexa(url, request.signal), resolveVidlink(url, request.signal)]);
         const vixRes = vix.status === "fulfilled" ? vix.value : { status: 502, error: "Provider unavailable" };
         const vidRes = vid.status === "fulfilled" ? vid.value : { status: 502, error: "Provider unavailable" };
         const sources = [...(vixRes.sources || []), ...(vidRes.sources || [])];
         const status = sources.length ? 200 : (vixRes.status === 404 || vidRes.status === 404 ? 404 : 502);
         const result = sources.length ? { sources } : { error: vixRes.error || vidRes.error || "No video is available." };
-        if(result.sources)for(const source of result.sources){source.url=await protectLink(source.url,access,env);for(const track of source.subtitles||[])track.url=await protectLink(track.url,access,env);}
+        if(result.sources){
+          if(globalThis.__resolveCache.size > 300) globalThis.__resolveCache.clear();
+          globalThis.__resolveCache.set(rKey, { until: Date.now() + 20 * 60000, result: structuredClone(result) });
+          for(const source of result.sources){source.url=await protectLink(source.url,access,env);for(const track of source.subtitles||[])track.url=await protectLink(track.url,access,env);}
+        }
         return reply(result,status);
       }
       const headers=new Headers({'Accept-Encoding':'identity'});

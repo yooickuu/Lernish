@@ -357,7 +357,7 @@ export class LernishPlayer {
     this.hidePopover();
     const streamToken = this.streamToken;
     this.showStatus("Loading...");
-    this.startTimer = setTimeout(() => this.failSource("Video is taking too long to load. Please try again later."), 20000);
+    this.startTimer = setTimeout(() => this.failSource("Video is taking too long to load. Please try again later."), 35000);
 
     if (stream.type === "hls" && window.Hls && window.Hls.isSupported()) {
       this.hls = new window.Hls({
