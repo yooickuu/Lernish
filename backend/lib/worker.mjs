@@ -46,35 +46,31 @@ export function preferEnglish(text) {
   }).join('\n');
 }
 
-let hexaToken = { value: "", uses: 0, until: 0 };
 async function getHexaToken(signal) {
-  if (hexaToken.value && hexaToken.uses < 15 && hexaToken.until > Date.now()) {
-    hexaToken.uses++;
-    return hexaToken.value;
-  }
   const chH = { origin: "https://hexa.su", referer: "https://hexa.su/", "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36" };
   const challenge = await (await fetch("https://cap.hexa.su/15d2cf0395/challenge", { method: "POST", headers: chH, signal })).json();
   const encRes = await (await fetch("https://enc-dec.app/api/enc-hexa", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ challenge_data: challenge }), signal })).json();
   if (encRes.status !== 200 || !encRes.result) throw new Error("Hexa enc failed");
   const redeem = await (await fetch("https://cap.hexa.su/15d2cf0395/redeem", { method: "POST", headers: { ...chH, "Content-Type": "application/json" }, body: JSON.stringify(encRes.result), signal })).json();
   if (!redeem.token) throw new Error("Hexa redeem failed");
-  hexaToken = { value: redeem.token, uses: 1, until: Date.now() + 10 * 60000 };
   return redeem.token;
 }
 async function resolveHexa(url, signal) {
   const id = url.searchParams.get("tmdbId"), type = url.searchParams.get("type") || "movie";
   const season = url.searchParams.get("season"), episode = url.searchParams.get("episode");
   if (!/^[1-9]\d*$/.test(id || "") || !["movie", "tv"].includes(type) || (type === "tv" && ![season, episode].every(v => /^[1-9]\d*$/.test(v || "")))) return { status: 400, error: "Invalid movie or episode." };
-  const reqSignal = AbortSignal.any([signal, AbortSignal.timeout(15000)]);
+  const reqSignal = AbortSignal.any([signal, AbortSignal.timeout(8000)]);
   const token = await getHexaToken(reqSignal);
   const key = Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, "0")).join("");
   const endpoint = type === "tv"
     ? `https://theemoviedb.hexa.su/api/tmdb/tv/${id}/season/${season}/episode/${episode}/images`
     : `https://theemoviedb.hexa.su/api/tmdb/movie/${id}/images`;
-  const encrypted = await (await fetch(endpoint, {
+  const resp = await fetch(endpoint, {
     headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36", Referer: "https://hexa.su/", Accept: "text/plain", "X-Fingerprint-Lite": "e9136c41504646444", "X-Cap-Token": token, "X-Api-Key": key },
     signal: reqSignal
-  })).text();
+  });
+  if (!resp.ok) return { status: 502, error: "Hexa upstream error" };
+  const encrypted = await resp.text();
   const dec = await (await fetch("https://enc-dec.app/api/dec-hexa", {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: encrypted, key }), signal: reqSignal
   })).json();
@@ -121,7 +117,7 @@ async function resolveVidlink(url, signal){
  const id=url.searchParams.get('tmdbId'),type=url.searchParams.get('type')||'movie';
  const season=url.searchParams.get('season'),episode=url.searchParams.get('episode');
  if(!/^[1-9]\d*$/.test(id||'')||!['movie','tv'].includes(type)||(type==='tv'&&![season,episode].every(v=>/^[1-9]\d*$/.test(v||''))))return {status:400,error:'Invalid movie or episode.'};
- const requestSignal=AbortSignal.any([signal,AbortSignal.timeout(15000)]);
+ const requestSignal=AbortSignal.any([signal,AbortSignal.timeout(7000)]);
  let encrypted=encryptionCache.get(id);
  if(!encrypted||encrypted.until<Date.now()){
   const r=await fetch(`https://enc-dec.app/api/enc-vidlink?text=${id}`,{signal:requestSignal});
@@ -253,7 +249,7 @@ export default {
       for(const key of ['content-type','content-range','accept-ranges','cache-control','etag','last-modified']) if(upstream.headers.has(key)) out.set(key,upstream.headers.get(key));
       const safeTarget=new URL(target);safeTarget.searchParams.delete('key');
       if(!access)out.set('X-Final-Url',safeTarget.href);
-      if(access){out.set('Cache-Control','private, no-store');out.set('Referrer-Policy','no-referrer');}
+      if(access){out.set('Cache-Control',/\.m3u8$/i.test(target.pathname)?'private, no-store':'private, max-age=3600');out.set('Referrer-Policy','no-referrer');}
       if(request.method==='HEAD') return new Response(null,{status:upstream.status,headers:out});
       if(url.pathname==='/subs' && upstream.ok) {
         const data=await upstream.json();

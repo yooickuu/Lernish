@@ -362,18 +362,22 @@ export class LernishPlayer {
     if (stream.type === "hls" && window.Hls && window.Hls.isSupported()) {
       this.hls = new window.Hls({
         enableWorker: true,
-        startLevel: -1,
+        startLevel: 0,
         startPosition: startTime,
-        maxBufferLength: 15,
-        maxMaxBufferLength: 30,
-        maxBufferSize: 30 * 1000 * 1000,
-        backBufferLength: 15,
+        maxBufferLength: 30,
+        maxMaxBufferLength: 60,
+        maxBufferSize: 60 * 1000 * 1000,
+        backBufferLength: 30,
         capLevelToPlayerSize: true,
-        abrBandWidthFactor: 0.7,
-        abrBandWidthUpFactor: 0.55,
-        fragLoadingTimeOut: 15000,
-        manifestLoadingTimeOut: 10000,
-        levelLoadingTimeOut: 10000
+        abrBandWidthFactor: 0.75,
+        abrBandWidthUpFactor: 0.6,
+        fragLoadingTimeOut: 20000,
+        fragLoadingMaxRetry: 4,
+        fragLoadingRetryDelay: 500,
+        manifestLoadingTimeOut: 12000,
+        manifestLoadingMaxRetry: 3,
+        levelLoadingTimeOut: 12000,
+        levelLoadingMaxRetry: 3
       });
       this.hls.loadSource(stream.url);
       this.hls.attachMedia(this.video);
@@ -385,10 +389,20 @@ export class LernishPlayer {
         if (startTime > 0) this.video.currentTime = startTime;
         this.playAttachedStream(streamToken);
       });
+      let networkRetries = 0;
       this.hls.on(window.Hls.Events.ERROR, (_, data) => {
-        if (streamToken === this.streamToken && data && data.fatal) {
-          this.failSource("Unable to load the video.");
+        if (streamToken !== this.streamToken || !data || !data.fatal) return;
+        if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR && networkRetries < 2) {
+          networkRetries++;
+          this.hls.startLoad();
+          return;
         }
+        if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR && networkRetries < 2) {
+          networkRetries++;
+          this.hls.recoverMediaError();
+          return;
+        }
+        this.failSource("Unable to load the video.");
       });
     } else {
       if (startTime > 0) {
