@@ -100,7 +100,7 @@ async function resolveVidlink(url, signal){
  const subtitles=(stream.captions||[]).filter(c=>c.url&&/^(en|eng|english)([- (]|$)/i.test(c.language||'')).map(c=>({language:'en',url:proxy(c.url,{Referer:'https://vidlink.pro/'})}));
  const sources=[];
  if(stream.type==='hls'&&stream.playlist)sources.push({type:'hls',url:proxy(stream.playlist),subtitles});
- if(stream.type==='file')for(const quality of ['720','480','1080','360']){const file=stream.qualities?.[quality];if(file?.url)sources.push({type:'mp4',url:proxy(file.url),subtitles});}
+ if(stream.type==='file')for(const quality of ['720','480','1080','360']){const file=stream.qualities?.[quality];if(file?.url)sources.push({type:'mp4',quality,url:validTarget(file.url).href,subtitles});}
  return sources.length?{status:200,sources}:{status:404,error:'The provider does not offer a supported video format.'};
 }
 // Access is enforced on every media request. A ticket is encrypted and bound to one URL.
