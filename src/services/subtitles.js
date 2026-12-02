@@ -91,7 +91,7 @@ export function pairDualSubtitles(enCues, ruCues) {
   return enCues.map(en=>{
     // A nearby line is not necessarily the translation. Require aligned boundaries.
     const matches=ruCues.filter(ru=>Math.abs(ru.start-en.start)<=0.25&&Math.abs(ru.end-en.end)<=0.25);
-    return {start:en.start,end:en.end,en:en.text,ru:matches.length===1?matches[0].text:''};
+    return {start:en.start,end:en.end,en:en.text,ru:cachedSentence(en.text)||(matches.length===1?matches[0].text:'')};
   });
 }
 
@@ -137,13 +137,13 @@ export async function loadSubtitlesForMovie(movie, { signal, onEnglish } = {}) {
       return [];
     };
     const en=await load(["en","eng"]);
-    const result={cues:pairDualSubtitles(en,[]),source:en.length?"Субтитры":"Субтитры недоступны"};
+    const result={cues:pairDualSubtitles(en,[]),source:en.length?"Subtitles":"Subtitles unavailable"};
     if(en.length&&!signal?.aborted){
       writeCache(key,result,7*86400000);
       onEnglish?.(result.cues);
     }
     return result;
-  } catch { return { cues:[],source:"Субтитры недоступны" }; }
+  } catch { return { cues:[],source:"Subtitles unavailable" }; }
 }
 
 /**

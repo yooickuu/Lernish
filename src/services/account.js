@@ -15,25 +15,25 @@ export function initAccount() {
    const version=++revision;unsubscribe?.();account.user=user;account.avatar='';account.admin=false;account.access={};account.error='';account.favorites=[];account.words=[];account.ready=false;account.libraryReady=!user;emit();
    if(user){
     // This metadata write is not a prerequisite for reading the account or playing media.
-    f.setDoc(f.doc(db,'users',user.uid),{email:user.email.toLowerCase(),updatedAt:f.serverTimestamp()},{merge:true}).catch(()=>{if(version===revision){account.error='Не удалось синхронизировать профиль';emit()}});
+    f.setDoc(f.doc(db,'users',user.uid),{email:user.email.toLowerCase(),updatedAt:f.serverTimestamp()},{merge:true}).catch(()=>{if(version===revision){account.error='Unable to sync your profile';emit()}});
     const library=Promise.all([f.getDocs(f.collection(db,'users',user.uid,'favorites')),f.getDocs(f.collection(db,'users',user.uid,'words')),f.getDoc(f.doc(db,'users',user.uid,'profile','main'))]);
     library.then(([favorites,words,profile])=>{
      if(version!==revision)return;
      account.favorites=favorites.docs.map(d=>d.data());account.words=words.docs.map(d=>d.data());account.avatar=profile.data()?.avatar||'';account.libraryReady=true;emit();
-    }).catch(()=>{if(version===revision){account.libraryReady=true;account.error='Не удалось загрузить личные списки';emit()}});
+    }).catch(()=>{if(version===revision){account.libraryReady=true;account.error='Unable to load your library';emit()}});
     try{
      const [role,access]=await Promise.all([f.getDoc(f.doc(db,'admins',user.email.toLowerCase())),f.getDoc(f.doc(db,'access',user.uid))]);
      if(version!==revision)return;
      account.admin=user.emailVerified&&role.exists()&&role.data().enabled===true;account.access=access.data()||{};
-     unsubscribe=f.onSnapshot(f.doc(db,'access',user.uid),snapshot=>{if(version!==revision)return;account.access=snapshot.data()||{};emit()},()=>{if(version!==revision)return;account.access={};account.error='Не удалось проверить доступ';emit()});
-    }catch{account.error='Не удалось проверить доступ. Попробуйте ещё раз.';}
+     unsubscribe=f.onSnapshot(f.doc(db,'access',user.uid),snapshot=>{if(version!==revision)return;account.access=snapshot.data()||{};emit()},()=>{if(version!==revision)return;account.access={};account.error='Unable to verify access';emit()});
+    }catch{account.error='Unable to verify access. Try again.';}
    }else guestRead();
    if(version!==revision)return;account.ready=true;emit();resolve();
   }));
- })().catch(()=>{account.error='Вход временно недоступен';account.ready=true;emit()});
+ })().catch(()=>{account.error='Sign-in is temporarily unavailable';account.ready=true;emit()});
  return ready;
 }
-export async function signIn(email,password,register=false,nickname=''){await initAccount();if(!sdk)throw Error('Вход недоступен');const result=await (register?sdk.createUserWithEmailAndPassword:sdk.signInWithEmailAndPassword)(auth,email.trim(),password);if(register){await sdk.updateProfile(result.user,{displayName:nickname.trim().slice(0,40)});emit();await sdk.sendEmailVerification(result.user);}return result;}
+export async function signIn(email,password,register=false,nickname=''){await initAccount();if(!sdk)throw Error('Sign-in unavailable');const result=await (register?sdk.createUserWithEmailAndPassword:sdk.signInWithEmailAndPassword)(auth,email.trim(),password);if(register){await sdk.updateProfile(result.user,{displayName:nickname.trim().slice(0,40)});emit();await sdk.sendEmailVerification(result.user);}return result;}
 export async function signOut(){await initAccount();return sdk.signOut(auth);}
 export async function verifyEmail(){await initAccount();await sdk.sendEmailVerification(auth.currentUser);}
 export async function refreshAccount(){if(auth?.currentUser){await auth.currentUser.reload();await auth.currentUser.getIdToken(true);account.user=auth.currentUser;const role=await sdk.getDoc(sdk.doc(db,'admins',account.user.email.toLowerCase()));account.admin=account.user.emailVerified&&role.exists()&&role.data().enabled===true;emit();}}
@@ -54,19 +54,19 @@ function mutateLibrary(collection,key,item){
  return task.catch(error=>{if(version===state.version&&account.user?.uid===user?.uid){putLocal(collection,key,state.committed);emit()}throw error}).finally(()=>{if(version===state.version)mutations.delete(id)});
 }
 export async function toggleFavorite(movie){
- if(account.user&&!account.libraryReady)throw Error("Личные списки ещё загружаются");
+ if(account.user&&!account.libraryReady)throw Error("Your library is still loading");
  const key=favoriteKey(movie),existing=account.favorites.some(x=>x.key===key);
  const item={key,tmdbId:movie.tmdbId,type:movie.type||'movie',titleEn:movie.titleEn,poster:movie.poster||''};
  await mutateLibrary('favorites',key,existing?null:item);return !existing;
 }
 export async function saveWord(item){
- if(account.user&&!account.libraryReady)throw Error("Личные списки ещё загружаются");
+ if(account.user&&!account.libraryReady)throw Error("Your library is still loading");
  const word=String(item.word||'').trim().toLowerCase().slice(0,80);if(!word)return;
  const key=encodeURIComponent(word),entry={key,word,translation:String(item.translation||'').slice(0,300),sentence:String(item.sentence||'').slice(0,1000),learned:false};
  return mutateLibrary('words',key,entry);
 }
 export async function changeWord(key,remove=false){const item=account.words.find(x=>x.key===key);if(!item)return;return mutateLibrary('words',key,remove?null:{...item,learned:!item.learned})}
-export async function updateNickname(value){const name=value.trim();if(name.length<2||name.length>40)throw Error('Никнейм: от 2 до 40 символов.');await initAccount();if(!account.user)throw Error('Войдите в аккаунт');await sdk.updateProfile(account.user,{displayName:name});emit();}
-export async function firebaseContext(){await initAccount();if(!account.admin)throw Error('Недостаточно прав');return {sdk,db};}
+export async function updateNickname(value){const name=value.trim();if(name.length<2||name.length>40)throw Error('Nickname must contain 2 to 40 characters.');await initAccount();if(!account.user)throw Error('Sign in to your account');await sdk.updateProfile(account.user,{displayName:name});emit();}
+export async function firebaseContext(){await initAccount();if(!account.admin)throw Error('Permission denied');return {sdk,db};}
 
-export async function updateAvatar(avatar){await initAccount();if(!account.user)throw Error('Войдите в аккаунт');if(avatar.length>100000)throw Error('Фотография слишком большая');const previous=account.avatar,uid=account.user.uid;account.avatar=avatar;emit();try{await sdk.setDoc(sdk.doc(db,'users',uid,'profile','main'),{avatar});}catch(e){if(account.user?.uid===uid){account.avatar=previous;emit()}throw e;}}
+export async function updateAvatar(avatar){await initAccount();if(!account.user)throw Error('Sign in to your account');if(avatar.length>100000)throw Error('The photo is too large');const previous=account.avatar,uid=account.user.uid;account.avatar=avatar;emit();try{await sdk.setDoc(sdk.doc(db,'users',uid,'profile','main'),{avatar});}catch(e){if(account.user?.uid===uid){account.avatar=previous;emit()}throw e;}}

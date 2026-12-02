@@ -14,7 +14,7 @@ export function rewritePlaylist(text, base, worker, headers = {}) {
   const proxy = value => {
     const url = new URL(value,base);
     if(!['http:','https:'].includes(url.protocol)) return value;
-    return `${worker}/proxy?${new URLSearchParams({url:url.href,headers:JSON.stringify(headers)})}`;
+    return `${worker}/api/proxy?${new URLSearchParams({url:url.href,headers:JSON.stringify(headers)})}`;
   };
   return text.split(/\r?\n/).map(line=>{
     const value=line.trim();
@@ -49,7 +49,7 @@ async function resolveSource(url, signal) {
   const id=url.searchParams.get('tmdbId'), type=url.searchParams.get('type') || 'movie';
   const season=url.searchParams.get('season'), episode=url.searchParams.get('episode');
   if (!/^[1-9]\d*$/.test(id || '') || !['movie','tv'].includes(type) ||
-    (type==='tv' && ![season,episode].every(v=>/^[1-9]\d*$/.test(v || '')))) return {status:400,error:'Некорректный фильм или серия.'};
+    (type==='tv' && ![season,episode].every(v=>/^[1-9]\d*$/.test(v || '')))) return {status:400,error:'Invalid movie or episode.'};
   const route=type==='tv'?`tv/${id}/${season}/${episode}`:`movie/${id}`;
   const base='https://vixsrc.to';
   const headers={
@@ -60,17 +60,17 @@ async function resolveSource(url, signal) {
   };
   const options={headers,signal:AbortSignal.any([signal,AbortSignal.timeout(18000)])};
   const response=await fetch(`${base}/api/${route}`,options);
-  if(response.status===404) return {status:404,error:'Этого фильма или серии пока нет у источника. Выберите другой.'};
-  if(!response.ok) return {status:502,error:`Источник временно недоступен (${response.status}).`};
+  if(response.status===404) return {status:404,error:'This movie or episode is unavailable from the provider. Please choose another.'};
+  if(!response.ok) return {status:502,error:`The provider is temporarily unavailable (${response.status}).`};
   const data=await response.json();
-  if(!data?.src) return {status:404,error:'Этого фильма или серии пока нет у источника. Выберите другой.'};
+  if(!data?.src) return {status:404,error:'This movie or episode is unavailable from the provider. Please choose another.'};
   const embed=validTarget(new URL(data.src,base).href,'vixsrc.to,vixcloud.co');
   const page=await fetch(embed,options);
-  if(!page.ok) return {status:502,error:`Страница источника недоступна (${page.status}).`};
+  if(!page.ok) return {status:502,error:`The provider page is unavailable (${page.status}).`};
   const playlist=parseMasterPlaylist(await page.text());
   // Два транспорта одного источника; резерв не задерживает первый старт.
   const alternative=new URL(playlist);alternative.searchParams.set('cf','0');
-  const sources=[playlist,alternative.href].map(link=>({type:'hls',url:`${url.origin}/proxy?${new URLSearchParams({url:link,headers:JSON.stringify(headers)})}`}));
+  const sources=[playlist,alternative.href].map(link=>({type:'hls',url:`${url.origin}/api/proxy?${new URLSearchParams({url:link,headers:JSON.stringify(headers)})}`}));
   return {status:200,sources};
 }
 // VidLink supplies browser-compatible streams and subtitles for the same media.
@@ -78,7 +78,7 @@ const encryptionCache=new Map();
 async function resolveVidlink(url, signal){
  const id=url.searchParams.get('tmdbId'),type=url.searchParams.get('type')||'movie';
  const season=url.searchParams.get('season'),episode=url.searchParams.get('episode');
- if(!/^[1-9]\d*$/.test(id||'')||!['movie','tv'].includes(type)||(type==='tv'&&![season,episode].every(v=>/^[1-9]\d*$/.test(v||''))))return {status:400,error:'Некорректный фильм или серия.'};
+ if(!/^[1-9]\d*$/.test(id||'')||!['movie','tv'].includes(type)||(type==='tv'&&![season,episode].every(v=>/^[1-9]\d*$/.test(v||''))))return {status:400,error:'Invalid movie or episode.'};
  const requestSignal=AbortSignal.any([signal,AbortSignal.timeout(15000)]);
  let encrypted=encryptionCache.get(id);
  if(!encrypted||encrypted.until<Date.now()){
@@ -92,16 +92,16 @@ async function resolveVidlink(url, signal){
  const headers={Referer:'https://vidlink.pro/',Origin:'https://vidlink.pro','User-Agent':'Mozilla/5.0','x-playback-environment':'webkit'};
  const route=type==='tv'?`tv/${encodeURIComponent(encrypted.value)}/${season}/${episode}`:`movie/${encodeURIComponent(encrypted.value)}`;
  const response=await fetch(`https://vidlink.pro/api/b/${route}`,{headers,signal:requestSignal});
- if(!response.ok)return {status:502,error:'Источник видео временно недоступен.'};
+ if(!response.ok)return {status:502,error:'The video provider is temporarily unavailable.'};
  const data=await response.json(),stream=data?.stream;
- if(!stream)return {status:404,error:'Для этого фильма или серии пока нет доступного видео.'};
+ if(!stream)return {status:404,error:'No video is available for this movie or episode.'};
  const mediaHeaders={...headers,...stream.playlistHeaders,...stream.headers};
- const proxy=(target,h=mediaHeaders)=>`${url.origin}/proxy?${new URLSearchParams({url:validTarget(target).href,headers:JSON.stringify(h)})}`;
+ const proxy=(target,h=mediaHeaders)=>`${url.origin}/api/proxy?${new URLSearchParams({url:validTarget(target).href,headers:JSON.stringify(h)})}`;
  const subtitles=(stream.captions||[]).filter(c=>c.url&&/^(en|eng|english)([- (]|$)/i.test(c.language||'')).map(c=>({language:'en',url:proxy(c.url,{Referer:'https://vidlink.pro/'})}));
  const sources=[];
  if(stream.type==='hls'&&stream.playlist)sources.push({type:'hls',url:proxy(stream.playlist),subtitles});
  if(stream.type==='file')for(const quality of ['720','480','1080','360']){const file=stream.qualities?.[quality];if(file?.url&&(file.type==='mp4'||/\.mp4(?:[?#]|$)/i.test(file.url)))sources.push({type:'mp4',url:proxy(file.url),subtitles});}
- return sources.length?{status:200,sources}:{status:404,error:'Источник пока не предлагает подходящий формат видео.'};
+ return sources.length?{status:200,sources}:{status:404,error:'The provider does not offer a supported video format.'};
 }
 // Access is enforced on every media request. A ticket is encrypted and bound to one URL.
 const permissionCache=new Map();
@@ -155,15 +155,17 @@ export default {
   async fetch(request, env = {}) {
     const origin=request.headers.get('origin') || '';
     const origins=(env.ALLOWED_ORIGIN || '').split(',').map(s=>s.trim()).filter(Boolean);
-    const cors={ 'Access-Control-Allow-Origin':origins.length ? origin : '*', 'Access-Control-Allow-Methods':'GET,HEAD,OPTIONS', 'Access-Control-Allow-Headers':'Range,If-Range,Content-Type,Authorization', 'Access-Control-Expose-Headers':'Content-Range,Accept-Ranges,Content-Length,X-Final-Url', 'Vary':'Origin' };
+    const cors={ 'Access-Control-Allow-Origin':'*', 'Access-Control-Allow-Methods':'GET,HEAD,OPTIONS', 'Access-Control-Allow-Headers':'Range,If-Range,Content-Type,Authorization', 'Access-Control-Expose-Headers':'Content-Range,Accept-Ranges,Content-Length,X-Final-Url', 'Vary':'Origin' };
     const reply=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{...cors,'Content-Type':'application/json','Cache-Control':'no-store'}});
     if(origins.length && origin && !origins.includes(origin)) return new Response('Origin not allowed',{status:403});
     if(request.method==='OPTIONS') return new Response(null,{status:204,headers:cors});
     if(!['GET','HEAD'].includes(request.method)) return reply({error:'Method not allowed'},405);
     const url=new URL(request.url);
+    if(url.pathname==='/api/stream')url.pathname='/resolve';
+    if(url.pathname==='/api/proxy')url.pathname='/proxy';
     if(url.pathname==='/health') return reply({ok:true,app:'Lernish'});
     let access;
-    try {access=await authorizeMedia(request,url,env);}catch{return reply({error:'Доступ к просмотру закрыт. Откройте профиль.'},403);}
+    try {access=await authorizeMedia(request,url,env);}catch{return reply({error:'Viewing access is unavailable. Open your profile.'},403);}
     try {
       if(url.pathname==='/resolve') {
         const {status,...result}=await (env.VIDEO_PROVIDER==='vixsrc'?resolveSource:resolveVidlink)(url,request.signal);
@@ -180,7 +182,7 @@ export default {
         if(env.WYZIE_API_KEY) target.searchParams.set('key',env.WYZIE_API_KEY);
       } else if(url.pathname==='/proxy') {
         target=validTarget(url.searchParams.get('url'),env.ALLOWED_HOSTS);
-        const supplied=access?.headers || JSON.parse(url.searchParams.get('headers') || '{}');
+        const supplied={Referer:'https://vidlink.pro/',Origin:'https://vidlink.pro',...(access?.headers || JSON.parse(url.searchParams.get('headers') || '{}'))};
         for(const [key,value] of Object.entries(supplied || {})) {
           if(/^(referer|origin|user-agent|accept|cookie|authorization|x-[a-z0-9-]+)$/i.test(key) && typeof value==='string') headers.set(key,value);
         }
@@ -209,14 +211,14 @@ export default {
       if(url.pathname==='/subs' && upstream.ok) {
         const data=await upstream.json();
         // Не выдаём секрет Worker в возвращаемых ссылках.
-        for(const item of Array.isArray(data)?data:(data.subtitles||data.results||[])) if(item.url) {const u=new URL(item.url);u.searchParams.delete('key');item.url=access?await protectLink(`${url.origin}/proxy?${new URLSearchParams({url:u.href})}`,access,env):u.href;}
+        for(const item of Array.isArray(data)?data:(data.subtitles||data.results||[])) if(item.url) {const u=new URL(item.url);u.searchParams.delete('key');item.url=access?await protectLink(`${url.origin}/api/proxy?${new URLSearchParams({url:u.href})}`,access,env):u.href;}
         out.set('Content-Type','application/json');
         return new Response(JSON.stringify(data),{status:200,headers:out});
       }
       if(upstream.ok && (/mpegurl/i.test(upstream.headers.get('content-type')||'') || /\.m3u8$/i.test(target.pathname))) {
         const text=await upstream.text();
         if(text.length>2*1024*1024) throw new Error('Playlist too large');
-        const supplied=access?.headers || JSON.parse(url.searchParams.get('headers') || '{}');
+        const supplied={Referer:'https://vidlink.pro/',Origin:'https://vidlink.pro',...(access?.headers || JSON.parse(url.searchParams.get('headers') || '{}'))};
         out.set('Content-Type','application/vnd.apple.mpegurl');out.set('Cache-Control','no-store');
         return new Response(await protectPlaylist(rewritePlaylist(filterQuality(preferEnglish(text),url.searchParams.get("quality")),target.href,url.origin,supplied),access,env),{headers:out});
       }

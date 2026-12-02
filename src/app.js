@@ -55,8 +55,8 @@ document.querySelector('.header-actions').before(makeSearch());
 initMobileHeader();
 initProfile(saved => { const movie=state.movies.find(m=>favoriteKey(m)===favoriteKey(saved));if(movie)openMovieIsland(movie); });
 const favoriteBtn=document.getElementById('favorite-btn');
-function syncFavorite(){favoriteBtn.disabled=!account.ready||(Boolean(account.user)&&!account.libraryReady);els.modalWatchBtn.disabled=!account.ready;els.modalWatchBtn.querySelector('span').textContent=account.ready?'Смотреть':'Проверяем вход…';const saved=Boolean(state.selectedMovie&&account.favorites.some(x=>x.key===favoriteKey(state.selectedMovie)));favoriteBtn.textContent=saved?'В избранном':'В избранное';favoriteBtn.classList.toggle('is-saved',saved);favoriteBtn.setAttribute('aria-pressed',String(saved));}
-favoriteBtn.onclick=async()=>{if(!state.selectedMovie)return;try{await toggleFavorite(state.selectedMovie)}catch{syncFavorite();favoriteBtn.title='Не удалось сохранить. Попробуйте ещё раз.'}};
+function syncFavorite(){favoriteBtn.disabled=!account.ready||(Boolean(account.user)&&!account.libraryReady);els.modalWatchBtn.disabled=!account.ready;els.modalWatchBtn.querySelector('span').textContent=account.ready?'Watch':'Checking sign-in…';const saved=Boolean(state.selectedMovie&&account.favorites.some(x=>x.key===favoriteKey(state.selectedMovie)));favoriteBtn.textContent=saved?'Saved to favourites':'Add to favourites';favoriteBtn.classList.toggle('is-saved',saved);favoriteBtn.setAttribute('aria-pressed',String(saved));}
+favoriteBtn.onclick=async()=>{if(!state.selectedMovie)return;try{await toggleFavorite(state.selectedMovie)}catch{syncFavorite();favoriteBtn.title='Unable to save. Please try again.'}};
 window.addEventListener('lernish-account',syncFavorite);
 let islandCloseTimer;
 
@@ -161,7 +161,7 @@ function renderCatalogRows() {
     moreBtn.className = "more-card";
     moreBtn.innerHTML = `
       <span class="more-card-icon">${SVG_ICONS.arrowRight}</span>
-      <span class="more-card-label">Ещё</span>
+      <span class="more-card-label">More</span>
     `;
     moreBtn.addEventListener("click", () => openLevelView(level.id));
     track.appendChild(moreBtn);
@@ -169,7 +169,7 @@ function renderCatalogRows() {
     const leftArrow = document.createElement("button");
     leftArrow.type = "button";
     leftArrow.className = "scroll-arrow scroll-arrow--left";
-    leftArrow.setAttribute("aria-label", `Прокрутить ${level.title} влево`);
+    leftArrow.setAttribute("aria-label", `Scroll ${level.title} left`);
     leftArrow.innerHTML = SVG_ICONS.chevronLeft;
     leftArrow.addEventListener("click", () => {
       track.scrollBy({ left: -620, behavior: "smooth" });
@@ -178,7 +178,7 @@ function renderCatalogRows() {
     const rightArrow = document.createElement("button");
     rightArrow.type = "button";
     rightArrow.className = "scroll-arrow scroll-arrow--right";
-    rightArrow.setAttribute("aria-label", `Прокрутить ${level.title} вправо`);
+    rightArrow.setAttribute("aria-label", `Scroll ${level.title} right`);
     rightArrow.innerHTML = SVG_ICONS.chevronRight;
     rightArrow.addEventListener("click", () => {
       track.scrollBy({ left: 620, behavior: "smooth" });
@@ -335,7 +335,7 @@ async function init() {
     state.movies = lists.flat();
     renderCatalogRows();
   } catch (err) {
-    els.levelsContainer.innerHTML = `<div style="padding: 28px; color: #ef4444;">Ошибка загрузки каталога (${err.message})</div>`;
+    els.levelsContainer.innerHTML = `<div style="padding: 28px; color: #ef4444;">Unable to load the catalogue (${err.message})</div>`;
   }
 }
 

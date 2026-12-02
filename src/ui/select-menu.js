@@ -10,12 +10,12 @@ export class SelectMenu {
     this.trigger.className = 'select-menu-trigger';
     this.trigger.setAttribute('aria-haspopup', 'listbox');
     this.trigger.setAttribute('aria-expanded', 'false');
-    this.trigger.setAttribute('aria-label', select.getAttribute('aria-label') || 'Выбрать');
+    this.trigger.setAttribute('aria-label', select.getAttribute('aria-label') || 'Choose');
     this.list = document.createElement('div');
     this.list.className = 'select-menu-list hidden';
     this.list.id = `${select.id}-menu`;
     this.list.setAttribute('role', 'listbox');
-    this.list.setAttribute('aria-label', select.getAttribute('aria-label') || 'Варианты');
+    this.list.setAttribute('aria-label', select.getAttribute('aria-label') || 'Options');
     this.trigger.setAttribute('aria-controls', this.list.id);
     select.before(this.root);
     this.root.append(this.trigger, this.list, select);
@@ -46,7 +46,7 @@ export class SelectMenu {
   destroy(){this.observer.disconnect();document.removeEventListener('pointerdown',this.outside);}
   sync() {
     this.trigger.disabled = this.select.disabled || !this.select.options.length;
-    this.trigger.textContent = this.select.selectedOptions[0]?.textContent || 'Загрузка…';
+    this.trigger.textContent = this.select.selectedOptions[0]?.textContent || 'Loading…';
     this.list.replaceChildren();
     for(const option of this.select.options) {
       const button=document.createElement('button');

@@ -102,8 +102,8 @@ export class LernishPlayer {
     document.getElementById('save-word-btn').addEventListener('click', async e => {
       if(!this.activeCue || !this.activeWordEl)return;
       const button=e.currentTarget,token=this.lookupToken;button.disabled=true;
-      try{const word=this.popoverWordEn.textContent,sentence=this.activeCue.en;const translation=await translateWord(word);if(/^(Перевод|нет сети)/i.test(translation))throw Error();await saveWord({word,translation,sentence});if(token===this.lookupToken){button.textContent='Сохранено';if(!matchMedia('(prefers-reduced-motion: reduce)').matches)button.animate?.([{opacity:.3},{opacity:1}],{duration:220,easing:'ease-out'});}}
-      catch{if(token===this.lookupToken)button.textContent='Попробуйте ещё раз';}finally{button.disabled=false;}
+      try{const word=this.popoverWordEn.textContent,sentence=this.activeCue.en;const translation=await translateWord(word);if(/^(Перевод|нет сети)/i.test(translation))throw Error();await saveWord({word,translation,sentence});if(token===this.lookupToken){button.textContent='Saved';if(!matchMedia('(prefers-reduced-motion: reduce)').matches)button.animate?.([{opacity:.3},{opacity:1}],{duration:220,easing:'ease-out'});}}
+      catch{if(token===this.lookupToken)button.textContent='Try again';}finally{button.disabled=false;}
     });
     this.qualitySelect.addEventListener('change', () => {
       this.qualityPreference=this.qualitySelect.value;
@@ -158,7 +158,7 @@ export class LernishPlayer {
 
     this.video.addEventListener("waiting", () => {
       if (!this.video.getAttribute("src") && !this.hls) return;
-      this.showStatus("Загрузка...");
+      this.showStatus("Loading...");
       clearTimeout(this.bufferTimer);
       const token = this.streamToken;
       // Reduce the next segment's bitrate without destroying already buffered data.
@@ -166,7 +166,7 @@ export class LernishPlayer {
         this.hls.nextAutoLevel=Math.max(0,this.hls.currentLevel-1);
       }
       if (!this.video.paused) this.bufferTimer = setTimeout(() => {
-        if(token === this.streamToken && !this.video.paused) this.failSource("Не удалось продолжить просмотр. Попробуйте ещё раз.");
+        if(token === this.streamToken && !this.video.paused) this.failSource("Unable to resume playback. Please try again.");
       }, 20000);
     });
 
@@ -186,7 +186,7 @@ export class LernishPlayer {
     });
 
     this.video.addEventListener("timeupdate", () => {
-      if(this.playingMovie && !canWatch(this.playingMovie.type)){this.detachStream();this.showStatus("Доступ к просмотру закончился.");return;}
+      if(this.playingMovie && !canWatch(this.playingMovie.type)){this.detachStream();this.showStatus("Your viewing access has expired.");return;}
       this.syncTimeUI();
       this.syncSubtitleAt(this.video.currentTime);
     });
@@ -202,7 +202,7 @@ export class LernishPlayer {
     });
 
     this.video.addEventListener("error", () => {
-      if (this.video.getAttribute("src") || this.hls) this.failSource("Не удалось загрузить видео.");
+      if (this.video.getAttribute("src") || this.hls) this.failSource("Unable to load the video.");
     });
 
     const keepPopover=()=>clearTimeout(this.popoverLeaveTimer);
@@ -272,11 +272,11 @@ export class LernishPlayer {
     this.episodeSelectors.classList.toggle("hidden",movie.type !== "tv");
     this.seasonSelect.replaceChildren();
     this.episodeSelect.replaceChildren();
-    this.showStatus("Загрузка...");
+    this.showStatus("Loading...");
     if(movie.type === "tv") {
       const seasons = (movie.seasons || []).filter(s=>s.season_number>0 && s.episode_count>0);
-      for(const season of seasons) this.seasonSelect.add(new Option(`Сезон ${season.season_number}`,season.season_number));
-      if(!seasons.length) { this.showStatus("Серии пока недоступны"); return; }
+      for(const season of seasons) this.seasonSelect.add(new Option(`Season ${season.season_number}`,season.season_number));
+      if(!seasons.length) { this.showStatus("Episodes are currently unavailable"); return; }
       await this.selectSeason(seasons[0].season_number);
     } else {
       await this.loadMedia(movie);
@@ -293,16 +293,16 @@ export class LernishPlayer {
     this.resetSubtitles();
     this.episodeSelect.replaceChildren();
     this.episodeSelect.disabled = true;
-    this.showStatus("Загрузка...");
+    this.showStatus("Loading...");
     try {
       const episodes = await loadSeason(this.currentMovie,season,{signal:this.seasonController.signal});
       if(selection !== this.selectionToken) return;
       for(const episode of episodes) this.episodeSelect.add(new Option(`${episode.episode_number}. ${episode.name}`,episode.episode_number));
-      if(!episodes.length) {this.showStatus("Серии пока недоступны"); return;}
+      if(!episodes.length) {this.showStatus("Episodes are currently unavailable"); return;}
       this.episodes = episodes;
       this.episodeSelect.disabled = false;
       await this.loadMedia({...this.currentMovie,season,episode:episodes[0].episode_number});
-    } catch { if(selection === this.selectionToken) this.showStatus("Не удалось загрузить серии. Попробуйте ещё раз."); }
+    } catch { if(selection === this.selectionToken) this.showStatus("Unable to load episodes. Please try again."); }
   }
 
   async loadMedia(movie, refresh = false, startTime = 0) {
@@ -320,27 +320,27 @@ export class LernishPlayer {
     this.playingMovie = movie;
     this.offsetKey=`lernish:offset:${movie.type||'movie'}:${movie.tmdbId}:${movie.season||0}:${movie.episode||0}`;
     try{this.subtitleOffset=Math.max(-120,Math.min(120,Number(localStorage.getItem(this.offsetKey))||0))}catch{this.subtitleOffset=0}this.updateOffsetUI();
-    if(!canWatch(movie.type)){this.detachStream();this.showStatus("Доступ к просмотру закончился. Откройте профиль.");return;}
+    if(!canWatch(movie.type)){this.detachStream();this.showStatus("Your viewing access has expired. Open your profile.");return;}
     this.detachStream();
     this.resetSubtitles();
-    this.titleEl.textContent = movie.titleEn + (movie.type === "tv" ? ` · ${movie.season} сезон, ${movie.episode} серия` : "");
+    this.titleEl.textContent = movie.titleEn + (movie.type === "tv" ? ` · ${movie.season} season, ${movie.episode} episode` : "");
     this.sources = [];
     this.activeSourceIndex = 0;
     this.renderSources();
-    this.showStatus("Загрузка...");
+    this.showStatus("Loading...");
     this.usingProviderSubtitles=false;
     if(retainedCues.length)this.cues=retainedCues;
     else loadSubtitlesForMovie(movie,{signal,onEnglish:cues=>{if(token===this.openToken&&!this.usingProviderSubtitles){this.cues=cues;this.syncSubtitleAt(this.video.currentTime)}}}).then(result=>{
       if(token !== this.openToken||this.usingProviderSubtitles) return;
       this.cues = result.cues || [];
-      this.subsToggleBtn.title = result.source || "Субтитры";
+      this.subsToggleBtn.title = result.source || "Subtitles";
       this.syncSubtitleAt(this.video.currentTime);
     });
     const result = await resolveVideoStreams(movie,{signal,refresh});
     if(token !== this.openToken) return;
     this.sources = result.sources || [];
     this.usedCachedSources = Boolean(result.cached) && !refresh;
-    if(!this.sources.length) {this.showPlaybackError(result.error || "Видео пока недоступно"); return;}
+    if(!this.sources.length) {this.showPlaybackError(result.error || "Video is currently unavailable"); return;}
     this.attachStream(this.sources[0], startTime);
     loadStreamSubtitles(this.sources[0].subtitles,{signal}).then(cues=>{
       if(token!==this.openToken||!cues.length)return;
@@ -356,16 +356,16 @@ export class LernishPlayer {
     this.subtitleBox.classList.add("hidden");
     this.hidePopover();
     const streamToken = this.streamToken;
-    this.showStatus("Загрузка...");
-    this.startTimer = setTimeout(() => this.failSource("Видео загружается слишком долго. Попробуйте позже."), 20000);
+    this.showStatus("Loading...");
+    this.startTimer = setTimeout(() => this.failSource("Video is taking too long to load. Please try again later."), 20000);
 
     if (stream.type === "hls" && window.Hls && window.Hls.isSupported()) {
       this.hls = new window.Hls({
         enableWorker: true,
-        startLevel: 0,
+        startLevel: -1,
         startPosition: startTime,
-        maxBufferLength: 25,
-        maxMaxBufferLength: 45,
+        maxBufferLength: 15,
+        maxMaxBufferLength: 30,
         maxBufferSize: 30 * 1000 * 1000,
         backBufferLength: 15,
         capLevelToPlayerSize: true,
@@ -387,7 +387,7 @@ export class LernishPlayer {
       });
       this.hls.on(window.Hls.Events.ERROR, (_, data) => {
         if (streamToken === this.streamToken && data && data.fatal) {
-          this.failSource("Не удалось загрузить видео.");
+          this.failSource("Unable to load the video.");
         }
       });
     } else {
@@ -408,7 +408,7 @@ export class LernishPlayer {
 
   setQualities(heights) {
     const unique=[...new Set(heights.filter(h=>h>0))].sort((a,b)=>b-a);
-    this.qualitySelect.replaceChildren(new Option('Авто','auto'));
+    this.qualitySelect.replaceChildren(new Option('Auto','auto'));
     for(const h of unique)this.qualitySelect.add(new Option(`${h}p`,String(h)));
     this.qualitySelect.value=unique.some(h=>String(h)===this.qualityPreference)?this.qualityPreference:'auto';
     this.qualitySelect.disabled=!unique.length;
@@ -418,9 +418,9 @@ export class LernishPlayer {
     this.video.play().catch((error) => {
       if (token !== this.streamToken || error.name === "AbortError") return;
       if (error.name === "NotAllowedError") {
-        this.showStatus("Видео готовится. Нажмите ▶ для воспроизведения.");
+        this.showStatus("Press ▶ to start playback.");
       } else {
-        this.failSource("Не удалось воспроизвести видео.");
+        this.failSource("Unable to play the video.");
       }
     });
   }
@@ -520,7 +520,7 @@ export class LernishPlayer {
     }
   }
 
-  updateOffsetUI(){const label=document.getElementById('sub-offset-value');if(label)label.textContent=`${this.subtitleOffset>0?'+':''}${this.subtitleOffset.toFixed(1)} с`}
+  updateOffsetUI(){const label=document.getElementById('sub-offset-value');if(label)label.textContent=`${this.subtitleOffset>0?'+':''}${this.subtitleOffset.toFixed(1)} s`}
 
   syncTimeUI() {
     const cur = this.scrubbing ? this.seekPreview : this.video.currentTime || 0;
@@ -636,12 +636,12 @@ export class LernishPlayer {
     this.activeWordEl = wordEl;
     wordEl.classList.add("active");
 
-    this.saveWordBtn.textContent="Сохранить слово";
+    this.saveWordBtn.textContent="Save word";
     this.popoverWordEn.textContent = word;
     const localWord = lookupLocalWord(word);
-    this.popoverWordRu.textContent = localWord || "Перевод…";
+    this.popoverWordRu.textContent = localWord || "Translating…";
     this.wakeControls();
-    this.popoverSentenceRu.textContent = cachedSentence(cue.en) || "Перевод предложения…";
+    this.popoverSentenceRu.textContent = cue.ru || cachedSentence(cue.en) || "Translating sentence…";
     this.popover.classList.remove("hidden");
 
     this.positionPopover(wordEl);
@@ -651,14 +651,15 @@ export class LernishPlayer {
     const showWord = async () => {
       const translation = localWord || await translateWord(word);
       if(token !== this.lookupToken || this.activeCue !== expectedCue || this.activeWordEl !== wordEl) return;
-      this.popoverWordRu.textContent = translation || "Перевод недоступен";
+      this.popoverWordRu.textContent = translation || "Translation unavailable";
       this.positionPopover(wordEl);
     };
     const showSentence = async () => {
-      const translation = await translateSentence(expectedCue.en);
+      const translation = expectedCue.ru || await translateSentence(expectedCue.en);
       if(token !== this.lookupToken || this.activeCue !== expectedCue || this.activeWordEl !== wordEl) return;
 
-      this.popoverSentenceRu.textContent = translation || "Перевод предложения недоступен";
+      expectedCue.ru = translation || "";
+      this.popoverSentenceRu.textContent = expectedCue.ru || "Sentence translation unavailable";
       this.positionPopover(wordEl);
     };
     await Promise.all([showWord(),showSentence()]);
@@ -699,7 +700,7 @@ export class LernishPlayer {
   showPlaybackError(text) {
     this.showStatus(text);
     const retry = document.createElement('button');
-    retry.type = 'button'; retry.className = 'playback-retry'; retry.textContent = 'Повторить';
+    retry.type = 'button'; retry.className = 'playback-retry'; retry.textContent = 'Review';
     retry.addEventListener('click', () => this.loadMedia(this.playingMovie, true));
     this.statusEl.append(retry);
   }

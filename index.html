@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lernish — английский с кино</title>
-  <meta name="description" content="Фильмы и сериалы по уровням английского. Интерактивные субтитры и перевод слов в Lernish." />
+  <title>Lernish — Learn English with movies</title>
+  <meta name="description" content="Movies and series by English level. Interactive subtitles and word translations with Lernish." />
   <meta name="theme-color" content="#111720" />
-  <meta property="og:title" content="Lernish — английский с кино" />
-  <meta property="og:description" content="Смотрите. Понимайте. Учите английский с любимыми историями." />
+  <meta property="og:title" content="Lernish — Learn English with movies" />
+  <meta property="og:description" content="Watch. Understand. Learn English with your favourite stories." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -29,11 +29,11 @@
         </a>
 
         <div class="header-actions">
-          <nav class="catalog-tabs" role="tablist" aria-label="Каталог">
-            <button class="catalog-tab active" id="tab-movies" type="button" role="tab" aria-selected="true" data-type="movie">Фильмы</button>
-            <button class="catalog-tab" id="tab-series" type="button" role="tab" aria-selected="false" tabindex="-1" data-type="tv">Сериалы</button>
+          <nav class="catalog-tabs" role="tablist" aria-label="Catalogue">
+            <button class="catalog-tab active" id="tab-movies" type="button" role="tab" aria-selected="true" data-type="movie">Movies</button>
+            <button class="catalog-tab" id="tab-series" type="button" role="tab" aria-selected="false" tabindex="-1" data-type="tv">Series</button>
           </nav>
-        <button id="theme-toggle-btn" class="theme-toggle" type="button" aria-label="Переключить тему">
+        <button id="theme-toggle-btn" class="theme-toggle" type="button" aria-label="Toggle theme">
           <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4" />
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
@@ -42,7 +42,7 @@
             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
           </svg>
         </button>
-        <button id="profile-btn" class="profile-button" type="button" aria-label="Мой профиль"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></button>
+        <button id="profile-btn" class="profile-button" type="button" aria-label="My profile"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></button>
         </div>
       </div>
     </header>
@@ -52,14 +52,14 @@
       <div id="levels-container" class="levels-container" aria-live="polite"></div>
     </main>
 
-    <!-- Полноэкранный режим выбранного уровня (по кнопке «Ещё») -->
+    <!-- Полноэкранный режим выбранного уровня (по кнопке «More») -->
     <section id="level-view" class="level-view hidden" aria-hidden="true">
       <div class="level-view-header">
         <button id="level-back-btn" class="btn-surface btn-back" type="button">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m15 18-6-6 6-6" />
           </svg>
-          <span>Назад</span>
+          <span>Back</span>
         </button>
         <div class="level-view-title-group">
           <h2 id="level-view-title" class="level-view-title"></h2>
@@ -74,7 +74,7 @@
   <!-- Плавающее окно фильма («Островок») -->
   <div id="movie-modal-backdrop" class="modal-backdrop hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title-ru">
     <div id="movie-modal" class="movie-island">
-      <button id="modal-close-btn" class="modal-close" type="button" aria-label="Закрыть окно">
+      <button id="modal-close-btn" class="modal-close" type="button" aria-label="Close dialog">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M18 6 6 18M6 6l12 12" />
         </svg>
@@ -98,12 +98,12 @@
           <div class="island-poster-wrap">
             <img id="modal-poster" class="island-poster" src="" alt="" loading="lazy" />
           </div>
-          <button id="favorite-btn" class="btn-surface favorite-toggle" type="button">В избранное</button>
+          <button id="favorite-btn" class="btn-surface favorite-toggle" type="button">Add to favourites</button>
           <button id="modal-watch-btn" class="btn-watch" type="button">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
               <polygon points="6 4 20 12 6 20 6 4" />
             </svg>
-            <span>Смотреть</span>
+            <span>Watch</span>
           </button>
         </div>
       </div>
@@ -118,14 +118,14 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m15 18-6-6 6-6" />
           </svg>
-          <span>Назад</span>
+          <span>Back</span>
         </button>
         <div class="player-movie-meta">
           <div id="player-sources" class="hidden" aria-hidden="true"></div>
           <span id="player-movie-title" class="player-movie-title"></span>
           <div id="episode-selectors" class="episode-selectors hidden">
-            <select id="season-select" aria-label="Сезон"></select>
-            <select id="episode-select" aria-label="Серия"></select>
+            <select id="season-select" aria-label="Season"></select>
+            <select id="episode-select" aria-label="Episode"></select>
           </div>
         </div>
       </div>
@@ -143,7 +143,7 @@
               </div>
               <div class="popover-divider"></div>
               <div id="popover-sentence-ru" class="popover-sentence-ru"></div>
-              <button id="save-word-btn" class="popover-continue-btn" type="button">Сохранить слово</button>
+              <button id="save-word-btn" class="popover-continue-btn" type="button">Save word</button>
             </div>
             <div id="subtitle-en-line" class="subtitle-en-line"></div>
           </div>
@@ -154,7 +154,7 @@
 
         <!-- Кастомная панель управления плеером -->
         <div id="player-controls" class="player-controls">
-          <div id="timeline-wrap" class="timeline-wrap" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" role="slider" aria-label="Позиция воспроизведения" tabindex="0">
+          <div id="timeline-wrap" class="timeline-wrap" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" role="slider" aria-label="Playback position" tabindex="0">
             <div class="timeline-track">
               <div id="timeline-buffer" class="timeline-buffer"></div>
               <div id="timeline-progress" class="timeline-progress"></div>
@@ -162,20 +162,20 @@
           </div>
           <div class="controls-row">
             <div class="controls-left">
-              <button id="ctrl-play-btn" class="ctrl-btn" type="button" aria-label="Воспроизвести или пауза"></button>
+              <button id="ctrl-play-btn" class="ctrl-btn" type="button" aria-label="Play or pause"></button>
               <div class="volume-group">
-                <button id="ctrl-mute-btn" class="ctrl-btn" type="button" aria-label="Звук"></button>
-                <input id="ctrl-volume" class="volume-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Громкость" />
+                <button id="ctrl-mute-btn" class="ctrl-btn" type="button" aria-label="Sound"></button>
+                <input id="ctrl-volume" class="volume-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume" />
               </div>
               <span id="ctrl-time" class="ctrl-time">00:00:00 / 00:00:00</span>
             </div>
             <div class="controls-right">
-              <select id="ctrl-quality" aria-label="Качество видео"><option value="auto">Авто</option></select>
-              <select id="ctrl-speed" class="speed-select" aria-label="Скорость воспроизведения">
+              <select id="ctrl-quality" aria-label="Video quality"><option value="auto">Auto</option></select>
+              <select id="ctrl-speed" class="speed-select" aria-label="Playback speed">
                 <option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option>
               </select>
-              <details class="subtitle-sync"><summary aria-label="Синхронизация субтитров">Синхр.</summary><div><button type="button" data-sub-offset="-0.5" aria-label="Субтитры раньше">−0.5 с</button><button type="button" id="sub-offset-value" data-sub-offset="reset" title="Сбросить сдвиг">0.0 с</button><button type="button" data-sub-offset="0.5" aria-label="Субтитры позже">+0.5 с</button></div></details>
-              <button id="ctrl-subs-toggle" class="ctrl-btn ctrl-subs-btn active" type="button" aria-label="Субтитры">CC</button>
+              <details class="subtitle-sync"><summary aria-label="Subtitle timing">Sync</summary><div><button type="button" data-sub-offset="-0.5" aria-label="Subtitles earlier">−0.5 s</button><button type="button" id="sub-offset-value" data-sub-offset="reset" title="Reset offset">0.0 s</button><button type="button" data-sub-offset="0.5" aria-label="Subtitles later">+0.5 s</button></div></details>
+              <button id="ctrl-subs-toggle" class="ctrl-btn ctrl-subs-btn active" type="button" aria-label="Subtitles">CC</button>
 
             </div>
           </div>

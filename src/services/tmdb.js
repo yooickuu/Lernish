@@ -29,7 +29,7 @@ export function createPosterPlaceholder(title) {
 }
 
 export async function tmdbRequest(route, { signal } = {}) {
-  const cacheKey = `tmdb:en:${route}`;
+  const cacheKey = `tmdb:en:v2:${route}`;
   const cached = readCache(cacheKey);
   if (cached) return cached;
   const separator = route.includes("?") ? "&" : "?";
@@ -40,11 +40,12 @@ export async function fetchMovieDetails(movie, options = {}) {
   if (!movie?.tmdbId) return movie;
   try {
     const type = movie.type === "tv" ? "tv" : "movie";
-    const data = await tmdbRequest(`${type}/${movie.tmdbId}?append_to_response=external_ids`, options);
+    const data = await tmdbRequest(`${type}/${movie.tmdbId}?append_to_response=external_ids,images&include_image_language=en,null`, options);
+    const poster = data.images?.posters?.find(p=>p.iso_639_1 === "en")?.file_path;
     return { ...movie, type,
       titleEn: data.title || data.name || movie.titleEn,
-      poster: data.poster_path ? `${TMDB_IMAGE_BASE}${data.poster_path}` : movie.poster,
-      posterHigh: data.poster_path ? `${TMDB_IMAGE_HIGH}${data.poster_path}` : movie.poster,
+      poster: poster ? `${TMDB_IMAGE_BASE}${poster}` : movie.poster,
+      posterHigh: poster ? `${TMDB_IMAGE_HIGH}${poster}` : movie.poster,
       description: data.overview || movie.description,
       runtimeMinutes: data.runtime || data.episode_run_time?.[0] || movie.runtimeMinutes || parseInt(movie.duration) || 0,
       imdbId: data.imdb_id || data.external_ids?.imdb_id || movie.imdbId || "",
@@ -55,7 +56,7 @@ export async function fetchMovieDetails(movie, options = {}) {
 export async function resolveImdb(movie, options = {}) {
   if (movie.imdbId) return movie.imdbId;
   const data = await tmdbRequest(`${movie.type === "tv" ? "tv" : "movie"}/${movie.tmdbId}/external_ids`, options);
-  if (!/^tt\d+$/.test(data.imdb_id || "")) throw new Error("Не найдены данные фильма");
+  if (!/^tt\d+$/.test(data.imdb_id || "")) throw new Error("Movie information not found");
   return data.imdb_id;
 }
 export async function loadSeason(movie, season, options = {}) {
