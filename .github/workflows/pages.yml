@@ -25,7 +25,7 @@ jobs:
         env:
           PROXY_WORKER_URL: ${{ vars.LERNISH_API_URL || 'https://lernish-media.vercel.app' }}
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
       - id: deployment
