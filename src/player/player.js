@@ -183,6 +183,11 @@ export class LernishPlayer {
 
     this.video.addEventListener("loadedmetadata", () => {
       this.syncTimeUI();
+      if (this.subCandidates?.length > 1 && !this.usingProviderSubtitles) {
+        this.cues = this.pickBestSubTrack(this.subCandidates, this.video.duration);
+        this.activeCue = null;
+        this.syncSubtitleAt(this.video.currentTime);
+      }
     });
 
     this.video.addEventListener("timeupdate", () => {
@@ -332,7 +337,8 @@ export class LernishPlayer {
     if(retainedCues.length)this.cues=retainedCues;
     else loadSubtitlesForMovie(movie,{signal,onEnglish:cues=>{if(token===this.openToken&&!this.usingProviderSubtitles){this.cues=cues;this.syncSubtitleAt(this.video.currentTime)}}}).then(result=>{
       if(token !== this.openToken||this.usingProviderSubtitles) return;
-      this.cues = result.cues || [];
+      this.subCandidates = result.candidates || (result.cues?.length ? [result.cues] : []);
+      this.cues = this.pickBestSubTrack(this.subCandidates, this.video.duration);
       this.subsToggleBtn.title = result.source || "Subtitles";
       this.syncSubtitleAt(this.video.currentTime);
     });
@@ -547,6 +553,19 @@ export class LernishPlayer {
     this.timelineProgress.style.width = `${pct}%`;
   }
 
+  pickBestSubTrack(candidates, duration) {
+    if (!candidates?.length) return [];
+    if (!Number.isFinite(duration) || duration <= 60 || candidates.length === 1) return candidates[0];
+    let best = candidates[0], bestScore = Infinity;
+    for (const track of candidates) {
+      const lastEnd = track[track.length - 1]?.end || 0;
+      if (!lastEnd || lastEnd > duration + 15) continue;
+      const gap = Math.abs((duration - lastEnd) - 180);
+      if (gap < bestScore) { bestScore = gap; best = track; }
+    }
+    return best;
+  }
+
   resetSubtitles() {
     this.cues = [];
     this.activeCue = null;
@@ -586,6 +605,13 @@ export class LernishPlayer {
 
     this.renderCueWords(cue);
     this.subtitleBox.classList.remove("hidden");
+    const idx = this.cues.indexOf(cue);
+    if (idx !== -1) {
+      for (let i = idx; i < Math.min(this.cues.length, idx + 5); i++) {
+        const next = this.cues[i];
+        if (next && !next.ru && !cachedSentence(next.en)) translateSentence(next.en).then(t => { if (t) next.ru = t; });
+      }
+    }
   }
 
   renderCueWords(cue) {

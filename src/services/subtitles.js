@@ -104,7 +104,7 @@ export function rankReleases(list) {
     const flags = [...(s.match?.reasons||[]),...(s.quality?.flags||[])];
     if(flags.some(f=>['wrong_episode','wrong_season','wrong_language','bad_timing','edition_mismatch'].includes(f)))return -1000;
     return Number(s.match?.score||0)*3 + Number(s.rank?.score||0) + Number(s.quality?.score||0)
-      + (/web[ ._-]?dl|blu[ ._-]?ray/i.test(name)?20:0)
+      + (/web[ ._ -]?(dl|rip)/i.test(name)?35:0) - (/blu[ ._ -]?ray|bdrip|dvdrip|hdtv|cam|ts\b/i.test(name)?25:0)
       - (s.ai||s.machine?100:0) - (s.isHearingImpaired?5:0);
   };
   return [...list].filter(s=>score(s)>-1000).sort((a,b)=>score(b)-score(a));
@@ -112,7 +112,7 @@ export function rankReleases(list) {
 export async function loadSubtitlesForMovie(movie, { signal, onEnglish } = {}) {
   try {
     const imdbId = await resolveImdb(movie, { signal });
-    const key = `subs:v3:${imdbId}:${movie.season || 0}:${movie.episode || 0}`;
+    const key = `subs:v4:${imdbId}:${movie.season || 0}:${movie.episode || 0}`;
     const cached = readCache(key);
     if (cached) { onEnglish?.(cached.cues); return cached; }
     const params = new URLSearchParams({ type:movie.type||"movie", id: imdbId, format: "srt,vtt", encoding: "utf-8", language: "en,ru", machine: "exclude" });
@@ -123,21 +123,25 @@ export async function loadSubtitlesForMovie(movie, { signal, onEnglish } = {}) {
     const response = await fetchTimed(`${base}?${params}`, { signal, headers:PROXY_WORKER_URL?await authHeaders():{} });
     const data = JSON.parse(response.body);
     const list = Array.isArray(data) ? data : data.subtitles || data.results || [];
-    const load = async languages => {
+    const loadAll = async languages => {
       const candidates = rankReleases(list.filter(s=>languages.includes(String(s.language||s.lang||"").toLowerCase().split("-")[0]) && s.url));
-      for (const candidate of candidates.slice(0,2)) {
-        if(signal?.aborted) return [];
+      const tracks = [];
+      for (const candidate of candidates.slice(0, 3)) {
+        if(signal?.aborted) break;
         try {
           const url = candidate.url.includes("/proxy?") && PROXY_WORKER_URL && new URL(candidate.url).origin===new URL(PROXY_WORKER_URL).origin ? candidate.url : PROXY_WORKER_URL ? `${PROXY_WORKER_URL.replace(/\/$/, "")}/proxy?url=${encodeURIComponent(candidate.url)}` : candidate.url;
           const r = await fetchTimed(url, { signal }, 6000);
           const cues = parseSubtitleText(r.body);
-          if(cues.length) return cues;
-        } catch { /* Следующий релиз того же языка. */ }
+          if(cues.length) tracks.push(cues);
+        } catch {}
       }
-      return [];
+      return tracks;
     };
-    const [en, ru] = await Promise.all([load(["en","eng"]), load(["ru","rus"])]);
-    const result={cues:pairDualSubtitles(en,ru),source:en.length?"Subtitles":"Subtitles unavailable"};
+    const [enTracks, ruTracks] = await Promise.all([loadAll(["en","eng"]), loadAll(["ru","rus"])]);
+    const ru = ruTracks[0] || [];
+    const candidates = enTracks.map(t => pairDualSubtitles(t, ru));
+    const en = candidates[0] || [];
+    const result = { cues: en, candidates, source: en.length ? "Subtitles" : "Subtitles unavailable" };
     if(en.length&&!signal?.aborted){
       writeCache(key,result,7*86400000);
       onEnglish?.(result.cues);
