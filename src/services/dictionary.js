@@ -205,7 +205,7 @@ export function lookupLocalWord(rawWord) {
       return LOCAL_DICT[candidate];
     }
   }
-  const cached=readCache(`word:v2:${String(rawWord).toLowerCase()}`);return validTranslation(cached,String(rawWord))?cached:null;
+  const cached=readCache(`word:v3:${String(rawWord).toLowerCase()}`);return validTranslation(cached,String(rawWord))?cached:null;
 }
 
 /**
@@ -220,10 +220,18 @@ export function translateWord(rawWord){
 }
 async function translateRemote(clean){
  if(apiCache.has(clean))return apiCache.get(clean);
+ try{
+   const r=await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&dt=bd&q=${encodeURIComponent(clean)}`,{signal:AbortSignal.timeout(2500)});
+   if(!r.ok)throw Error();const data=await r.json();
+   const definitions=(data?.[1]||[]).flatMap(group=>group?.[1]||[]).filter(t=>validTranslation(t,clean));
+   const text=definitions.length?[...new Set(definitions)].slice(0,3).join(' / '):(data?.[0]||[]).map(part=>part?.[0]||'').join('').trim();
+   if(validTranslation(text,clean)){apiCache.set(clean,text);writeCache(`word:v3:${clean}`,text,30*86400000);return text;}
+ }catch{}
+
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),3500);
  try{const res=await fetch(`${MYMEMORY_API_URL}?q=${encodeURIComponent(clean)}&langpair=en|ru`,{signal:controller.signal});if(!res.ok)throw Error();const data=await res.json();
  const candidates=[data?.responseData?.translatedText,...(Array.isArray(data.matches)?data.matches.filter(m=>String(m.segment||'').toLowerCase()===clean).sort((a,b)=>Number(b.quality||0)-Number(a.quality||0)).map(m=>m.translation):[])];
  const text=candidates.find(t=>validTranslation(t,clean));if(!text)return 'Перевод не найден';
- const normalized=text.trim();apiCache.set(clean,normalized);writeCache(`word:v2:${clean}`,normalized,30*86400000);return normalized;
+ const normalized=text.trim();apiCache.set(clean,normalized);writeCache(`word:v3:${clean}`,normalized,30*86400000);return normalized;
  }catch{return 'Перевод временно недоступен'}finally{clearTimeout(timeout)}
 }

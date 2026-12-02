@@ -5,7 +5,7 @@ import { brandAvatar } from './ui/avatar.js';
 import { initProfile } from './ui/profile.js';
 import { initAccount, account, favoriteKey, toggleFavorite, canWatch } from './services/account.js';
 import { formatDuration } from "./services/format.js";
-import { LEVELS } from "./config.js";
+import { LEVELS, MEDIA_PROXY_URL } from "./config.js";
 import { createPosterPlaceholder, fetchMovieDetails } from "./services/tmdb.js";
 import { LernishPlayer } from "./player/player.js";
 
@@ -115,6 +115,9 @@ function createMovieCard(movie) {
   body.append(title, meta);
   card.append(posterBox, body);
 
+  let hoverTimer;
+  card.addEventListener('pointerenter',()=>{clearTimeout(hoverTimer);hoverTimer=setTimeout(()=>warmMovie(movie),150)});
+  card.addEventListener('pointerleave',()=>clearTimeout(hoverTimer));
   card.addEventListener("click", () => openMovieIsland(movie));
   return card;
 }
@@ -236,6 +239,11 @@ function renderIslandContent(movie) {
   };
 }
 
+function warmMovie(movie){
+  if(!canWatch(movie.type))return;
+  const season=movie.seasons?.find(s=>s.season_number>0)?.season_number||1;
+  prepareVideoStreams(movie.type==='tv'?{...movie,season,episode:1}:movie);
+}
 async function openMovieIsland(movie) {
   if(account.ready&&!account.user){window.dispatchEvent(new Event('lernish-auth-required'));return;}
   clearTimeout(islandCloseTimer);
@@ -248,11 +256,7 @@ async function openMovieIsland(movie) {
   document.body.classList.add("no-scroll");
 
   clearTimeout(state.streamWarmTimer);
-  state.streamWarmTimer=setTimeout(()=>{
-    if(state.selectedMovie?.id!==movie.id || els.modalBackdrop.classList.contains('hidden') || !canWatch(movie.type))return;
-    const season=movie.seasons?.find(s=>s.season_number>0)?.season_number||1;
-    prepareVideoStreams(movie.type==='tv'?{...movie,season,episode:1}:movie);
-  },400);
+  warmMovie(movie);
   const enriched = await fetchMovieDetails(movie);
   if (state.selectedMovie && state.selectedMovie.id === movie.id) {
     state.selectedMovie = enriched;
@@ -323,6 +327,7 @@ function bindUI() {
 }
 
 async function init() {
+  if(MEDIA_PROXY_URL)fetch(`${MEDIA_PROXY_URL.replace(/\/$/,'')}/warm`,{signal:AbortSignal.timeout(13000)}).catch(()=>{});
   initTheme();
   bindUI();
   initAccount();

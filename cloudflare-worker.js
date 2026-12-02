@@ -45,6 +45,65 @@ export function preferEnglish(text) {
     return l.replace(/DEFAULT=(YES|NO)/, `DEFAULT=${english?'YES':'NO'}`).replace(/AUTOSELECT=(YES|NO)/, `AUTOSELECT=${english?'YES':'NO'}`);
   }).join('\n');
 }
+
+let hexaToken = { value: "", uses: 0, until: 0 };
+let hexaPending, hexaRetryAt = 0;
+async function getHexaToken(signal, forceNew = false, reserve = true) {
+  if(forceNew)hexaToken.until=0;
+  if (!hexaToken.value || hexaToken.uses >= 8 || hexaToken.until <= Date.now()) {
+    if (!hexaPending) {
+      if(Date.now()<hexaRetryAt)throw Error("Token warming unavailable");
+      hexaPending=solveHexaToken(AbortSignal.timeout(12000)).catch(e=>{hexaRetryAt=Date.now()+10000;throw e}).finally(()=>{hexaPending=null});
+    }
+    await hexaPending;
+  }
+  signal?.throwIfAborted();
+  if(reserve)hexaToken.uses++;
+  return hexaToken.value;
+}
+async function solveHexaToken(signal) {
+  const chH = { origin: "https://hexa.su", referer: "https://hexa.su/", "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36" };
+  const challenge = await (await fetch("https://cap.hexa.su/15d2cf0395/challenge", { method: "POST", headers: chH, signal })).json();
+  const encRes = await (await fetch("https://enc-dec.app/api/enc-hexa", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ challenge_data: challenge }), signal })).json();
+  if (encRes.status !== 200 || !encRes.result) throw new Error("Hexa enc failed");
+  const redeem = await (await fetch("https://cap.hexa.su/15d2cf0395/redeem", { method: "POST", headers: { ...chH, "Content-Type": "application/json" }, body: JSON.stringify(encRes.result), signal })).json();
+  if (!redeem.token) throw new Error("Hexa redeem failed");
+  hexaToken = { value: redeem.token, uses: 0, until: Date.now() + 8 * 60000 };
+  return redeem.token;
+}
+async function resolveHexa(url, signal) {
+  const id = url.searchParams.get("tmdbId"), type = url.searchParams.get("type") || "movie";
+  const season = url.searchParams.get("season"), episode = url.searchParams.get("episode");
+  if (!/^[1-9]\d*$/.test(id || "") || !["movie", "tv"].includes(type) || (type === "tv" && ![season, episode].every(v => /^[1-9]\d*$/.test(v || "")))) return { status: 400, error: "Invalid movie or episode." };
+  const reqSignal = AbortSignal.any([signal, AbortSignal.timeout(22000)]);
+  const endpoint = type === "tv"
+    ? `https://theemoviedb.hexa.su/api/tmdb/tv/${id}/season/${season}/episode/${episode}/images`
+    : `https://theemoviedb.hexa.su/api/tmdb/movie/${id}/images`;
+  let resp, key;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const token = await getHexaToken(reqSignal, attempt > 0);
+    key = Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, "0")).join("");
+    resp = await fetch(endpoint, {
+      headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36", Referer: "https://hexa.su/", Accept: "text/plain", "X-Fingerprint-Lite": "e9136c41504646444", "X-Cap-Token": token, "X-Api-Key": key },
+      signal: reqSignal
+    });
+    if (resp.ok) break;
+    hexaToken.until = 0;
+  }
+  if (!resp || !resp.ok) return { status: 502, error: "Hexa upstream error" };
+  const encrypted = await resp.text();
+  const dec = await (await fetch("https://enc-dec.app/api/dec-hexa", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: encrypted, key }), signal: reqSignal
+  })).json();
+  const list = dec?.result?.sources || [];
+  const mediaHeaders = { Referer: "https://hexa.su/", Origin: "https://hexa.su" };
+  const sources = list.filter(s => s?.url).map(s => ({
+    type: "hls",
+    url: `${url.origin}/api/proxy?${new URLSearchParams({ url: validTarget(s.url).href, headers: JSON.stringify(mediaHeaders) })}`
+  }));
+  return sources.length ? { status: 200, sources } : { status: 404, error: "No video found on Hexa." };
+}
+
 async function resolveSource(url, signal) {
   const id=url.searchParams.get('tmdbId'), type=url.searchParams.get('type') || 'movie';
   const season=url.searchParams.get('season'), episode=url.searchParams.get('episode');
@@ -79,7 +138,7 @@ async function resolveVidlink(url, signal){
  const id=url.searchParams.get('tmdbId'),type=url.searchParams.get('type')||'movie';
  const season=url.searchParams.get('season'),episode=url.searchParams.get('episode');
  if(!/^[1-9]\d*$/.test(id||'')||!['movie','tv'].includes(type)||(type==='tv'&&![season,episode].every(v=>/^[1-9]\d*$/.test(v||''))))return {status:400,error:'Invalid movie or episode.'};
- const requestSignal=AbortSignal.any([signal,AbortSignal.timeout(15000)]);
+ const requestSignal=AbortSignal.any([signal,AbortSignal.timeout(7000)]);
  let encrypted=encryptionCache.get(id);
  if(!encrypted||encrypted.until<Date.now()){
   const r=await fetch(`https://enc-dec.app/api/enc-vidlink?text=${id}`,{signal:requestSignal});
@@ -89,7 +148,7 @@ async function resolveVidlink(url, signal){
   if(encryptionCache.size>=500)encryptionCache.delete(encryptionCache.keys().next().value);
   encryptionCache.set(id,encrypted);
  }
- const headers={Referer:'https://vidlink.pro/',Origin:'https://vidlink.pro','User-Agent':'Mozilla/5.0','x-playback-environment':'webkit'};
+ const headers={Referer:'https://vidlink.pro/',Origin:'https://vidlink.pro','User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'};
  const route=type==='tv'?`tv/${encodeURIComponent(encrypted.value)}/${season}/${episode}`:`movie/${encodeURIComponent(encrypted.value)}`;
  const response=await fetch(`https://vidlink.pro/api/b/${route}`,{headers,signal:requestSignal});
  if(!response.ok)return {status:502,error:'The video provider is temporarily unavailable.'};
@@ -100,7 +159,7 @@ async function resolveVidlink(url, signal){
  const subtitles=(stream.captions||[]).filter(c=>c.url&&/^(en|eng|english)([- (]|$)/i.test(c.language||'')).map(c=>({language:'en',url:proxy(c.url,{Referer:'https://vidlink.pro/'})}));
  const sources=[];
  if(stream.type==='hls'&&stream.playlist)sources.push({type:'hls',url:proxy(stream.playlist),subtitles});
- if(stream.type==='file')for(const quality of ['720','480','1080','360']){const file=stream.qualities?.[quality];if(file?.url&&(file.type==='mp4'||/\.mp4(?:[?#]|$)/i.test(file.url)))sources.push({type:'mp4',url:proxy(file.url),subtitles});}
+ if(stream.type==='file')for(const quality of ['720','480','1080','360']){const file=stream.qualities?.[quality];if(file?.url&&(file.type==='mp4'||/\.mp4(?:[?#]|$)/i.test(file.url)))sources.push({type:'mp4',quality,url:proxy(file.url),subtitles});}
  return sources.length?{status:200,sources}:{status:404,error:'The provider does not offer a supported video format.'};
 }
 // Access is enforced on every media request. A ticket is encrypted and bound to one URL.
@@ -161,15 +220,38 @@ export default {
     if(request.method==='OPTIONS') return new Response(null,{status:204,headers:cors});
     if(!['GET','HEAD'].includes(request.method)) return reply({error:'Method not allowed'},405);
     const url=new URL(request.url);
+    if(url.pathname==='/api/resolve')url.pathname='/resolve';
+    if(url.pathname==='/api/warm')url.pathname='/warm';
     if(url.pathname==='/api/stream')url.pathname='/resolve';
     if(url.pathname==='/api/proxy')url.pathname='/proxy';
     if(url.pathname==='/health') return reply({ok:true,app:'Lernish'});
+    if(url.pathname==='/warm'){
+      try{await getHexaToken(request.signal,false,false);return reply({ok:true});}
+      catch{return reply({ok:false},503);}
+    }
     let access;
     try {access=await authorizeMedia(request,url,env);}catch{return reply({error:'Viewing access is unavailable. Open your profile.'},403);}
     try {
       if(url.pathname==='/resolve') {
-        const {status,...result}=await (env.VIDEO_PROVIDER==='vixsrc'?resolveSource:resolveVidlink)(url,request.signal);
-        if(result.sources)for(const source of result.sources){source.url=await protectLink(source.url,access,env);for(const track of source.subtitles||[])track.url=await protectLink(track.url,access,env);}
+        globalThis.__resolveCache ||= new Map();
+        const rKey = `${url.searchParams.get("type")||"movie"}:${url.searchParams.get("tmdbId")}:${url.searchParams.get("season")||0}:${url.searchParams.get("episode")||0}`;
+        const hit = globalThis.__resolveCache.get(rKey);
+        if (hit && hit.until > Date.now() && url.searchParams.get("refresh")!=="1") {
+          const cloned = structuredClone(hit.result);
+          if (cloned.sources) for (const s of cloned.sources) { s.url = await protectLink(s.url, access, env); for (const t of s.subtitles||[]) t.url = await protectLink(t.url, access, env); }
+          return reply(cloned, 200);
+        }
+        // Return Hexa immediately; only invoke the fallback if Hexa has no playable source.
+        const budget=AbortSignal.any([request.signal,AbortSignal.timeout(25000)]);
+        let resolved=await resolveHexa(url,budget).catch(()=>({status:502,error:'Hexa unavailable'}));
+        if(!resolved.sources?.length && resolved.status!==400 && !budget.aborted)
+          resolved=await resolveVidlink(url,budget).catch(()=>({status:502,error:'Video provider unavailable'}));
+        const {status,...result}=resolved;
+        if(result.sources){
+          if(globalThis.__resolveCache.size > 300) globalThis.__resolveCache.clear();
+          globalThis.__resolveCache.set(rKey, { until: Date.now() + 20 * 60000, result: structuredClone(result) });
+          for(const source of result.sources){source.url=await protectLink(source.url,access,env);for(const track of source.subtitles||[])track.url=await protectLink(track.url,access,env);}
+        }
         return reply(result,status);
       }
       const headers=new Headers({'Accept-Encoding':'identity'});
@@ -206,7 +288,7 @@ export default {
       for(const key of ['content-type','content-range','accept-ranges','cache-control','etag','last-modified']) if(upstream.headers.has(key)) out.set(key,upstream.headers.get(key));
       const safeTarget=new URL(target);safeTarget.searchParams.delete('key');
       if(!access)out.set('X-Final-Url',safeTarget.href);
-      if(access){out.set('Cache-Control','private, no-store');out.set('Referrer-Policy','no-referrer');}
+      if(access){out.set('Cache-Control',/\.m3u8$/i.test(target.pathname)?'private, no-store':'private, max-age=3600');out.set('Referrer-Policy','no-referrer');}
       if(request.method==='HEAD') return new Response(null,{status:upstream.status,headers:out});
       if(url.pathname==='/subs' && upstream.ok) {
         const data=await upstream.json();

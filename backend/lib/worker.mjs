@@ -47,18 +47,28 @@ export function preferEnglish(text) {
 }
 
 let hexaToken = { value: "", uses: 0, until: 0 };
-async function getHexaToken(signal, forceNew = false) {
-  if (!forceNew && hexaToken.value && hexaToken.uses < 8 && hexaToken.until > Date.now()) {
-    hexaToken.uses++;
-    return hexaToken.value;
+let hexaPending, hexaRetryAt = 0;
+async function getHexaToken(signal, forceNew = false, reserve = true) {
+  if(forceNew)hexaToken.until=0;
+  if (!hexaToken.value || hexaToken.uses >= 8 || hexaToken.until <= Date.now()) {
+    if (!hexaPending) {
+      if(Date.now()<hexaRetryAt)throw Error("Token warming unavailable");
+      hexaPending=solveHexaToken(AbortSignal.timeout(12000)).catch(e=>{hexaRetryAt=Date.now()+10000;throw e}).finally(()=>{hexaPending=null});
+    }
+    await hexaPending;
   }
+  signal?.throwIfAborted();
+  if(reserve)hexaToken.uses++;
+  return hexaToken.value;
+}
+async function solveHexaToken(signal) {
   const chH = { origin: "https://hexa.su", referer: "https://hexa.su/", "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36" };
   const challenge = await (await fetch("https://cap.hexa.su/15d2cf0395/challenge", { method: "POST", headers: chH, signal })).json();
   const encRes = await (await fetch("https://enc-dec.app/api/enc-hexa", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ challenge_data: challenge }), signal })).json();
   if (encRes.status !== 200 || !encRes.result) throw new Error("Hexa enc failed");
   const redeem = await (await fetch("https://cap.hexa.su/15d2cf0395/redeem", { method: "POST", headers: { ...chH, "Content-Type": "application/json" }, body: JSON.stringify(encRes.result), signal })).json();
   if (!redeem.token) throw new Error("Hexa redeem failed");
-  hexaToken = { value: redeem.token, uses: 1, until: Date.now() + 8 * 60000 };
+  hexaToken = { value: redeem.token, uses: 0, until: Date.now() + 8 * 60000 };
   return redeem.token;
 }
 async function resolveHexa(url, signal) {
@@ -149,7 +159,7 @@ async function resolveVidlink(url, signal){
  const subtitles=(stream.captions||[]).filter(c=>c.url&&/^(en|eng|english)([- (]|$)/i.test(c.language||'')).map(c=>({language:'en',url:proxy(c.url,{Referer:'https://vidlink.pro/'})}));
  const sources=[];
  if(stream.type==='hls'&&stream.playlist)sources.push({type:'hls',url:proxy(stream.playlist),subtitles});
- if(stream.type==='file')for(const quality of ['720','480','1080','360']){const file=stream.qualities?.[quality];if(file?.url)sources.push({type:'mp4',quality,url:validTarget(file.url).href,subtitles});}
+ if(stream.type==='file')for(const quality of ['720','480','1080','360']){const file=stream.qualities?.[quality];if(file?.url&&(file.type==='mp4'||/\.mp4(?:[?#]|$)/i.test(file.url)))sources.push({type:'mp4',quality,url:proxy(file.url),subtitles});}
  return sources.length?{status:200,sources}:{status:404,error:'The provider does not offer a supported video format.'};
 }
 // Access is enforced on every media request. A ticket is encrypted and bound to one URL.
@@ -210,9 +220,15 @@ export default {
     if(request.method==='OPTIONS') return new Response(null,{status:204,headers:cors});
     if(!['GET','HEAD'].includes(request.method)) return reply({error:'Method not allowed'},405);
     const url=new URL(request.url);
+    if(url.pathname==='/api/resolve')url.pathname='/resolve';
+    if(url.pathname==='/api/warm')url.pathname='/warm';
     if(url.pathname==='/api/stream')url.pathname='/resolve';
     if(url.pathname==='/api/proxy')url.pathname='/proxy';
     if(url.pathname==='/health') return reply({ok:true,app:'Lernish'});
+    if(url.pathname==='/warm'){
+      try{await getHexaToken(request.signal,false,false);return reply({ok:true});}
+      catch{return reply({ok:false},503);}
+    }
     let access;
     try {access=await authorizeMedia(request,url,env);}catch{return reply({error:'Viewing access is unavailable. Open your profile.'},403);}
     try {
@@ -220,17 +236,17 @@ export default {
         globalThis.__resolveCache ||= new Map();
         const rKey = `${url.searchParams.get("type")||"movie"}:${url.searchParams.get("tmdbId")}:${url.searchParams.get("season")||0}:${url.searchParams.get("episode")||0}`;
         const hit = globalThis.__resolveCache.get(rKey);
-        if (hit && hit.until > Date.now()) {
+        if (hit && hit.until > Date.now() && url.searchParams.get("refresh")!=="1") {
           const cloned = structuredClone(hit.result);
           if (cloned.sources) for (const s of cloned.sources) { s.url = await protectLink(s.url, access, env); for (const t of s.subtitles||[]) t.url = await protectLink(t.url, access, env); }
           return reply(cloned, 200);
         }
-        const hexaP = resolveHexa(url, request.signal).catch(() => ({ status: 502, error: "Hexa unavailable" }));
-        const vidP = resolveVidlink(url, request.signal).catch(() => ({ status: 502, error: "VidLink unavailable" }));
-        const [vixRes, vidRes] = await Promise.all([hexaP, vidP]);
-        const sources = [...(vixRes.sources || []), ...(vidRes.sources || [])];
-        const status = sources.length ? 200 : (vixRes.status === 404 || vidRes.status === 404 ? 404 : 502);
-        const result = sources.length ? { sources } : { error: vixRes.error || vidRes.error || "No video is available." };
+        // Return Hexa immediately; only invoke the fallback if Hexa has no playable source.
+        const budget=AbortSignal.any([request.signal,AbortSignal.timeout(25000)]);
+        let resolved=await resolveHexa(url,budget).catch(()=>({status:502,error:'Hexa unavailable'}));
+        if(!resolved.sources?.length && resolved.status!==400 && !budget.aborted)
+          resolved=await resolveVidlink(url,budget).catch(()=>({status:502,error:'Video provider unavailable'}));
+        const {status,...result}=resolved;
         if(result.sources){
           if(globalThis.__resolveCache.size > 300) globalThis.__resolveCache.clear();
           globalThis.__resolveCache.set(rKey, { until: Date.now() + 20 * 60000, result: structuredClone(result) });

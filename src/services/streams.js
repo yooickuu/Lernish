@@ -4,7 +4,7 @@ import { MEDIA_PROXY_URL as PROXY_WORKER_URL } from '../config.js';
 import { readCache, writeCache, dropCache, fetchTimed } from './cache.js';
 let manifest;
 const warming = new Map();
-const cacheKey = movie => `stream:v11:${account.user?.uid||'guest'}:${PROXY_WORKER_URL}:${streamKey(movie)}`;
+const cacheKey = movie => `stream:v12:${account.user?.uid||'guest'}:${PROXY_WORKER_URL}:${streamKey(movie)}`;
 export function prepareVideoStreams(movie) {
   const key=cacheKey(movie);
   if(readCache(key)||warming.has(key))return;
@@ -17,7 +17,7 @@ export function proxyUrl(url, headers = {}) {
   const params = new URLSearchParams({ url, headers: JSON.stringify(headers) });
   return `${PROXY_WORKER_URL.replace(/\/$/, '')}/proxy?${params}`;
 }
-export function invalidateStreams(movie) { dropCache(`stream:v11:${account.user?.uid||'guest'}:${PROXY_WORKER_URL}:${streamKey(movie)}`); }
+export function invalidateStreams(movie) { dropCache(`stream:v12:${account.user?.uid||'guest'}:${PROXY_WORKER_URL}:${streamKey(movie)}`); }
 export function normalizeStream(stream) {
   const headers = { ...stream.preferredHeaders, ...stream.headers };
   if (stream.type === 'hls' && stream.playlist) return { type:'hls', url:proxyUrl(stream.playlist,headers) };
@@ -41,6 +41,7 @@ export async function resolveVideoStreams(movie, { signal, refresh = false } = {
     if (!PROXY_WORKER_URL) return {sources:[],error:'Просмотр ещё не подключён. Каталог доступен.'};
     const params=new URLSearchParams({tmdbId:movie.tmdbId,type:movie.type || 'movie'});
     if(movie.type==='tv') {params.set('season',movie.season);params.set('episode',movie.episode);}
+    if(refresh)params.set('refresh','1');
     const controller=new AbortController();
     const abort=()=>controller.abort();
     if(signal?.aborted) abort();

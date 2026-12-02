@@ -12,7 +12,7 @@ export default async function handler(req,res){
   }
   const rawRoute=(url.searchParams.get('__route') || url.pathname).replace(/^\/+/, '').replace(/^api\//, '');
   const route=rawRoute==='stream'?'resolve':rawRoute;
-  if(!['resolve','proxy','subs','health'].includes(route)){
+  if(!['resolve','proxy','subs','health','warm'].includes(route)){
    res.writeHead(404,{'Content-Type':'application/json','Access-Control-Allow-Origin':'*'});
    res.end(JSON.stringify({error:'Unknown API route'}));return;
   }
