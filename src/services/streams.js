@@ -4,7 +4,7 @@ import { MEDIA_PROXY_URL as PROXY_WORKER_URL } from '../config.js';
 import { readCache, writeCache, dropCache, fetchTimed } from './cache.js';
 let manifest;
 const warming = new Map();
-const cacheKey = movie => `stream:v10:${account.user?.uid||'guest'}:${PROXY_WORKER_URL}:${streamKey(movie)}`;
+const cacheKey = movie => `stream:v11:${account.user?.uid||'guest'}:${PROXY_WORKER_URL}:${streamKey(movie)}`;
 export function prepareVideoStreams(movie) {
   const key=cacheKey(movie);
   if(readCache(key)||warming.has(key))return;
@@ -17,7 +17,7 @@ export function proxyUrl(url, headers = {}) {
   const params = new URLSearchParams({ url, headers: JSON.stringify(headers) });
   return `${PROXY_WORKER_URL.replace(/\/$/, '')}/proxy?${params}`;
 }
-export function invalidateStreams(movie) { dropCache(`stream:v10:${account.user?.uid||'guest'}:${PROXY_WORKER_URL}:${streamKey(movie)}`); }
+export function invalidateStreams(movie) { dropCache(`stream:v11:${account.user?.uid||'guest'}:${PROXY_WORKER_URL}:${streamKey(movie)}`); }
 export function normalizeStream(stream) {
   const headers = { ...stream.preferredHeaders, ...stream.headers };
   if (stream.type === 'hls' && stream.playlist) return { type:'hls', url:proxyUrl(stream.playlist,headers) };
@@ -45,7 +45,7 @@ export async function resolveVideoStreams(movie, { signal, refresh = false } = {
     const abort=()=>controller.abort();
     if(signal?.aborted) abort();
     signal?.addEventListener('abort',abort,{once:true});
-    const timer=setTimeout(abort,20000);
+    const timer=setTimeout(abort,30000);
     try {
       const r=await fetch(`${PROXY_WORKER_URL.replace(/\/$/,'')}/resolve?${params}`,{signal:controller.signal,headers:await authHeaders()});
       const result=await r.json();

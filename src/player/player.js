@@ -371,7 +371,7 @@ export class LernishPlayer {
         capLevelToPlayerSize: true,
         abrBandWidthFactor: 0.75,
         abrBandWidthUpFactor: 0.6,
-        fragLoadingTimeOut: 20000,
+        fragLoadingTimeOut: 8000,
         fragLoadingMaxRetry: 4,
         fragLoadingRetryDelay: 500,
         manifestLoadingTimeOut: 12000,

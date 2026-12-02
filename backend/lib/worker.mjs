@@ -225,16 +225,12 @@ export default {
           if (cloned.sources) for (const s of cloned.sources) { s.url = await protectLink(s.url, access, env); for (const t of s.subtitles||[]) t.url = await protectLink(t.url, access, env); }
           return reply(cloned, 200);
         }
-        const check = p => p.then(r => r.sources?.length ? r : Promise.reject(r));
-        let result, status = 200;
-        try {
-          const fast = await Promise.any([check(resolveHexa(url, request.signal)), check(resolveVidlink(url, request.signal))]);
-          result = { sources: fast.sources };
-        } catch (agg) {
-          const errs = agg.errors || [];
-          status = errs.some(e => e?.status === 404) ? 404 : 502;
-          result = { error: errs[0]?.error || errs[1]?.error || "No video is available." };
-        }
+        const hexaP = resolveHexa(url, request.signal).catch(() => ({ status: 502, error: "Hexa unavailable" }));
+        const vidP = resolveVidlink(url, request.signal).catch(() => ({ status: 502, error: "VidLink unavailable" }));
+        const [vixRes, vidRes] = await Promise.all([hexaP, vidP]);
+        const sources = [...(vixRes.sources || []), ...(vidRes.sources || [])];
+        const status = sources.length ? 200 : (vixRes.status === 404 || vidRes.status === 404 ? 404 : 502);
+        const result = sources.length ? { sources } : { error: vixRes.error || vidRes.error || "No video is available." };
         if(result.sources){
           if(globalThis.__resolveCache.size > 300) globalThis.__resolveCache.clear();
           globalThis.__resolveCache.set(rKey, { until: Date.now() + 20 * 60000, result: structuredClone(result) });
