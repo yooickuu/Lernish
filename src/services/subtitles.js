@@ -115,7 +115,7 @@ export async function loadSubtitlesForMovie(movie, { signal, onEnglish } = {}) {
     const key = `subs:v3:${imdbId}:${movie.season || 0}:${movie.episode || 0}`;
     const cached = readCache(key);
     if (cached) { onEnglish?.(cached.cues); return cached; }
-    const params = new URLSearchParams({ type:movie.type||"movie", id: imdbId, format: "srt,vtt", encoding: "utf-8", language: "en", machine: "exclude" });
+    const params = new URLSearchParams({ type:movie.type||"movie", id: imdbId, format: "srt,vtt", encoding: "utf-8", language: "en,ru", machine: "exclude" });
     if(movie.videoFileName)params.set("video",movie.videoFileName);
     if (movie.type === "tv") { params.set("season", movie.season); params.set("episode", movie.episode); }
     if (!PROXY_WORKER_URL) params.set("key", WYZIE_API_KEY);
@@ -136,8 +136,8 @@ export async function loadSubtitlesForMovie(movie, { signal, onEnglish } = {}) {
       }
       return [];
     };
-    const en=await load(["en","eng"]);
-    const result={cues:pairDualSubtitles(en,[]),source:en.length?"Subtitles":"Subtitles unavailable"};
+    const [en, ru] = await Promise.all([load(["en","eng"]), load(["ru","rus"])]);
+    const result={cues:pairDualSubtitles(en,ru),source:en.length?"Subtitles":"Subtitles unavailable"};
     if(en.length&&!signal?.aborted){
       writeCache(key,result,7*86400000);
       onEnglish?.(result.cues);
@@ -174,8 +174,19 @@ async function translateSentenceOnce(sentence) {
   if(stored) return stored;
 
   try {
+    const gUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=${encodeURIComponent(clean)}`;
+    const gRes = await fetchTimed(gUrl, {}, 2500);
+    const gData = JSON.parse(gRes.body);
+    const gText = Array.isArray(gData?.[0]) ? gData[0].map(x => x?.[0] || "").join("").trim() : "";
+    if (gText && /[а-яё]/i.test(gText) && gText.toLowerCase() !== clean.toLowerCase()) {
+      sentenceCache.set(clean, gText);
+      writeCache(`sentence:v3:${clean}`, gText, 30 * 86400000);
+      return gText;
+    }
+  } catch {}
+  try {
     const url = `${MYMEMORY_API_URL}?q=${encodeURIComponent(clean)}&langpair=en|ru`;
-    const res = await fetchTimed(url, {}, 5000);
+    const res = await fetchTimed(url, {}, 3500);
     const data = JSON.parse(res.body);
     const text = data?.responseData?.translatedText?.trim() || "";
     if (data.responseStatus===200 && text && /[а-яё]/i.test(text) && !/MYMEMORY|QUOTA|LIMIT EXCEEDED/i.test(text) && text.toLowerCase()!==clean.toLowerCase()) { sentenceCache.set(clean, text); writeCache(`sentence:v3:${clean}`,text,30*86400000); }
