@@ -45,6 +45,48 @@ export function preferEnglish(text) {
     return l.replace(/DEFAULT=(YES|NO)/, `DEFAULT=${english?'YES':'NO'}`).replace(/AUTOSELECT=(YES|NO)/, `AUTOSELECT=${english?'YES':'NO'}`);
   }).join('\n');
 }
+
+let hexaToken = { value: "", uses: 0, until: 0 };
+async function getHexaToken(signal) {
+  if (hexaToken.value && hexaToken.uses < 15 && hexaToken.until > Date.now()) {
+    hexaToken.uses++;
+    return hexaToken.value;
+  }
+  const chH = { origin: "https://hexa.su", referer: "https://hexa.su/", "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36" };
+  const challenge = await (await fetch("https://cap.hexa.su/15d2cf0395/challenge", { method: "POST", headers: chH, signal })).json();
+  const encRes = await (await fetch("https://enc-dec.app/api/enc-hexa", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ challenge_data: challenge }), signal })).json();
+  if (encRes.status !== 200 || !encRes.result) throw new Error("Hexa enc failed");
+  const redeem = await (await fetch("https://cap.hexa.su/15d2cf0395/redeem", { method: "POST", headers: { ...chH, "Content-Type": "application/json" }, body: JSON.stringify(encRes.result), signal })).json();
+  if (!redeem.token) throw new Error("Hexa redeem failed");
+  hexaToken = { value: redeem.token, uses: 1, until: Date.now() + 10 * 60000 };
+  return redeem.token;
+}
+async function resolveHexa(url, signal) {
+  const id = url.searchParams.get("tmdbId"), type = url.searchParams.get("type") || "movie";
+  const season = url.searchParams.get("season"), episode = url.searchParams.get("episode");
+  if (!/^[1-9]\d*$/.test(id || "") || !["movie", "tv"].includes(type) || (type === "tv" && ![season, episode].every(v => /^[1-9]\d*$/.test(v || "")))) return { status: 400, error: "Invalid movie or episode." };
+  const reqSignal = AbortSignal.any([signal, AbortSignal.timeout(15000)]);
+  const token = await getHexaToken(reqSignal);
+  const key = Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, "0")).join("");
+  const endpoint = type === "tv"
+    ? `https://theemoviedb.hexa.su/api/tmdb/tv/${id}/season/${season}/episode/${episode}/images`
+    : `https://theemoviedb.hexa.su/api/tmdb/movie/${id}/images`;
+  const encrypted = await (await fetch(endpoint, {
+    headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36", Referer: "https://hexa.su/", Accept: "text/plain", "X-Fingerprint-Lite": "e9136c41504646444", "X-Cap-Token": token, "X-Api-Key": key },
+    signal: reqSignal
+  })).text();
+  const dec = await (await fetch("https://enc-dec.app/api/dec-hexa", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: encrypted, key }), signal: reqSignal
+  })).json();
+  const list = dec?.result?.sources || [];
+  const mediaHeaders = { Referer: "https://hexa.su/", Origin: "https://hexa.su" };
+  const sources = list.filter(s => s?.url).map(s => ({
+    type: "hls",
+    url: `${url.origin}/api/proxy?${new URLSearchParams({ url: validTarget(s.url).href, headers: JSON.stringify(mediaHeaders) })}`
+  }));
+  return sources.length ? { status: 200, sources } : { status: 404, error: "No video found on Hexa." };
+}
+
 async function resolveSource(url, signal) {
   const id=url.searchParams.get('tmdbId'), type=url.searchParams.get('type') || 'movie';
   const season=url.searchParams.get('season'), episode=url.searchParams.get('episode');
@@ -168,7 +210,7 @@ export default {
     try {access=await authorizeMedia(request,url,env);}catch{return reply({error:'Viewing access is unavailable. Open your profile.'},403);}
     try {
       if(url.pathname==='/resolve') {
-        const [vix, vid] = await Promise.allSettled([resolveSource(url, request.signal), resolveVidlink(url, request.signal)]);
+        const [vix, vid] = await Promise.allSettled([resolveHexa(url, request.signal), resolveVidlink(url, request.signal)]);
         const vixRes = vix.status === "fulfilled" ? vix.value : { status: 502, error: "Provider unavailable" };
         const vidRes = vid.status === "fulfilled" ? vid.value : { status: 502, error: "Provider unavailable" };
         const sources = [...(vixRes.sources || []), ...(vidRes.sources || [])];
