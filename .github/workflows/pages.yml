@@ -23,7 +23,7 @@ jobs:
           node-version: '22'
       - run: node scripts/build-pages.mjs
         env:
-          PROXY_WORKER_URL: ${{ vars.PROXY_WORKER_URL }}
+          PROXY_WORKER_URL: ${{ vars.LERNISH_API_URL || 'https://lernish-media.vercel.app' }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

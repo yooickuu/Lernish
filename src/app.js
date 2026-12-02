@@ -55,7 +55,7 @@ document.querySelector('.header-actions').before(makeSearch());
 initMobileHeader();
 initProfile(saved => { const movie=state.movies.find(m=>favoriteKey(m)===favoriteKey(saved));if(movie)openMovieIsland(movie); });
 const favoriteBtn=document.getElementById('favorite-btn');
-function syncFavorite(){favoriteBtn.disabled=!account.ready;els.modalWatchBtn.disabled=!account.ready;els.modalWatchBtn.querySelector('span').textContent=account.ready?'Смотреть':'Проверяем вход…';const saved=Boolean(state.selectedMovie&&account.favorites.some(x=>x.key===favoriteKey(state.selectedMovie)));favoriteBtn.textContent=saved?'В избранном':'В избранное';favoriteBtn.classList.toggle('is-saved',saved);favoriteBtn.setAttribute('aria-pressed',String(saved));}
+function syncFavorite(){favoriteBtn.disabled=!account.ready||(Boolean(account.user)&&!account.libraryReady);els.modalWatchBtn.disabled=!account.ready;els.modalWatchBtn.querySelector('span').textContent=account.ready?'Смотреть':'Проверяем вход…';const saved=Boolean(state.selectedMovie&&account.favorites.some(x=>x.key===favoriteKey(state.selectedMovie)));favoriteBtn.textContent=saved?'В избранном':'В избранное';favoriteBtn.classList.toggle('is-saved',saved);favoriteBtn.setAttribute('aria-pressed',String(saved));}
 favoriteBtn.onclick=async()=>{if(!state.selectedMovie)return;try{await toggleFavorite(state.selectedMovie)}catch{syncFavorite();favoriteBtn.title='Не удалось сохранить. Попробуйте ещё раз.'}};
 window.addEventListener('lernish-account',syncFavorite);
 let islandCloseTimer;

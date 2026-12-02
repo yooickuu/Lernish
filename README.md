@@ -1,3 +1,7 @@
+> Актуальная публикация (2 декабря 2026): интерфейс — https://yooickuu.github.io/Lernish/, защищённый API — https://lernish-media.vercel.app (проект Vercel **lernish-media**). Основной источник — VidLink, английские субтитры источника с резервом Wyzie. Ноутбук для этого подключения не нужен. Ниже старые инструкции Cloudflare оставлены как альтернативный способ размещения; VixSrc из Cloudflare сейчас отвечает 403.
+>
+> Обновить backend: `node scripts/prepare-backend.mjs`, затем `vercel deploy backend --project lernish-media --prod --yes`. Секреты уже заданы в Vercel; в GitHub и клиентский код их не копировать. Публикация frontend идёт при push в main. Переопределение адреса API: GitHub Actions variable `LERNISH_API_URL`. Новые изменения backend нужно отдельно публиковать командой выше. Бесплатные квоты хостинга/перевода и доступность внешнего источника ограничены.
+
 # Lernish
 
 Фильмы и сериалы по уровням английского, интерактивные субтитры и перевод слов.

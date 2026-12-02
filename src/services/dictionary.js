@@ -5,6 +5,13 @@ import { MYMEMORY_API_URL } from "../config.js";
  * Локальный словарь базовой и киношной английской лексики для мгновенного перевода (0 мс).
  */
 const LOCAL_DICT = {
+  "don't":"не делаю / не делай", "doesn't":"не делает", "didn't":"не сделал",
+  "can't":"не могу", "cannot":"не мочь", "won't":"не буду", "wouldn't":"не стал бы",
+  "isn't":"не является / не", "aren't":"не являются / не", "wasn't":"не был", "weren't":"не были",
+  "shouldn't":"не следует", "couldn't":"не мог", "haven't":"ещё не / не имею", "hasn't":"ещё не / не имеет",
+  "i'm":"я / я являюсь", "you're":"ты / вы", "we're":"мы", "they're":"они", "i've":"я уже / у меня есть",
+  "let's":"давай / давайте", "it's":"это / это является", "that's":"это / то есть",
+
   // Местоимения, предлоги, союзы и базовые слова
   i: "я", you: "ты / вы", he: "он", she: "она", it: "это / оно", we: "мы", they: "они",
   me: "мне / меня", him: "его / ему", her: "её / ей", us: "нас / нам", them: "их / им",
@@ -140,7 +147,7 @@ function getWordCandidates(rawWord) {
 
   // Удаление притяжательной формы и сокращений ('s, n't, 're, 've, 'll, 'd, 'm)
   if (clean.endsWith("'s")) candidates.push(clean.slice(0, -2));
-  if (clean.endsWith("n't") && clean.length > 4) candidates.push(clean.slice(0, -3));
+
   for (const suffix of ["'re", "'ve", "'ll", "'d", "'m"]) {
     if (clean.endsWith(suffix)) candidates.push(clean.slice(0, -suffix.length));
   }

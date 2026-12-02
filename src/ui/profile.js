@@ -11,7 +11,7 @@ export function initProfile(openMovie){
  dialog.addEventListener('cancel',e=>{e.preventDefault();dismissDialog()});
  const notice=el('p',null,'profile-message');notice.setAttribute('role','status');
  const button=(text,action,cls='btn-surface')=>{const b=el('button',text,cls);b.type='button';b.onclick=action;return b};
- const run=async(fn,success='')=>{busy++;notice.textContent='';try{await fn();notice.textContent=success}catch(e){notice.textContent=({'auth/invalid-credential':'Неверный email или пароль.','auth/email-already-in-use':'Этот email уже зарегистрирован.','auth/weak-password':'Пароль должен содержать минимум 6 символов.','auth/too-many-requests':'Слишком много попыток. Попробуйте позже.'})[e.code]||e.message||'Не удалось выполнить действие.'}finally{busy--}};
+ const run=async(fn,success='')=>{busy++;notice.textContent='Сохраняем…';try{await fn();notice.textContent=success}catch(e){notice.textContent=({'auth/invalid-credential':'Неверный email или пароль.','auth/email-already-in-use':'Этот email уже зарегистрирован.','auth/weak-password':'Пароль должен содержать минимум 6 символов.','auth/too-many-requests':'Слишком много попыток. Попробуйте позже.'})[e.code]||e.message||'Не удалось выполнить действие.'}finally{busy--}};
  function cleanup(){++adminVersion;page.querySelector('.admin-host')?.cleanup?.()}
  function route(){const active=location.hash==='#profile';page.classList.toggle('hidden',!active);document.body.classList.toggle('profile-active',active);if(active){if(!account.user){auth();return}render()}else cleanup()}
  function show(){if(!account.user){auth();return}tab='favorites';location.hash='profile';route();window.scrollTo(0,0)}
@@ -30,7 +30,7 @@ export function initProfile(openMovie){
   mode='settings';dialog.replaceChildren();dialog.setAttribute('aria-label','Настройки профиля');
   dialog.append(button('Закрыть',dismissDialog,'auth-close profile-link'),el('h2','Настройки профиля'));
   const feedback=el('p',null,'profile-message');feedback.setAttribute('role','status');
-  const perform=async(action,success)=>{feedback.textContent='';try{await action();feedback.textContent=success}catch(e){feedback.textContent=e.message||'Не удалось сохранить'}};
+  const perform=async(action,success)=>{feedback.textContent='Сохраняем…';try{await action();feedback.textContent=success}catch(e){feedback.textContent=e.message||'Не удалось сохранить'}};
   const preview=el('div',null,'settings-avatar');preview.append(avatarImage(account.avatar));
   const upload=el('input');upload.type='file';upload.accept='image/jpeg,image/png,image/webp,image/gif';upload.hidden=true;
   const remove=button('Удалить аватар',()=>perform(async()=>{await updateAvatar('');preview.replaceChildren(avatarImage(''));remove.disabled=true},'Аватар удалён'),'profile-link danger');remove.disabled=!account.avatar;
@@ -52,6 +52,7 @@ export function initProfile(openMovie){
   const layout=el('div',null,'profile-layout'),nav=el('nav',null,'profile-nav'),content=el('section',null,'profile-content');nav.setAttribute('aria-label','Разделы профиля');
   for(const [key,label] of [['favorites','Избранное'],['words','Слова'],...(account.admin?[['admin','Админ панель']]:[])]){const b=button(label,()=>{tab=key;render()});b.classList.toggle('active',tab===key);b.setAttribute('aria-current',tab===key?'page':'false');nav.append(b)}
   layout.append(nav,content);page.append(layout);
+  if(tab!=='admin'&&!account.libraryReady){content.append(el('p','Загрузка личных списков…','profile-note'));return;}
   if(tab==='admin'&&account.admin){const host=el('div',null,'admin-host');content.append(host);const version=adminVersion;import('./admin.js').then(async({mountAdmin})=>{if(version===adminVersion&&host.isConnected)await mountAdmin(host)}).catch(()=>{host.textContent='Не удалось загрузить админ панель.'});return}
   if(tab==='words'){renderWords(content);return}
   content.append(el('h2','Избранное'));const grid=el('div',null,'favorites-grid');

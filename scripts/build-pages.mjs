@@ -8,6 +8,6 @@ await writeFile(new URL('.nojekyll',output),'');
 if(process.env.PROXY_WORKER_URL){
  const worker=new URL(process.env.PROXY_WORKER_URL);if(worker.protocol!=='https:')throw Error('HTTPS required');
  const file=new URL('src/config.js',output);const source=await readFile(file,'utf8');
- await writeFile(file,source.replace('export const PROXY_WORKER_URL = "";',`export const PROXY_WORKER_URL = ${JSON.stringify(worker.origin)};`));
+ await writeFile(file,source.replace(/export const PROXY_WORKER_URL = [^;]+;/,`export const PROXY_WORKER_URL = ${JSON.stringify(worker.origin)};`));
 }
 console.log('Lernish: статическая сборка dist/ готова.');

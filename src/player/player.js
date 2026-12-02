@@ -3,7 +3,7 @@ import { SelectMenu } from "../ui/select-menu.js";
 import { formatPlaybackTime } from "../services/format.js";
 import { loadSeason } from "../services/tmdb.js";
 import { resolveVideoStreams, invalidateStreams } from "../services/streams.js";
-import { loadSubtitlesForMovie, translateSentence } from "../services/subtitles.js";
+import { loadSubtitlesForMovie, translateSentence, cachedSentence, loadStreamSubtitles } from "../services/subtitles.js";
 import { translateWord, lookupLocalWord } from "../services/dictionary.js";
 
 const ICONS = {
@@ -328,9 +328,10 @@ export class LernishPlayer {
     this.activeSourceIndex = 0;
     this.renderSources();
     this.showStatus("Загрузка...");
+    this.usingProviderSubtitles=false;
     if(retainedCues.length)this.cues=retainedCues;
-    else loadSubtitlesForMovie(movie,{signal,onEnglish:cues=>{if(token===this.openToken){this.cues=cues;this.syncSubtitleAt(this.video.currentTime)}}}).then(result=>{
-      if(token !== this.openToken) return;
+    else loadSubtitlesForMovie(movie,{signal,onEnglish:cues=>{if(token===this.openToken&&!this.usingProviderSubtitles){this.cues=cues;this.syncSubtitleAt(this.video.currentTime)}}}).then(result=>{
+      if(token !== this.openToken||this.usingProviderSubtitles) return;
       this.cues = result.cues || [];
       this.subsToggleBtn.title = result.source || "Субтитры";
       this.syncSubtitleAt(this.video.currentTime);
@@ -341,6 +342,10 @@ export class LernishPlayer {
     this.usedCachedSources = Boolean(result.cached) && !refresh;
     if(!this.sources.length) {this.showPlaybackError(result.error || "Видео пока недоступно"); return;}
     this.attachStream(this.sources[0], startTime);
+    loadStreamSubtitles(this.sources[0].subtitles,{signal}).then(cues=>{
+      if(token!==this.openToken||!cues.length)return;
+      this.usingProviderSubtitles=true;this.cues=cues;this.syncSubtitleAt(this.video.currentTime);
+    });
   }
 
   attachStream(stream, startTime = 0) {
@@ -550,7 +555,7 @@ export class LernishPlayer {
       this.cues.find((item) => effectiveTime >= item.start && effectiveTime <= item.end) || null;
 
     if (cue === this.activeCue) {
-      if(cue?.ru && this.activeWordEl)this.popoverSentenceRu.textContent=cue.ru;
+
       this.subtitleBox.classList.toggle("hidden", !cue);
       return;
     }
@@ -636,7 +641,7 @@ export class LernishPlayer {
     const localWord = lookupLocalWord(word);
     this.popoverWordRu.textContent = localWord || "Перевод…";
     this.wakeControls();
-    this.popoverSentenceRu.textContent = cue.ru || "Перевод предложения...";
+    this.popoverSentenceRu.textContent = cachedSentence(cue.en) || "Перевод предложения…";
     this.popover.classList.remove("hidden");
 
     this.positionPopover(wordEl);
@@ -650,9 +655,9 @@ export class LernishPlayer {
       this.positionPopover(wordEl);
     };
     const showSentence = async () => {
-      const translation = expectedCue.ru || await translateSentence(expectedCue.en);
+      const translation = await translateSentence(expectedCue.en);
       if(token !== this.lookupToken || this.activeCue !== expectedCue || this.activeWordEl !== wordEl) return;
-      if(translation) expectedCue.ru = translation;
+
       this.popoverSentenceRu.textContent = translation || "Перевод предложения недоступен";
       this.positionPopover(wordEl);
     };

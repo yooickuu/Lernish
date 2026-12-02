@@ -73,6 +73,36 @@ async function resolveSource(url, signal) {
   const sources=[playlist,alternative.href].map(link=>({type:'hls',url:`${url.origin}/proxy?${new URLSearchParams({url:link,headers:JSON.stringify(headers)})}`}));
   return {status:200,sources};
 }
+// VidLink supplies browser-compatible streams and subtitles for the same media.
+const encryptionCache=new Map();
+async function resolveVidlink(url, signal){
+ const id=url.searchParams.get('tmdbId'),type=url.searchParams.get('type')||'movie';
+ const season=url.searchParams.get('season'),episode=url.searchParams.get('episode');
+ if(!/^[1-9]\d*$/.test(id||'')||!['movie','tv'].includes(type)||(type==='tv'&&![season,episode].every(v=>/^[1-9]\d*$/.test(v||''))))return {status:400,error:'Некорректный фильм или серия.'};
+ const requestSignal=AbortSignal.any([signal,AbortSignal.timeout(15000)]);
+ let encrypted=encryptionCache.get(id);
+ if(!encrypted||encrypted.until<Date.now()){
+  const r=await fetch(`https://enc-dec.app/api/enc-vidlink?text=${id}`,{signal:requestSignal});
+  if(!r.ok)throw Error('Video resolver unavailable');
+  const data=await r.json();if(typeof data.result!=='string'||!data.result)throw Error('Invalid resolver response');
+  encrypted={value:data.result,until:Date.now()+30*60000};
+  if(encryptionCache.size>=500)encryptionCache.delete(encryptionCache.keys().next().value);
+  encryptionCache.set(id,encrypted);
+ }
+ const headers={Referer:'https://vidlink.pro/',Origin:'https://vidlink.pro','User-Agent':'Mozilla/5.0','x-playback-environment':'webkit'};
+ const route=type==='tv'?`tv/${encodeURIComponent(encrypted.value)}/${season}/${episode}`:`movie/${encodeURIComponent(encrypted.value)}`;
+ const response=await fetch(`https://vidlink.pro/api/b/${route}`,{headers,signal:requestSignal});
+ if(!response.ok)return {status:502,error:'Источник видео временно недоступен.'};
+ const data=await response.json(),stream=data?.stream;
+ if(!stream)return {status:404,error:'Для этого фильма или серии пока нет доступного видео.'};
+ const mediaHeaders={...headers,...stream.playlistHeaders,...stream.headers};
+ const proxy=(target,h=mediaHeaders)=>`${url.origin}/proxy?${new URLSearchParams({url:validTarget(target).href,headers:JSON.stringify(h)})}`;
+ const subtitles=(stream.captions||[]).filter(c=>c.url&&/^(en|eng|english)([- (]|$)/i.test(c.language||'')).map(c=>({language:'en',url:proxy(c.url,{Referer:'https://vidlink.pro/'})}));
+ const sources=[];
+ if(stream.type==='hls'&&stream.playlist)sources.push({type:'hls',url:proxy(stream.playlist),subtitles});
+ if(stream.type==='file')for(const quality of ['720','480','1080','360']){const file=stream.qualities?.[quality];if(file?.url&&(file.type==='mp4'||/\.mp4(?:[?#]|$)/i.test(file.url)))sources.push({type:'mp4',url:proxy(file.url),subtitles});}
+ return sources.length?{status:200,sources}:{status:404,error:'Источник пока не предлагает подходящий формат видео.'};
+}
 // Access is enforced on every media request. A ticket is encrypted and bound to one URL.
 const permissionCache=new Map();
 const pendingPermissions=new Map();
@@ -136,8 +166,8 @@ export default {
     try {access=await authorizeMedia(request,url,env);}catch{return reply({error:'Доступ к просмотру закрыт. Откройте профиль.'},403);}
     try {
       if(url.pathname==='/resolve') {
-        const {status,...result}=await resolveSource(url,request.signal);
-        if(result.sources)for(const source of result.sources)source.url=await protectLink(source.url,access,env);
+        const {status,...result}=await (env.VIDEO_PROVIDER==='vixsrc'?resolveSource:resolveVidlink)(url,request.signal);
+        if(result.sources)for(const source of result.sources){source.url=await protectLink(source.url,access,env);for(const track of source.subtitles||[])track.url=await protectLink(track.url,access,env);}
         return reply(result,status);
       }
       const headers=new Headers({'Accept-Encoding':'identity'});

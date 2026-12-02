@@ -1,5 +1,5 @@
 import { FIREBASE_CONFIG, REQUIRE_ACCESS } from '../firebase-config.js';
-export const account={user:null,admin:false,access:{},favorites:[],words:[],avatar:'',error:'',ready:false};
+export const account={user:null,admin:false,access:{},favorites:[],words:[],avatar:'',error:'',ready:false,libraryReady:false};
 let sdk,auth,db,ready,unsubscribe,revision=0;
 const emit=()=>globalThis.dispatchEvent?.(new Event('lernish-account'));
 function guestRead(){try{const v=JSON.parse(localStorage.getItem('lernish:guest-library')||'{}');account.favorites=v.favorites||[];account.words=v.words||[];}catch{account.favorites=[];account.words=[];}}
@@ -12,15 +12,22 @@ export function initAccount() {
   const [app,a,f]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
   sdk={...a,...f};const instance=app.initializeApp(FIREBASE_CONFIG);auth=a.getAuth(instance);db=f.getFirestore(instance);
   await new Promise(resolve=>a.onAuthStateChanged(auth,async user=>{
-   const version=++revision;unsubscribe?.();account.user=user;account.avatar='';account.admin=false;account.access={};account.error='';account.favorites=[];account.words=[];
-   if(user)try{
-    await f.setDoc(f.doc(db,'users',user.uid),{email:user.email.toLowerCase(),updatedAt:f.serverTimestamp()},{merge:true});
-    const [role,favorites,words,profile]=await Promise.all([f.getDoc(f.doc(db,'admins',user.email.toLowerCase())),f.getDocs(f.collection(db,'users',user.uid,'favorites')),f.getDocs(f.collection(db,'users',user.uid,'words')),f.getDoc(f.doc(db,'users',user.uid,'profile','main')).catch(()=>null)]);
-    if(version!==revision)return;
-    account.avatar=profile?.data()?.avatar||'';account.admin=user.emailVerified&&role.exists()&&role.data().enabled===true;account.favorites=favorites.docs.map(d=>d.data());account.words=words.docs.map(d=>d.data());
-    unsubscribe=f.onSnapshot(f.doc(db,'access',user.uid),snapshot=>{account.access=snapshot.exists()?snapshot.data():{};emit()},()=>{account.access={};account.error='Не удалось проверить доступ';emit()});
-   }catch{account.error='Не удалось загрузить профиль. Проверьте подключение или попробуйте позже.';}
-   else guestRead();
+   const version=++revision;unsubscribe?.();account.user=user;account.avatar='';account.admin=false;account.access={};account.error='';account.favorites=[];account.words=[];account.ready=false;account.libraryReady=!user;emit();
+   if(user){
+    // This metadata write is not a prerequisite for reading the account or playing media.
+    f.setDoc(f.doc(db,'users',user.uid),{email:user.email.toLowerCase(),updatedAt:f.serverTimestamp()},{merge:true}).catch(()=>{if(version===revision){account.error='Не удалось синхронизировать профиль';emit()}});
+    const library=Promise.all([f.getDocs(f.collection(db,'users',user.uid,'favorites')),f.getDocs(f.collection(db,'users',user.uid,'words')),f.getDoc(f.doc(db,'users',user.uid,'profile','main'))]);
+    library.then(([favorites,words,profile])=>{
+     if(version!==revision)return;
+     account.favorites=favorites.docs.map(d=>d.data());account.words=words.docs.map(d=>d.data());account.avatar=profile.data()?.avatar||'';account.libraryReady=true;emit();
+    }).catch(()=>{if(version===revision){account.libraryReady=true;account.error='Не удалось загрузить личные списки';emit()}});
+    try{
+     const [role,access]=await Promise.all([f.getDoc(f.doc(db,'admins',user.email.toLowerCase())),f.getDoc(f.doc(db,'access',user.uid))]);
+     if(version!==revision)return;
+     account.admin=user.emailVerified&&role.exists()&&role.data().enabled===true;account.access=access.data()||{};
+     unsubscribe=f.onSnapshot(f.doc(db,'access',user.uid),snapshot=>{if(version!==revision)return;account.access=snapshot.data()||{};emit()},()=>{if(version!==revision)return;account.access={};account.error='Не удалось проверить доступ';emit()});
+    }catch{account.error='Не удалось проверить доступ. Попробуйте ещё раз.';}
+   }else guestRead();
    if(version!==revision)return;account.ready=true;emit();resolve();
   }));
  })().catch(()=>{account.error='Вход временно недоступен';account.ready=true;emit()});
@@ -47,11 +54,13 @@ function mutateLibrary(collection,key,item){
  return task.catch(error=>{if(version===state.version&&account.user?.uid===user?.uid){putLocal(collection,key,state.committed);emit()}throw error}).finally(()=>{if(version===state.version)mutations.delete(id)});
 }
 export async function toggleFavorite(movie){
+ if(account.user&&!account.libraryReady)throw Error("Личные списки ещё загружаются");
  const key=favoriteKey(movie),existing=account.favorites.some(x=>x.key===key);
  const item={key,tmdbId:movie.tmdbId,type:movie.type||'movie',titleEn:movie.titleEn,poster:movie.poster||''};
  await mutateLibrary('favorites',key,existing?null:item);return !existing;
 }
 export async function saveWord(item){
+ if(account.user&&!account.libraryReady)throw Error("Личные списки ещё загружаются");
  const word=String(item.word||'').trim().toLowerCase().slice(0,80);if(!word)return;
  const key=encodeURIComponent(word),entry={key,word,translation:String(item.translation||'').slice(0,300),sentence:String(item.sentence||'').slice(0,1000),learned:false};
  return mutateLibrary('words',key,entry);
@@ -60,4 +69,4 @@ export async function changeWord(key,remove=false){const item=account.words.find
 export async function updateNickname(value){const name=value.trim();if(name.length<2||name.length>40)throw Error('Никнейм: от 2 до 40 символов.');await initAccount();if(!account.user)throw Error('Войдите в аккаунт');await sdk.updateProfile(account.user,{displayName:name});emit();}
 export async function firebaseContext(){await initAccount();if(!account.admin)throw Error('Недостаточно прав');return {sdk,db};}
 
-export async function updateAvatar(avatar){await initAccount();if(!account.user)throw Error('Войдите в аккаунт');if(avatar.length>100000)throw Error('Фотография слишком большая');await sdk.setDoc(sdk.doc(db,'users',account.user.uid,'profile','main'),{avatar});account.avatar=avatar;emit();}
+export async function updateAvatar(avatar){await initAccount();if(!account.user)throw Error('Войдите в аккаунт');if(avatar.length>100000)throw Error('Фотография слишком большая');const previous=account.avatar,uid=account.user.uid;account.avatar=avatar;emit();try{await sdk.setDoc(sdk.doc(db,'users',uid,'profile','main'),{avatar});}catch(e){if(account.user?.uid===uid){account.avatar=previous;emit()}throw e;}}

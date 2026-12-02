@@ -4,7 +4,7 @@ import { MEDIA_PROXY_URL as PROXY_WORKER_URL } from '../config.js';
 import { readCache, writeCache, dropCache, fetchTimed } from './cache.js';
 let manifest;
 const warming = new Map();
-const cacheKey = movie => `stream:v4:${account.user?.uid||'guest'}:${PROXY_WORKER_URL}:${streamKey(movie)}`;
+const cacheKey = movie => `stream:v5:${account.user?.uid||'guest'}:${PROXY_WORKER_URL}:${streamKey(movie)}`;
 export function prepareVideoStreams(movie) {
   const key=cacheKey(movie);
   if(readCache(key)||warming.has(key))return;
@@ -17,7 +17,7 @@ export function proxyUrl(url, headers = {}) {
   const params = new URLSearchParams({ url, headers: JSON.stringify(headers) });
   return `${PROXY_WORKER_URL.replace(/\/$/, '')}/proxy?${params}`;
 }
-export function invalidateStreams(movie) { dropCache(`stream:v4:${account.user?.uid||'guest'}:${PROXY_WORKER_URL}:${streamKey(movie)}`); }
+export function invalidateStreams(movie) { dropCache(`stream:v5:${account.user?.uid||'guest'}:${PROXY_WORKER_URL}:${streamKey(movie)}`); }
 export function normalizeStream(stream) {
   const headers = { ...stream.preferredHeaders, ...stream.headers };
   if (stream.type === 'hls' && stream.playlist) return { type:'hls', url:proxyUrl(stream.playlist,headers) };
@@ -50,7 +50,7 @@ export async function resolveVideoStreams(movie, { signal, refresh = false } = {
       const r=await fetch(`${PROXY_WORKER_URL.replace(/\/$/,'')}/resolve?${params}`,{signal:controller.signal,headers:await authHeaders()});
       const result=await r.json();
       if(r.ok && result.sources?.length) return {sources:writeCache(key,result.sources,5*60000)};
-      return {sources:[],error:[403,404].includes(r.status)?result.error:'Источник сейчас не отвечает. Попробуйте другой фильм.'};
+      return {sources:[],error:result.error||'Источник сейчас не отвечает. Попробуйте другой фильм.'};
     } finally {clearTimeout(timer);signal?.removeEventListener('abort',abort);}
   } catch {return {sources:[],error:signal?.aborted?'Загрузка отменена':'Не удалось подключиться к видео. Попробуйте ещё раз.'};}
 }

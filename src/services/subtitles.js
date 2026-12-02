@@ -88,51 +88,10 @@ export function parseSubtitleText(rawText) {
  * Сопоставляет английскую и русскую дорожки по пересечению временных интервалов.
  */
 export function pairDualSubtitles(enCues, ruCues) {
-  if (!ruCues.length) {
-    return enCues.map((enCue) => ({
-      start: enCue.start,
-      end: enCue.end,
-      en: enCue.text,
-      ru: ""
-    }));
-  }
-
-  return enCues.map((enCue) => {
-    let bestRu = null;
-    let bestOverlap = 0;
-
-    for (const ruCue of ruCues) {
-      if (ruCue.end < enCue.start - 1.2) continue;
-      if (ruCue.start > enCue.end + 1.2) break;
-
-      const overlap = Math.min(enCue.end, ruCue.end) - Math.max(enCue.start, ruCue.start);
-      if (overlap >= Math.min(enCue.end - enCue.start, ruCue.end - ruCue.start) * 0.25 && overlap > bestOverlap) {
-        bestOverlap = overlap;
-        bestRu = ruCue;
-      }
-    }
-
-    if (!bestRu) {
-      const enMid = (enCue.start + enCue.end) / 2;
-      let minDist = 1.0;
-      for (const ruCue of ruCues) {
-        if (ruCue.end < enCue.start - 1.2) continue;
-        if (ruCue.start > enCue.end + 1.2) break;
-        const ruMid = (ruCue.start + ruCue.end) / 2;
-        const dist = Math.abs(enMid - ruMid);
-        if (dist < minDist) {
-          minDist = dist;
-          bestRu = ruCue;
-        }
-      }
-    }
-
-    return {
-      start: enCue.start,
-      end: enCue.end,
-      en: enCue.text,
-      ru: bestRu ? bestRu.text : ""
-    };
+  return enCues.map(en=>{
+    // A nearby line is not necessarily the translation. Require aligned boundaries.
+    const matches=ruCues.filter(ru=>Math.abs(ru.start-en.start)<=0.25&&Math.abs(ru.end-en.end)<=0.25);
+    return {start:en.start,end:en.end,en:en.text,ru:matches.length===1?matches[0].text:''};
   });
 }
 
@@ -153,10 +112,10 @@ export function rankReleases(list) {
 export async function loadSubtitlesForMovie(movie, { signal, onEnglish } = {}) {
   try {
     const imdbId = await resolveImdb(movie, { signal });
-    const key = `subs:v2:${imdbId}:${movie.season || 0}:${movie.episode || 0}`;
+    const key = `subs:v3:${imdbId}:${movie.season || 0}:${movie.episode || 0}`;
     const cached = readCache(key);
     if (cached) { onEnglish?.(cached.cues); return cached; }
-    const params = new URLSearchParams({ type:movie.type||"movie", id: imdbId, format: "srt,vtt", encoding: "utf-8", language: "en,ru", machine: "exclude" });
+    const params = new URLSearchParams({ type:movie.type||"movie", id: imdbId, format: "srt,vtt", encoding: "utf-8", language: "en", machine: "exclude" });
     if(movie.videoFileName)params.set("video",movie.videoFileName);
     if (movie.type === "tv") { params.set("season", movie.season); params.set("episode", movie.episode); }
     if (!PROXY_WORKER_URL) params.set("key", WYZIE_API_KEY);
@@ -177,23 +136,12 @@ export async function loadSubtitlesForMovie(movie, { signal, onEnglish } = {}) {
       }
       return [];
     };
-    let englishCues = [];
-    const [en,ru] = await Promise.all([
-      load(["en","eng"]).then(cues=>{
-        englishCues=pairDualSubtitles(cues,[]);
-        if(cues.length&&!signal?.aborted){
-          writeCache(key,{cues:englishCues,source:"Субтитры"},30*60000);
-          onEnglish?.(englishCues);
-        }
-        return cues;
-      }),
-      load(["ru","rus"])
-    ]);
-    // Keep cue identities: a late Russian download must not close the word popover.
-    const paired=pairDualSubtitles(en,ru);
-    englishCues.forEach((cue,i)=>{cue.ru=paired[i].ru});
-    const result = { cues:englishCues,source:en.length ? "Субтитры" : "Субтитры недоступны" };
-    if(result.cues.length&&!signal?.aborted) writeCache(key,result,ru.length ? 7*86400000 : 30*60000);
+    const en=await load(["en","eng"]);
+    const result={cues:pairDualSubtitles(en,[]),source:en.length?"Субтитры":"Субтитры недоступны"};
+    if(en.length&&!signal?.aborted){
+      writeCache(key,result,7*86400000);
+      onEnglish?.(result.cues);
+    }
     return result;
   } catch { return { cues:[],source:"Субтитры недоступны" }; }
 }
@@ -201,6 +149,16 @@ export async function loadSubtitlesForMovie(movie, { signal, onEnglish } = {}) {
 /**
  * Резервный перевод целого предложения, если русская дорожка отсутствует.
  */
+export async function loadStreamSubtitles(tracks,{signal}={}) {
+  for(const track of (tracks||[]).slice(0,2)){
+    try{const r=await fetchTimed(track.url,{signal},6000);const cues=parseSubtitleText(r.body);if(cues.length)return pairDualSubtitles(cues,[]);}catch{if(signal?.aborted)break;}
+  }
+  return [];
+}
+export function cachedSentence(sentence) {
+  const key=(sentence||'').trim();
+  return sentenceCache.get(key)||readCache(`sentence:v3:${key}`)||'';
+}
 export function translateSentence(sentence) {
   const key = (sentence || '').trim();
   if (pendingSentences.has(key)) return pendingSentences.get(key);
@@ -212,7 +170,7 @@ async function translateSentenceOnce(sentence) {
   const clean = (sentence || "").trim();
   if (!clean) return "";
   if (sentenceCache.has(clean)) return sentenceCache.get(clean);
-  const stored = readCache(`sentence:v2:${clean}`);
+  const stored = readCache(`sentence:v3:${clean}`);
   if(stored) return stored;
 
   try {
@@ -220,8 +178,8 @@ async function translateSentenceOnce(sentence) {
     const res = await fetchTimed(url, {}, 5000);
     const data = JSON.parse(res.body);
     const text = data?.responseData?.translatedText?.trim() || "";
-    if (text && /[а-яё]/i.test(text) && text.toLowerCase()!==clean.toLowerCase()) { sentenceCache.set(clean, text); writeCache(`sentence:v2:${clean}`,text,30*86400000); }
-    return /[а-яё]/i.test(text)?text:"";
+    if (data.responseStatus===200 && text && /[а-яё]/i.test(text) && !/MYMEMORY|QUOTA|LIMIT EXCEEDED/i.test(text) && text.toLowerCase()!==clean.toLowerCase()) { sentenceCache.set(clean, text); writeCache(`sentence:v3:${clean}`,text,30*86400000); }
+    return sentenceCache.get(clean)||"";
   } catch {
     return "";
   }

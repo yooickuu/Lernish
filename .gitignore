@@ -3,3 +3,6 @@ node_modules/
 /data/
 .DS_Store
 dist/
+.vercel/
+backend/lib/worker.mjs
+.wrangler/

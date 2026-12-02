@@ -17,7 +17,7 @@ test('Subtitle cleaning and bilingual interval pairing',()=>{
  assert.equal(cleanSubtitleLine('<i>Hello</i> <b>world</b> {\\an8} &lt;font&gt;yes&lt;/font&gt;'),'Hello world yes');
  const en=parseSubtitleText('1\n00:01:02,500 --> 00:01:04,000\nHello');
  assert.deepEqual(en,[{start:62.5,end:64,text:'Hello'}]);
- assert.equal(pairDualSubtitles(en,[{start:62,end:65,text:'Привет'}])[0].ru,'Привет');
+ assert.equal(pairDualSubtitles(en,[{start:62.5,end:64,text:'Привет'}])[0].ru,'Привет');
 });
 test('Local dictionary is synchronous and normalizes endings',()=>{
  assert.equal(lookupLocalWord('hello'),'привет');
@@ -66,8 +66,9 @@ test('Player: exact cue intervals and immediate local word before sentence resol
  Object.assign(p,{cues:[{start:10,end:12,en:'Hello',ru:'Привет'}],subtitleOffset:0,subtitlesEnabled:true,activeCue:null,subtitleBox:element(),subtitleEnLine:element(),popover:element(),saveWordBtn:element(),popoverWordEn:element(),popoverWordRu:element(),popoverSentenceRu:element(),popoverContinueBtn:element(),container:element(),lookupToken:0,video:{paused:false,pause(){this.paused=true}}});
  p.renderCueWords=()=>{};p.positionPopover=()=>{};
  for(const [time,shown] of [[0,false],[9.99,false],[10,true],[12,true],[12.01,false]]){p.syncSubtitleAt(time);assert.equal(!p.subtitleBox.classList.contains('hidden'),shown);}
+ const oldFetch=globalThis.fetch;globalThis.fetch=async()=>Response.json({responseStatus:200,responseData:{translatedText:'Привет'}});
  const promise=p.handleWordInspect(element(),'hello',p.cues[0],true);
- assert.equal(p.popoverWordRu.textContent,'привет');assert.equal(p.video.paused,true);await promise;
+ assert.equal(p.popoverWordRu.textContent,'привет');assert.equal(p.video.paused,true);await promise;globalThis.fetch=oldFetch;
 });
 test('Static relative import paths and matching DOM identifiers',()=>{
  const root=path.resolve('.');
@@ -160,4 +161,10 @@ test('Parallel media requests share one Firebase permission lookup',async()=>{
   const responses=await Promise.all([1,2,3].map(()=>worker.fetch(new Request('https://worker.example.org/missing?type=movie',{headers:{Authorization:`Bearer ${token}`}}),env)));
   assert.equal(lookups,1);assert.ok(responses.every(r=>r.status===404));
  }finally{globalThis.fetch=original;}
+});
+
+test('Subtitle pairing never substitutes an earlier Russian line; negation is preserved',()=>{
+ assert.equal(pairDualSubtitles([{start:10,end:12,text:'Stay here'}],[{start:9,end:11.8,text:'Прошлая реплика'}])[0].ru,'');
+ assert.match(lookupLocalWord("wasn't"),/не/);
+ assert.match(lookupLocalWord("don't"),/не/);
 });
