@@ -1,10 +1,11 @@
 // Curated English-learning catalogue. Fetches metadata only, never video sources.
 import fs from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { TMDB_API_KEY } from '../src/config.js';
 const root=new URL('../',import.meta.url);
 const levels=['beginner','elementary','pre-intermediate','intermediate','upper-intermediate','advanced'];
 const seeds=JSON.parse(await fs.readFile(new URL('catalog-seeds.json',import.meta.url),'utf8'));
-const targets={movies:70,series:50};
+const targets={movies:150,series:100};
 const overrides={
  movies:{
   elementary:['Despicable Me','Kung Fu Panda','Madagascar','Minions & Monsters','Zootopia 2','The Super Mario Galaxy Movie','The Super Mario Bros. Movie','Big Hero 6','Inside Out 2','Wreck-It Ralph','Turning Red','Beauty and the Beast','Frozen II','Cars 2','Toy Story 4','Ice Age: Continental Drift','Ice Age: The Meltdown','Shrek Forever After','Shrek the Third'],
@@ -21,10 +22,17 @@ const overrides={
   advanced:['Animaniacs','Frasier','The Bear','Family Guy','It\'s Always Sunny in Philadelphia','Rick and Morty','Succession','The Newsroom','Slow Horses','MobLand']
  }
 };
+overrides.movies['pre-intermediate'].push('Avatar Aang: The Last Airbender','Spider-Man: Across the Spider-Verse','KPop Demon Hunters','Corpse Bride','The Adventures of Tintin','The Mitchells vs. the Machines');
+overrides.movies.intermediate.push('Batman: Knightfall Part 1: Knightfall','9');
+overrides.movies['upper-intermediate'].push('Isle of Dogs');
+overrides.series.advanced.push('American Dad!','South Park','Robot Chicken');
+overrides.series['upper-intermediate'].push('Futurama',"Bob's Burgers",'King of the Hill');
+overrides.series.intermediate.push('Regular Show');
 const norm=s=>String(s).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');
 await fs.mkdir(new URL('data/catalog-cache/',root),{recursive:true});
 async function get(route){
- const path=new URL(`data/catalog-cache/${Buffer.from(route).toString('base64url')}.json`,root);
+ const encoded=Buffer.from(route).toString('base64url');
+ const path=new URL(`data/catalog-cache/${encoded.length<220?encoded:createHash('sha256').update(route).digest('hex')}.json`,root);
  try{return JSON.parse(await fs.readFile(path,'utf8'));}catch{}
  const r=await fetch(`https://api.themoviedb.org/3/${route}${route.includes('?')?'&':'?'}api_key=${TMDB_API_KEY}&language=en-US`,{signal:AbortSignal.timeout(12000)});
  if(!r.ok)throw Error(`TMDB ${r.status}`);
@@ -48,16 +56,55 @@ function metadata(d,type,level,old={}){
 }
 const details=(type,id)=>get(`${type}/${id}?append_to_response=external_ids,images&include_image_language=en,null`);
 const reports={},output={};
+// Discovery supplements the hand-picked titles with popular English-language releases.
+// These are learning recommendations, not certified CEFR assessments of scripts.
+const pools={
+ movie:{
+  beginner:{with_genres:'10751',without_genres:'28,27,53,80,10752,878','with_runtime.lte':105},
+  elementary:{with_genres:'10751',without_genres:'27,80,10752','with_runtime.lte':130},
+  'pre-intermediate':{with_genres:'35|10749|10402',without_genres:'27,53,80,10752,878','with_runtime.lte':135},
+  intermediate:{with_genres:'28|12|878|14|53|27',without_genres:'99'},
+  'upper-intermediate':{with_genres:'18|80|9648',without_genres:'10751,16,99'},
+  advanced:{with_genres:'18|36|10752|80',without_genres:'10751,16'}
+ },
+ tv:{
+  beginner:{with_genres:'10762',without_genres:'10764,10767,10763'},
+  elementary:{with_genres:'10762|10751',without_genres:'10764,10767,10763'},
+  'pre-intermediate':{with_genres:'35|10751',without_genres:'16,80,9648,10768,10764,10767,10763'},
+  intermediate:{with_genres:'10759|10765|18|35',without_genres:'10762,10764,10767,10763,99'},
+  'upper-intermediate':{with_genres:'18|80|9648',without_genres:'10762,10764,10767,10763,99'},
+  advanced:{with_genres:'18|80|10768|35',without_genres:'10762,10764,10767,10763,99'}
+ }
+};
+function suitable(d,type,level){
+ const text=`${d.title||d.name} ${d.overview||''}`;
+ if(type==='movie' && /silent film|silent comedy|without dialogue|no dialogue/i.test(text))return false;
+ if(level==='beginner' && type==='tv')return /preschool|pre-school|toddler|learn|educational|little|young children|pupp|nursery|kindergarten|bedtime|everyday|curious|friendship|young viewers|gentle|imagination|playful/i.test(text);
+ if(level==='beginner')return !/sarcasm|politic|sexual|satir|murder|serial killer|drug|teenager/i.test(text);
+ if(level==='elementary')return !/adult animation|adult animated|satir|sexual|serial killer|drug cartel/i.test(text);
+ if(level==='pre-intermediate')return !/satir|politic|dark comedy|black comedy|adult animat|erotic|drug cartel|serial killer/i.test(text);
+ if(level==='advanced')return /politic|lawyer|legal|court|trial|judg|journalis|newspaper|investigat|corrupt|financial|business|bank|stock|wall street|econom|parliament|president|government|senator|campaign|histor|victorian|royal|queen|king |monarch|empire|aristocra|satir|intellect|philosoph|psycho|academ|professor|shakespeare|literar|espionage|british|irish|scottish|diplomat|mafia|organis?ed crime|union|civil rights|racial|racism|activis|military|world war|terroris|scientist|artistic|playwright|theater|theatre|writer|author|hollywood|media empire|advertising/i.test(text);
+ return true;
+}
+function franchise(d,type){
+ if(type==='movie'&&d.belongs_to_collection?.id)return `collection:${d.belongs_to_collection.id}`;
+ const name=d.title||d.name||'';
+ const family=name.match(/^(Barbie|Scooby[- ]Doo|Thomas & Friends|Winnie the Pooh|Curious George|The Land Before Time|LEGO|Star Wars|Star Trek|Law & Order|CSI|NCIS|Power Rangers|Marvel's)/i)?.[0];
+ return family?`title:${family.toLowerCase()}`:null;
+}
+
 for(const [file,target]of Object.entries(targets)){
  const type=file==='movies'?'movie':'tv';const existing=JSON.parse(await fs.readFile(new URL(`src/data/${file}.json`,root),'utf8'));
- const removed=[],failures=[],seen=new Set(),groups=Object.fromEntries(levels.map(l=>[l,[]]));
+ const removed=[],failures=[],seen=new Set(),families=new Map(),groups=Object.fromEntries(levels.map(l=>[l,[]]));
  const refreshed=await parallel(existing,async old=>{
   let level=old.level;for(const [l,titles]of Object.entries(overrides[file]))if(titles.includes(old.titleEn))level=l;
-  try{const item=metadata(await details(type,old.tmdbId),type,level,old);if(!item)removed.push(old.titleEn);return item;}
+  try{const d=await details(type,old.tmdbId);const family=franchise(d,type);if(family)families.set(family,(families.get(family)||0)+1);const item=metadata(d,type,level,old);if(!item)removed.push(old.titleEn);return item;}
   catch(e){throw Error(`Existing metadata unavailable: ${old.titleEn}: ${e.message}`);}
  });
  for(const item of refreshed.filter(Boolean)){if(!seen.has(item.tmdbId)){groups[item.level].push(item);seen.add(item.tmdbId);}}
  for(const level of levels){
+  // Reclassification can overflow a group; retain its established entries first.
+  groups[level]=groups[level].slice(0,target);
   // Keep deterministic curation order, regardless of network completion order.
   const candidates=seeds[file][level].split(';');let cursor=0;
   while(groups[level].length<target && cursor<candidates.length){
@@ -68,11 +115,36 @@ for(const [file,target]of Object.entries(targets)){
      const search=await get(`search/${type}?query=${encodeURIComponent(title)}&include_adult=false`);
      const hit=(search.results||[]).find(d=>[d.title,d.name,d.original_title,d.original_name].some(t=>t&&norm(t)===norm(title))&&(d.release_date||d.first_air_date||'').slice(0,4)===year);
      if(!hit||seen.has(hit.id))return null;
-     const item=metadata(await details(type,hit.id),type,level);
-     if(!item)failures.push(entry);return item;
+     const d=await details(type,hit.id);const family=franchise(d,type);
+     if(family&&(families.get(family)||0)>=3)return null;
+     const item=metadata(d,type,level);
+     if(!item)failures.push(entry);return item?{item,family}:null;
     }catch(e){failures.push(`${entry}: ${e.message}`);return null;}
    });
-   for(const item of found.filter(Boolean))if(!seen.has(item.tmdbId)){seen.add(item.tmdbId);groups[level].push(item);}
+   for(const {item,family} of found.filter(Boolean))if(!seen.has(item.tmdbId)&&(!family||(families.get(family)||0)<3)){seen.add(item.tmdbId);groups[level].push(item);if(family)families.set(family,(families.get(family)||0)+1);}
+  }
+  // Bounded popular-title discovery; exact IDs, English images and IMDb links are checked below.
+  const evaluated=new Set(seen);
+  for(let page=1;groups[level].length<target && page<=40;page++){
+   const query=new URLSearchParams({with_original_language:'en',include_adult:'false',sort_by:'popularity.desc',
+     'vote_count.gte':type==='movie'?'100':level==='beginner'?'8':'20','vote_average.gte':'5.5',
+     ...(type==='movie'?{'with_runtime.gte':'45','primary_release_date.lte':'2026-09-01'}:{'first_air_date.lte':'2026-09-01'}),...pools[type][level],page:String(page)});
+   const pageData=await get(`discover/${type}?${query}`);
+   const candidates=(pageData.results||[]).filter(d=>!evaluated.has(d.id)&&suitable(d,type,level));
+   for(let start=0;start<candidates.length&&groups[level].length<target;start+=8){
+    const matches=await parallel(candidates.slice(start,start+8),async d=>{
+     evaluated.add(d.id);
+     try{const full=await details(type,d.id),family=franchise(full,type);if(family&&(families.get(family)||0)>=3)return null;
+      const item=metadata(full,type,level);return item?{item,family}:null;
+     }catch(e){failures.push(`${d.id}: ${e.message}`);return null;}
+    });
+    for(const match of matches.filter(Boolean)){
+     const {item,family}=match;if(groups[level].length>=target)break;
+     if(seen.has(item.tmdbId)||family&&(families.get(family)||0)>=3)continue;
+     groups[level].push(item);seen.add(item.tmdbId);if(family)families.set(family,(families.get(family)||0)+1);
+    }
+   }
+   if(page>=pageData.total_pages)break;
   }
   console.log(file,level,groups[level].length+'/'+target);
  }

@@ -11,7 +11,7 @@ export function initProfile(openMovie){
  dialog.addEventListener('cancel',e=>{e.preventDefault();dismissDialog()});
  const notice=el('p',null,'profile-message');notice.setAttribute('role','status');
  const button=(text,action,cls='btn-surface')=>{const b=el('button',text,cls);b.type='button';b.onclick=action;return b};
- const run=async(fn,success='')=>{busy++;notice.textContent='Saving…';try{await fn();notice.textContent=success}catch(e){notice.textContent=({'auth/invalid-credential':'Incorrect email or password.','auth/email-already-in-use':'This email is already registered.','auth/weak-password':'Your password must contain at least 6 characters.','auth/too-many-requests':'Too many attempts. Please try again later.'})[e.code]||e.message||'Unable to complete the action.'}finally{busy--}};
+ const run=async(fn,success='')=>{busy++;notice.textContent='';try{await fn();notice.textContent=success}catch(e){notice.textContent=({'auth/invalid-credential':'Incorrect email or password.','auth/email-already-in-use':'This email is already registered.','auth/weak-password':'Your password must contain at least 6 characters.','auth/too-many-requests':'Too many attempts. Please try again later.'})[e.code]||e.message||'Unable to complete the action.'}finally{busy--}};
  function cleanup(){++adminVersion;page.querySelector('.admin-host')?.cleanup?.()}
  function route(){const active=location.hash==='#profile';page.classList.toggle('hidden',!active);document.body.classList.toggle('profile-active',active);if(active){if(!account.user){auth();return}render()}else cleanup()}
  function show(){if(!account.user){auth();return}tab='favorites';location.hash='profile';route();window.scrollTo(0,0)}
