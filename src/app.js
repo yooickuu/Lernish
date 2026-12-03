@@ -1,3 +1,4 @@
+import { initWinter } from './seasonal/winter.js';
 import { prepareVideoStreams } from './services/streams.js';
 import { initMobileHeader } from './ui/mobile-header.js';
 import { initMobilePlayerControls } from './ui/mobile-player-controls.js';
@@ -55,6 +56,7 @@ const makeSearch=()=>createSearch(()=>state.movies,openMovieIsland);
 document.querySelector('.brand-mark').replaceChildren(brandAvatar());
 document.querySelector('.header-actions').before(makeSearch());
 initMobileHeader();
+initWinter();
 initProfile(saved => { const movie=state.movies.find(m=>favoriteKey(m)===favoriteKey(saved));if(movie)openMovieIsland(movie); });
 const favoriteBtn=document.getElementById('favorite-btn');
 function syncFavorite(){favoriteBtn.disabled=!account.ready||(Boolean(account.user)&&!account.libraryReady);els.modalWatchBtn.disabled=!account.ready;els.modalWatchBtn.querySelector('span').textContent=account.ready?'Watch':'Checking sign-in…';const saved=Boolean(state.selectedMovie&&account.favorites.some(x=>x.key===favoriteKey(state.selectedMovie)));favoriteBtn.textContent=saved?'Saved to favourites':'Add to favourites';favoriteBtn.classList.toggle('is-saved',saved);favoriteBtn.setAttribute('aria-pressed',String(saved));}

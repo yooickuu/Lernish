@@ -179,3 +179,9 @@
 ### 2026-12-03 — Mobile top-bar settings
 - Moved the existing CC toggle and settings menu together to the top-right of the mobile player. Quality/speed/timing controls remain in the menu, which now opens downward. Bottom toolbar contains only play/pause, sound, time and the timeline. Desktop placement and playback behaviour are unchanged; touch targets remain 44px.
 - Syntax check and Pages build passed; physical-device testing remains with the owner.
+
+### 2026-12-03 — Temporary winter event
+- Added a Santa hat overlay to the header logo and procedural fluffy evergreen/silver tinsel around the header, page edges and lower corners, with subtle sway and warm/cool glowing lights.
+- Layered continuous snowfall uses varied depth, drift and speed. Decoration ignores all pointer/touch input. Snow and garland animation stop and hide while a movie detail card or player is open, and pause in background tabs. Reduced-motion preferences show a still scene.
+- No user-facing toggle or automatic expiration: remove only when the owner requests it. Decoration is isolated in src/seasonal; playback, subtitles and catalogue are unchanged.
+- Performance: cropped pre-rendered garland strips, capped pixel ratio and particle counts, approximately 30fps. Syntax, lightweight render/pause/resume smoke checks and Pages build passed; visual appearance was not browser-tested.
