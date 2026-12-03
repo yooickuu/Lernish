@@ -1,5 +1,6 @@
 import { prepareVideoStreams } from './services/streams.js';
 import { initMobileHeader } from './ui/mobile-header.js';
+import { initMobilePlayerControls } from './ui/mobile-player-controls.js';
 import { createSearch } from './ui/search.js';
 import { brandAvatar } from './ui/avatar.js';
 import { initProfile } from './ui/profile.js';
@@ -49,6 +50,7 @@ const els = {
 };
 
 const player = new LernishPlayer();
+initMobilePlayerControls();
 const makeSearch=()=>createSearch(()=>state.movies,openMovieIsland);
 document.querySelector('.brand-mark').replaceChildren(brandAvatar());
 document.querySelector('.header-actions').before(makeSearch());

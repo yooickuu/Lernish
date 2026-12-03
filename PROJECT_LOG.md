@@ -170,3 +170,8 @@
 - Catalogue now contains 900 movies (150 per level) and 600 series (100 per level). All 720 previously published titles remain. Additions combine curated lists with popular English-language TMDB discovery; new movie-franchise additions are capped at three records per collection, and adult animated comedies were moved out of elementary/conversational beginner groups.
 - Levels remain editorial/genre-based learning estimates, not formally assessed CEFR levels. Exact title IDs, English posters/descriptions, IMDb links, released season data, counts and duplicates were checked. Availability of each new video/subtitle has not been tested.
 - Checks: search keyboard-dismissal/close behaviour in a lightweight DOM mock, modified JavaScript syntax, catalogue invariants, unchanged playback source files and GitHub Pages build. Physical iPhone layout/touch testing remains for the owner. Publication: frontend only via main/GitHub Pages.
+
+### 2026-12-03 — Single-row mobile player controls
+- Replaced the two-row mobile toolbar with one row: play/pause, sound, time, CC and settings. Icons use lighter, unboxed styling with 44px touch areas.
+- Quality, speed and subtitle timing move into a compact settings popover on phones. Existing DOM controls/listeners are reused and return to their original positions on desktop; playback, backend and subtitle logic remain unchanged. The settings menu supports outside-tap/Escape dismissal and keeps the existing auto-hide UI visible while open.
+- JavaScript syntax and static build passed. Physical-device interaction was not tested.
