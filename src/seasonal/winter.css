@@ -1,12 +1,96 @@
-/* Decoration never receives touches or changes the page's layout. */
-#winter-scene{position:fixed;inset:0;width:100%;height:100%;z-index:110;pointer-events:none!important;user-select:none;contain:strict}
-#winter-scene[hidden]{display:none!important}
-.brand-mark{position:relative}
-.winter-hat{position:absolute;pointer-events:none;z-index:4;width:54px;height:49px;left:-9px;top:-23px;transform:rotate(-9deg);filter:drop-shadow(0 2px 2px #090d1835)}
-.winter-hat svg,.winter-hat img{display:block;width:100%;height:100%}
-@media(max-width:760px){.winter-hat{width:47px;height:43px;left:-7px;top:-20px}}
+/* Festive winter decor: proportional Santa hat, crisp feathered garlands, natural spacing */
+#winter-snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 95;
+  pointer-events: none !important;
+  user-select: none;
+  contain: strict;
+}
+#winter-snow[hidden],
+.winter-garland-wrap[hidden] {
+  display: none !important;
+}
 
-.profile-hero{position:relative;padding-bottom:46px}
-.profile-hero::after{content:"";position:absolute;left:0;right:0;bottom:-16px;height:56px;background:url('./profile-garland.svg') center/auto 56px repeat-x;pointer-events:none;opacity:.95}
-@media(prefers-reduced-motion:no-preference){.profile-hero::after{animation:winter-glimmer 3.4s ease-in-out infinite alternate}}
-@keyframes winter-glimmer{from{filter:brightness(.93);transform:translateY(0)}to{filter:brightness(1.15);transform:translateY(1px)}}
+/* Well-proportioned Santa hat sitting naturally on the blue play icon */
+.brand-mark {
+  position: relative !important;
+  overflow: visible !important;
+}
+.winter-hat {
+  position: absolute;
+  pointer-events: none;
+  z-index: 6;
+  width: 38px;
+  height: 32px;
+  left: -1px;
+  top: -11px;
+  transform: rotate(-3deg);
+  transform-origin: 50% 85%;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.72));
+  animation: winter-hat-bob 5.2s ease-in-out infinite;
+}
+.winter-hat img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+@media (max-width: 760px) {
+  .winter-hat {
+    width: 32px;
+    height: 27px;
+    left: 0px;
+    top: -9px;
+  }
+}
+
+.winter-garland-host {
+  position: relative !important;
+}
+
+/* Anchored without pushing vertical layout */
+.winter-garland-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none !important;
+  user-select: none;
+  z-index: 12;
+  overflow: visible;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+}
+.winter-garland-wrap.is-header {
+  top: calc(100% - 7px);
+  height: 44px;
+}
+.winter-garland-wrap.is-row {
+  top: -31px;
+  height: 36px;
+}
+.winter-garland-wrap.is-profile {
+  bottom: -22px;
+  height: 46px;
+}
+
+.winter-garland-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none !important;
+}
+
+.site-header + main,
+header + main {
+  padding-top: 20px;
+}
+
+@keyframes winter-hat-bob {
+  0%, 100% { transform: rotate(-3deg) translateY(0); }
+  50% { transform: rotate(-1deg) translateY(-1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winter-hat { animation: none; }
+}

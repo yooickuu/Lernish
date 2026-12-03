@@ -1,74 +1,360 @@
-// Temporary winter decoration. No playback, catalogue or account dependencies.
-export function initWinter(){
- if(document.getElementById('winter-scene'))return;
- const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href=new URL('./winter.css',import.meta.url).href;document.head.append(sheet);
- const brand=document.querySelector('.brand-mark');
- if(brand){const hat=document.createElement('span');hat.className='winter-hat';hat.setAttribute('aria-hidden','true');hat.innerHTML=`<img src="${new URL('./santa-hat.svg',import.meta.url).href}" alt="" width="56" height="50">`;brand.append(hat);}
- const canvas=document.createElement('canvas');canvas.id='winter-scene';canvas.setAttribute('aria-hidden','true');canvas.inert=true;canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:110';document.body.append(canvas);
- const ctx=canvas.getContext('2d');if(!ctx)return;
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const header=document.querySelector('.site-header');
- const excluded=['movie-modal-backdrop','player-overlay'].map(id=>document.getElementById(id)).filter(Boolean);
- let width=0,height=0,ratio=1,flakes=[],garlands=[],lights=[],frame=0,last=0,muted=false,light=false;
- let seed=2037;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
- const colors=['#183c37','#286052','#4c8170','#89aa98','#ced7ce','#e1e5de','#c9b87d'];
- function strand(points){
-  // Fine irregular metallic needles are rendered once; only their layer sways.
-  const x=Math.max(0,Math.min(...points.map(p=>p.x))-16),y=Math.max(0,Math.min(...points.map(p=>p.y))-16);
-  const w=Math.min(width,Math.max(...points.map(p=>p.x))+16)-x,h=Math.min(height,Math.max(...points.map(p=>p.y))+16)-y;
-  const layer=document.createElement('canvas');layer.width=Math.max(1,Math.ceil(w*ratio));layer.height=Math.max(1,Math.ceil(h*ratio));
-  const c=layer.getContext('2d');c.scale(ratio,ratio);c.translate(-x,-y);c.lineCap='round';
-  c.beginPath();for(let i=0;i<points.length;i++){const p=points[i];if(i)c.lineTo(p.x,p.y);else c.moveTo(p.x,p.y);}c.strokeStyle='#1c3932';c.lineWidth=4;c.stroke();
-  for(let i=1;i<points.length-1;i++){
-   const p=points[i],a=points[i-1],b=points[i+1],angle=Math.atan2(b.y-a.y,b.x-a.x);
-   for(let j=0;j<7;j++){
-    const side=j%2?1:-1,reach=4+random()*11,turn=angle+side*(.5+random()*1.9),sx=p.x+(random()-.5)*4,sy=p.y+(random()-.5)*4;
-    c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+Math.cos(turn)*reach,sy+Math.sin(turn)*reach);c.strokeStyle=colors[Math.floor(random()*colors.length)];c.globalAlpha=.5+random()*.5;c.lineWidth=.45+random()*.7;c.stroke();
-   }
+// Crisp aspect-locked feathered pine garlands + fitted hat + layered snow
+export function initWinter() {
+  if (document.getElementById("winter-snow")) return;
+
+  const sheet = document.createElement("link");
+  sheet.rel = "stylesheet";
+  sheet.href = new URL("./winter.css", import.meta.url).href;
+  document.head.append(sheet);
+
+  const hatUrl = new URL("./santa-hat.png", import.meta.url).href;
+  const garlandUrl = new URL("./profile-garland.png", import.meta.url).href;
+
+  const brand = document.querySelector(".brand-mark");
+  if (brand && !brand.querySelector(".winter-hat")) {
+    const hat = document.createElement("span");
+    hat.className = "winter-hat";
+    hat.setAttribute("aria-hidden", "true");
+    hat.innerHTML = `<img src="${hatUrl}" alt="">`;
+    brand.append(hat);
   }
-  c.globalAlpha=1;c.beginPath();points.forEach((p,i)=>{const x=p.x+Math.sin(i*.18)*3,y=p.y+Math.cos(i*.18)*3;i?c.lineTo(x,y):c.moveTo(x,y)});c.strokeStyle='#8a795a';c.lineWidth=.65;c.stroke();
-  const phase=random()*6.28,index=garlands.length;garlands.push({layer,phase,x,y,w,h});
-  for(let i=12;i<points.length;i+=width<600?18:25){const p=points[i];lights.push({x:p.x+Math.sin(i*.18)*3,y:p.y+Math.cos(i*.18)*3,phase:random()*6.28,index,blue:random()<.22});}
- }
- function build(){
-  width=innerWidth;height=innerHeight;ratio=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.ceil(width*ratio);canvas.height=Math.ceil(height*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);
-  light=document.documentElement.dataset.theme==='light';garlands=[];lights=[];seed=2037;
-  const top=Math.max(48,header?.getBoundingClientRect().bottom||68),small=width<600;
-  // Suspended swags instead of a rectangular frame; fixed to the viewport.
-  const horizontal=[];for(let x=0;x<=width;x+=2){const wave=Math.abs(Math.sin(Math.PI*x/(small?width/2:width/3)));horizontal.push({x,y:top-11+wave*(small?17:29)});}strand(horizontal);
-  for(const right of [false,true]){
-   const points=[],reach=small?68:130;
-   for(let t=0;t<=1;t+=.012){const x=reach*(1-t)*(1-t),y=top+12+t*(small?80:140);points.push({x:right?width-x:x,y});}strand(points);
-   const bottom=[],length=Math.min(width*.33,300);
-   for(let x=0;x<length;x+=2)bottom.push({x:right?width-x:x,y:height-16-Math.sin(Math.PI*x/length)*18});strand(bottom);
+
+  const excluded = ["movie-modal-backdrop", "player-overlay", "watch-modal", "video-modal"]
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+
+  const garlandImg = new Image();
+  garlandImg.src = garlandUrl;
+  const garlands = [];
+
+  const seeded = (n) => {
+    const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  };
+
+  // Build a crisp, aspect-ratio-preserved garland segment with soft feathered ends so overlaps blend invisibly
+  function createFeatheredSegment(targetH) {
+    const iw = garlandImg.naturalWidth;
+    const ih = garlandImg.naturalHeight;
+    // Crop the balanced horizontal body (0%..84%), trimming the steep drooping tail on the far right
+    const srcW = Math.floor(iw * 0.84);
+    const scale = targetH / ih;
+    const dstW = Math.max(80, Math.round(srcW * scale));
+    const dstH = Math.round(targetH);
+
+    const seg = document.createElement("canvas");
+    seg.width = dstW;
+    seg.height = dstH;
+    const sc = seg.getContext("2d");
+    sc.drawImage(garlandImg, 0, 0, srcW, ih, 0, 0, dstW, dstH);
+
+    // Feather left & right 18px edges so overlapping segments merge smoothly
+    const fade = Math.min(22, Math.floor(dstW * 0.14));
+    sc.globalCompositeOperation = "destination-in";
+    const mask = sc.createLinearGradient(0, 0, dstW, 0);
+    mask.addColorStop(0, "rgba(0,0,0,0)");
+    mask.addColorStop(fade / dstW, "rgba(0,0,0,1)");
+    mask.addColorStop(1 - fade / dstW, "rgba(0,0,0,1)");
+    mask.addColorStop(1, "rgba(0,0,0,0)");
+    sc.fillStyle = mask;
+    sc.fillRect(0, 0, dstW, dstH);
+    sc.globalCompositeOperation = "source-over";
+
+    return seg;
   }
-  const count=Math.min(small?110:230,Math.max(70,Math.round(width*height/4500)));flakes=Array.from({length:count},()=>makeFlake(true));
-  draw(0,0);
- }
- function makeFlake(scattered=false){const depth=.25+random()*.75;return {x:random()*width,y:scattered?random()*height:-12,r:.7+depth*2.2,speed:12+depth*29,phase:random()*6.28,depth,spin:random()*6.28};}
- function draw(time,dt){
-  ctx.clearRect(0,0,width,height);const t=time/1000;
-  const sway=garlands.map(g=>reduced.matches?0:Math.sin(t*.55+g.phase)*1.2);
-  garlands.forEach((g,i)=>ctx.drawImage(g.layer,g.x,g.y+sway[i],g.w,g.h));
-  for(const bulb of lights){
-   const y=bulb.y+sway[bulb.index],strength=reduced.matches?.95:.83+.16*Math.sin(t*.8+bulb.phase),color=bulb.blue?'153,203,255':'255,218,147';
-   const glow=ctx.createRadialGradient(bulb.x,y,0,bulb.x,y,19);glow.addColorStop(0,`rgba(${color},${strength*.8})`);glow.addColorStop(1,`rgba(${color},0)`);ctx.fillStyle=glow;ctx.fillRect(bulb.x-19,y-19,38,38);
-   ctx.fillStyle=`rgba(${color},${strength})`;ctx.beginPath();ctx.ellipse(bulb.x,y,2.7,3.6,.15,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff9e9';ctx.beginPath();ctx.arc(bulb.x-.3,y-.5,1.2,0,Math.PI*2);ctx.fill();
+
+  function buildGarlandCanvas(item) {
+    if (!garlandImg.complete || !garlandImg.naturalWidth) return;
+
+    const rect = item.el.getBoundingClientRect();
+    const w = Math.max(300, Math.round(rect.width || window.innerWidth));
+    const h = item.height;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const off = document.createElement("canvas");
+    off.width = Math.ceil(w * dpr);
+    off.height = Math.ceil(h * dpr);
+    const c = off.getContext("2d");
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const seg = createFeatheredSegment(h);
+    const segW = seg.width;
+    const overlap = Math.round(segW * 0.16);
+    const step = Math.max(60, segW - overlap);
+    const count = Math.ceil(w / step) + 2;
+
+    item.bulbs = [];
+    for (let i = -1; i < count; i++) {
+      const x = i * step - 8;
+      const yOffset = (seeded(item.seed + i * 19) - 0.5) * 2;
+      c.drawImage(seg, x, yOffset, segW, h);
+
+      // Place 4 warm/ice fairy lights naturally along each crisp garland segment
+      for (let b = 0; b < 4; b++) {
+        const bx = x + segW * (0.16 + b * 0.22 + (seeded(item.seed + i * 7 + b) - 0.5) * 0.05);
+        if (bx < 10 || bx > w - 10) continue;
+        const by = h * (0.34 + seeded(item.seed + i * 13 + b) * 0.32);
+        item.bulbs.push({
+          x: bx,
+          y: by,
+          phase: seeded(item.seed + i * 31 + b) * Math.PI * 2,
+          speed: 1.4 + seeded(item.seed + i * 41 + b) * 1.5,
+          warm: seeded(item.seed + i * 53 + b) > 0.28,
+        });
+      }
+    }
+
+    item.baseLayer = off;
+    item.w = w;
+    item.canvas.width = off.width;
+    item.canvas.height = off.height;
+    renderGarland(item, 0);
   }
-  for(const f of flakes){
-   if(dt){f.y+=f.speed*dt;f.x+=(Math.sin(t*.45+f.phase)*7+4)*f.depth*dt;f.spin+=dt*.25;if(f.y>height+12){Object.assign(f,makeFlake());}if(f.x>width+12)f.x=-8;}
-   const x=f.x+Math.sin(t*.65+f.phase)*5*f.depth,alpha=(light?.38:.45)+f.depth*.35;
-   ctx.fillStyle=light?`rgba(122,153,177,${alpha*.7})`:`rgba(238,247,255,${alpha})`;
-   ctx.beginPath();ctx.arc(x,f.y,f.r,0,Math.PI*2);ctx.fill();
-   if(f.depth>.82){ctx.strokeStyle=light?`rgba(110,145,173,${alpha*.7})`:`rgba(255,255,255,${alpha*.65})`;ctx.lineWidth=.55;ctx.beginPath();for(let j=0;j<3;j++){const a=f.spin+j*Math.PI/3,dx=Math.cos(a)*f.r*1.6,dy=Math.sin(a)*f.r*1.6;ctx.moveTo(x-dx,f.y-dy);ctx.lineTo(x+dx,f.y+dy);}ctx.stroke();}
+
+  function renderGarland(item, t) {
+    if (!item.baseLayer || !item.ctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const c = item.ctx;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, item.w, item.height);
+    c.drawImage(item.baseLayer, 0, 0, item.w, item.height);
+
+    for (const b of item.bulbs) {
+      const pulse = 0.55 + 0.45 * Math.sin(t * b.speed + b.phase);
+      const rgb = b.warm ? "255, 214, 130" : "165, 222, 255";
+      const glow = c.createRadialGradient(b.x, b.y, 0, b.x, b.y, 11);
+      glow.addColorStop(0, `rgba(${rgb}, ${pulse * 0.85})`);
+      glow.addColorStop(1, `rgba(${rgb}, 0)`);
+      c.fillStyle = glow;
+      c.fillRect(b.x - 11, b.y - 11, 22, 22);
+
+      c.fillStyle = `rgba(255, 252, 240, ${0.72 + pulse * 0.28})`;
+      c.beginPath();
+      c.arc(b.x, b.y, 1.6, 0, Math.PI * 2);
+      c.fill();
+    }
   }
- }
- function tick(now){frame=0;if(muted||document.hidden||reduced.matches)return;if(!last||now-last>=33){const dt=last?Math.min((now-last)/1000,.06):0;draw(now,dt);last=now;}frame=requestAnimationFrame(tick);}
- function sync(){muted=excluded.some(el=>!el.classList.contains('hidden'));canvas.hidden=muted;cancelAnimationFrame(frame);frame=0;last=0;if(!muted&&!document.hidden){if(reduced.matches)draw(0,0);else frame=requestAnimationFrame(tick);}}
- const observer=new MutationObserver(sync);excluded.forEach(el=>observer.observe(el,{attributes:true,attributeFilter:['class']}));
- const themeObserver=new MutationObserver(()=>{light=document.documentElement.dataset.theme==='light';if(reduced.matches)draw(0,0)});themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
- let resizeTimer;const resize=()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{build();sync()},140)};
- addEventListener('resize',resize,{passive:true});if(header)new ResizeObserver(resize).observe(header);
- document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);
- build();sync();
+
+  function attachGarland(target, type, height) {
+    if (!target || target.dataset.winterDecorated) return;
+    target.dataset.winterDecorated = "1";
+    target.classList.add("winter-garland-host");
+
+    const wrap = document.createElement("div");
+    wrap.className = `winter-garland-wrap is-${type}`;
+    wrap.setAttribute("aria-hidden", "true");
+    const canvas = document.createElement("canvas");
+    wrap.append(canvas);
+    target.append(wrap);
+
+    const item = {
+      el: wrap,
+      canvas,
+      ctx: canvas.getContext("2d"),
+      type,
+      height,
+      seed: 17 + garlands.length * 43,
+      w: 0,
+      baseLayer: null,
+      bulbs: [],
+    };
+    garlands.push(item);
+    buildGarlandCanvas(item);
+  }
+
+  function scanTargets() {
+    const header = document.querySelector(".site-header, header");
+    if (header) attachGarland(header, "header", 44);
+
+    const profileHero = document.querySelector(".profile-hero");
+    if (profileHero) attachGarland(profileHero, "profile", 46);
+
+    const rows = Array.from(
+      document.querySelectorAll("main section, main .shelf, main .movie-row, main .catalog-row, main .level-section")
+    ).filter(
+      (el) =>
+        !el.closest(".site-header, header, #player-overlay, #movie-modal-backdrop, .profile-hero") &&
+        el.querySelector("img, .movie-card, .poster")
+    );
+
+    for (let i = 1; i < rows.length; i++) {
+      attachGarland(rows[i], "row", 36);
+    }
+  }
+
+  garlandImg.onload = () => {
+    for (const g of garlands) buildGarlandCanvas(g);
+  };
+
+  // Multi-layered realistic snow (kept identical)
+  const snowCanvas = document.createElement("canvas");
+  snowCanvas.id = "winter-snow";
+  snowCanvas.setAttribute("aria-hidden", "true");
+  document.body.append(snowCanvas);
+  const ctx = snowCanvas.getContext("2d");
+
+  let w = 0, h = 0, dpr = 1, flakes = [], muted = false, light = false, rafId = 0, lastTs = 0;
+  let seed = 4099;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+
+  function spawnFlake(randomY = false) {
+    const roll = rand();
+    const layer = roll < 0.45 ? 0 : roll < 0.85 ? 1 : 2;
+    const r =
+      layer === 0
+        ? 1.2 + rand() * 1.3
+        : layer === 1
+        ? 2.2 + rand() * 2.0
+        : 3.4 + rand() * 2.4;
+    return {
+      x: rand() * w,
+      y: randomY ? rand() * h : -16 - rand() * 40,
+      r,
+      layer,
+      vy: (layer === 0 ? 14 : layer === 1 ? 26 : 42) * (0.75 + rand() * 0.55),
+      drift: (rand() - 0.5) * 14,
+      wobbleFreq: 0.45 + rand() * 1.1,
+      wobbleAmp: (layer === 0 ? 6 : layer === 1 ? 14 : 22) * (0.6 + rand() * 0.8),
+      phase: rand() * Math.PI * 2,
+      spin: rand() * Math.PI * 2,
+      spinSpeed: (rand() - 0.5) * 1.4,
+      alpha: (layer === 0 ? 0.35 : layer === 1 ? 0.62 : 0.82) + rand() * 0.16,
+    };
+  }
+
+  function resize() {
+    w = window.innerWidth;
+    h = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    snowCanvas.width = Math.ceil(w * dpr);
+    snowCanvas.height = Math.ceil(h * dpr);
+    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const targetCount = Math.min(w < 640 ? 95 : 175, Math.max(55, Math.round((w * h) / 7200)));
+    if (flakes.length === 0) {
+      flakes = Array.from({ length: targetCount }, () => spawnFlake(true));
+    }
+    for (const g of garlands) buildGarlandCanvas(g);
+  }
+
+  function drawCrystal(x, y, r, angle, alpha, rgb) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.strokeStyle = `rgba(${rgb}, ${alpha})`;
+    ctx.lineWidth = 1.05;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    const arm = r * 1.35;
+    const twig = arm * 0.44;
+    for (let k = 0; k < 3; k++) {
+      const a = (k * Math.PI) / 3;
+      const dx = Math.cos(a) * arm, dy = Math.sin(a) * arm;
+      ctx.moveTo(-dx, -dy);
+      ctx.lineTo(dx, dy);
+      for (const dir of [-1, 1]) {
+        const bx = dx * 0.55 * dir, by = dy * 0.55 * dir;
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a + 0.58) * twig * dir, by + Math.sin(a + 0.58) * twig * dir);
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a - 0.58) * twig * dir, by + Math.sin(a - 0.58) * twig * dir);
+      }
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawSoftFlake(x, y, r, alpha, rgb) {
+    const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+    grad.addColorStop(0, `rgba(${rgb}, ${alpha})`);
+    grad.addColorStop(0.55, `rgba(${rgb}, ${alpha * 0.55})`);
+    grad.addColorStop(1, `rgba(${rgb}, 0)`);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function renderSnow(t, dt) {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+    const rgb = light ? "105, 145, 180" : "240, 248, 255";
+    const globalWind = Math.sin(t * 0.27) * 14 + Math.sin(t * 0.71) * 7;
+
+    for (let i = 0; i < flakes.length; i++) {
+      const f = flakes[i];
+      if (dt > 0) {
+        const gustFactor = f.layer === 0 ? 0.35 : f.layer === 1 ? 0.75 : 1.15;
+        const flutter = Math.sin(t * f.wobbleFreq + f.phase) * f.wobbleAmp;
+        const verticalTurbulence = 1 + 0.18 * Math.cos(t * 0.9 + f.phase);
+
+        f.y += f.vy * verticalTurbulence * dt;
+        f.x += (f.drift + globalWind * gustFactor + flutter * 0.45) * dt;
+        f.spin += f.spinSpeed * dt;
+
+        if (f.y > h + 20) {
+          flakes[i] = spawnFlake(false);
+          continue;
+        }
+        if (f.x > w + 20) f.x = -16;
+        if (f.x < -20) f.x = w + 16;
+      }
+
+      const a = light ? f.alpha * 0.8 : f.alpha;
+      if (f.layer === 2) {
+        drawSoftFlake(f.x, f.y, f.r * 1.1, a * 0.35, rgb);
+        drawCrystal(f.x, f.y, f.r, f.spin, a, rgb);
+      } else {
+        drawSoftFlake(f.x, f.y, f.r, a, rgb);
+      }
+    }
+  }
+
+  function frame(now) {
+    rafId = 0;
+    if (muted || document.hidden) return;
+    const dt = lastTs ? Math.min((now - lastTs) / 1000, 0.05) : 0;
+    lastTs = now;
+    const t = now / 1000;
+
+    renderSnow(t, dt);
+    for (const g of garlands) {
+      if (g.el.offsetParent !== null) renderGarland(g, t);
+    }
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function syncState() {
+    const modalOpen = excluded.some((el) => !el.classList.contains("hidden") && el.offsetParent !== null);
+    const video = document.querySelector("#player-overlay video, video");
+    muted = modalOpen || Boolean(video && !video.paused && video.offsetParent !== null);
+    snowCanvas.hidden = muted;
+    for (const g of garlands) g.el.hidden = muted;
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+    lastTs = 0;
+    if (!muted && !document.hidden) rafId = requestAnimationFrame(frame);
+  }
+
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resize, 140);
+  }, { passive: true });
+  document.addEventListener("visibilitychange", syncState);
+  excluded.forEach((el) => new MutationObserver(syncState).observe(el, { attributes: true, attributeFilter: ["class"] }));
+  new MutationObserver(() => { light = document.documentElement.dataset.theme === "light"; }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  let scanTimer;
+  new MutationObserver(() => {
+    clearTimeout(scanTimer);
+    scanTimer = setTimeout(scanTargets, 150);
+  }).observe(document.body, { childList: true, subtree: true });
+
+  resize();
+  scanTargets();
+  syncState();
 }
