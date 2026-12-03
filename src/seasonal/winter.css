@@ -2,6 +2,11 @@
 #winter-scene{position:fixed;inset:0;width:100%;height:100%;z-index:110;pointer-events:none!important;user-select:none;contain:strict}
 #winter-scene[hidden]{display:none!important}
 .brand-mark{position:relative}
-.winter-hat{position:absolute;pointer-events:none;z-index:4;width:53px;height:45px;left:-9px;top:-21px;transform:rotate(-11deg);filter:drop-shadow(0 2px 2px #090d1835)}
-.winter-hat svg{display:block;width:100%;height:100%}
-@media(max-width:760px){.winter-hat{width:46px;height:39px;left:-7px;top:-17px}}
+.winter-hat{position:absolute;pointer-events:none;z-index:4;width:54px;height:49px;left:-9px;top:-23px;transform:rotate(-9deg);filter:drop-shadow(0 2px 2px #090d1835)}
+.winter-hat svg,.winter-hat img{display:block;width:100%;height:100%}
+@media(max-width:760px){.winter-hat{width:47px;height:43px;left:-7px;top:-20px}}
+
+.profile-hero{position:relative;padding-bottom:46px}
+.profile-hero::after{content:"";position:absolute;left:0;right:0;bottom:-16px;height:56px;background:url('./profile-garland.svg') center/auto 56px repeat-x;pointer-events:none;opacity:.95}
+@media(prefers-reduced-motion:no-preference){.profile-hero::after{animation:winter-glimmer 3.4s ease-in-out infinite alternate}}
+@keyframes winter-glimmer{from{filter:brightness(.93);transform:translateY(0)}to{filter:brightness(1.15);transform:translateY(1px)}}

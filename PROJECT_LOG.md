@@ -185,3 +185,8 @@
 - Layered continuous snowfall uses varied depth, drift and speed. Decoration ignores all pointer/touch input. Snow and garland animation stop and hide while a movie detail card or player is open, and pause in background tabs. Reduced-motion preferences show a still scene.
 - No user-facing toggle or automatic expiration: remove only when the owner requests it. Decoration is isolated in src/seasonal; playback, subtitles and catalogue are unchanged.
 - Performance: cropped pre-rendered garland strips, capped pixel ratio and particle counts, approximately 30fps. Syntax, lightweight render/pause/resume smoke checks and Pages build passed; visual appearance was not browser-tested.
+
+### 2026-12-03 — Winter visual revision
+- Replaced edge-frame tinsel with suspended viewport-fixed swags and corner drapes; larger, brighter and more frequent lights. Added a separate gently glowing garland under the profile header.
+- Replaced the striped hat with a shaded folded fabric/fur SVG asset. Increased snow density, flake size and contrast, retaining particle/refresh limits and playback suppression.
+- Syntax and static build checked; no playback or account changes.
