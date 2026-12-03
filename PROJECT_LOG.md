@@ -175,3 +175,7 @@
 - Replaced the two-row mobile toolbar with one row: play/pause, sound, time, CC and settings. Icons use lighter, unboxed styling with 44px touch areas.
 - Quality, speed and subtitle timing move into a compact settings popover on phones. Existing DOM controls/listeners are reused and return to their original positions on desktop; playback, backend and subtitle logic remain unchanged. The settings menu supports outside-tap/Escape dismissal and keeps the existing auto-hide UI visible while open.
 - JavaScript syntax and static build passed. Physical-device interaction was not tested.
+
+### 2026-12-03 — Mobile top-bar settings
+- Moved the existing CC toggle and settings menu together to the top-right of the mobile player. Quality/speed/timing controls remain in the menu, which now opens downward. Bottom toolbar contains only play/pause, sound, time and the timeline. Desktop placement and playback behaviour are unchanged; touch targets remain 44px.
+- Syntax check and Pages build passed; physical-device testing remains with the owner.
