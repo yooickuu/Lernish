@@ -2,7 +2,7 @@
 // Для секретного хранения Wyzie: задайте WYZIE_API_KEY в Worker и очистите его здесь.
 // Укажите URL СВОЕГО развёрнутого cloudflare-worker.js. Чужой прокси не подставляется.
 export const PROXY_WORKER_URL = "https://lernish-media.vercel.app";
-export const MEDIA_PROXY_URL = PROXY_WORKER_URL || globalThis.LERNISH_PREVIEW_PROXY || "";
+export const MEDIA_PROXY_URL = globalThis.LERNISH_PREVIEW_PROXY || PROXY_WORKER_URL || "";
 // Проверенные прямые ссылки можно добавить в src/data/streams.json.
 
 export const TMDB_API_KEY = "b19784d9ddcb5c3115a1541bd3f4ab80";

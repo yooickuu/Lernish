@@ -1,3 +1,6 @@
+import { fileSubtitleCache } from '../lib/subtitle-cache.mjs';
+import path from 'node:path';
+const subtitleCache=fileSubtitleCache(process.env.VERCEL?'/tmp/lernish/data/subs-cache':path.resolve('data/subs-cache'));
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import worker from '../lib/worker.mjs';
@@ -19,7 +22,7 @@ export default async function handler(req,res){
   url.pathname='/'+route;
   url.searchParams.delete('__route');
   const request=new Request(url,{method:req.method,headers:req.headers,signal:controller.signal});
-  const response=await worker.fetch(request,process.env);
+  const response=await worker.fetch(request,{...process.env,SUBTITLE_CACHE:subtitleCache});
   res.writeHead(response.status,Object.fromEntries(response.headers));
   if(response.body)await pipeline(Readable.fromWeb(response.body),res);else res.end();
  }catch{if(!res.headersSent)res.writeHead(502,{'Content-Type':'application/json'});if(!res.destroyed)res.end(JSON.stringify({error:'Video service is temporarily unavailable.'}));}

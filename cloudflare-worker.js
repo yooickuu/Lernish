@@ -1,3 +1,4 @@
+import { synchronizedSubs } from './backend/lib/subtitles.mjs';
 // Lernish — Cloudflare Workers ES Module. No npm dependencies.
 // Optional secrets/vars: WYZIE_API_KEY, ALLOWED_ORIGIN, ALLOWED_HOSTS.
 const WYZIE = 'https://sub.wyzie.io';
@@ -257,6 +258,11 @@ export default {
       const headers=new Headers({'Accept-Encoding':'identity'});
       let target;
       if(url.pathname==='/subs') {
+        if(url.searchParams.get('sync')==='1'){
+          const result=await synchronizedSubs(url.searchParams,env,validTarget,request.signal);
+          if(url.searchParams.get('output')==='vtt')return new Response(result.vtt,{headers:{...cors,'Content-Type':'text/vtt; charset=utf-8','Cache-Control':'private, no-store'}});
+          return reply(result);
+        }
         const id=url.searchParams.get('id');
         if(!/^tt\d+$/.test(id || '')) return reply({error:'Invalid IMDb ID'},400);
         target=new URL('/search',WYZIE);

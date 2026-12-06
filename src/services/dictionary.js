@@ -1,4 +1,4 @@
-import { readCache, writeCache } from "./cache.js";
+import { readCache, writeCache, fetchTimed } from "./cache.js";
 import { MYMEMORY_API_URL } from "../config.js";
 
 /**
@@ -205,33 +205,80 @@ export function lookupLocalWord(rawWord) {
       return LOCAL_DICT[candidate];
     }
   }
-  const cached=readCache(`word:v3:${String(rawWord).toLowerCase()}`);return validTranslation(cached,String(rawWord))?cached:null;
+  const cached=apiCache.get(String(rawWord).toLowerCase())||readCache(`word:v3:${String(rawWord).toLowerCase()}`);return validTranslation(cached,String(rawWord))?cached:null;
 }
 
 /**
  * Переводит слово: сначала за 0 мс из локального словаря,
  * затем (если редкое слово отсутствует) через MyMemory API с кэшированием в памяти.
  */
-export function translateWord(rawWord){
- const clean=String(rawWord).toLowerCase().replace(/[’‘]/g,"'").replace(/^[^a-z']+|[^a-z']+$/g,'');
- const local=lookupLocalWord(clean);if(local)return Promise.resolve(local);if(!clean)return Promise.resolve('Перевод недоступен');
- if(pendingWords.has(clean))return pendingWords.get(clean);
- const promise=translateRemote(clean).finally(()=>pendingWords.delete(clean));pendingWords.set(clean,promise);return promise;
+const contextKey=(word,sentence)=>`word:context:v1:${word.toLowerCase()}:${sentence.trim()}`;
+export function cachedWord(word,sentence=''){
+ const key=contextKey(word,sentence),hit=apiCache.get(key)||readCache(key);
+ if(validTranslation(hit,word)){apiCache.set(key,hit);return hit;}return null;
 }
-async function translateRemote(clean){
- if(apiCache.has(clean))return apiCache.get(clean);
+const wordQueue=[];let wordActive=0;
+function drainWords(){
+ while(wordActive<2&&wordQueue.length){const job=wordQueue.shift();
+  if(job.controller.signal.aborted){job.resolve('');continue;}
+  wordActive++;
+  translateRemote(job.word,job.sentence,job.controller.signal).catch(()=>'').then(job.resolve).finally(()=>{wordActive--;drainWords();});
+ }
+}
+export function translateWord(rawWord,{sentence='',signal,background=false}={}){
+ const word=String(rawWord).toLowerCase().replace(/[’‘]/g,"'").replace(/^[^a-z']+|[^a-z']+$/g,'');
+ if(!word||signal?.aborted)return Promise.resolve('');
+ const hit=cachedWord(word,sentence);if(hit)return Promise.resolve(hit);
+ if(!sentence&&lookupLocalWord(word))return Promise.resolve(lookupLocalWord(word));
+ const key=contextKey(word,sentence);
+ let job=pendingWords.get(key);
+ if(!job||job.controller.signal.aborted){
+  job={word,sentence,controller:new AbortController(),users:new Set()};
+  job.promise=new Promise(resolve=>job.resolve=resolve).finally(()=>{if(pendingWords.get(key)===job)pendingWords.delete(key);});
+  pendingWords.set(key,job);if(background)wordQueue.push(job);else wordQueue.unshift(job);
+ }
+ return new Promise(resolve=>{
+  const user={};job.users.add(user);let done=false;
+  const finish=value=>{if(done)return;done=true;signal?.removeEventListener('abort',abort);job.users.delete(user);if(!job.users.size)job.controller.abort();resolve(value);};
+  const abort=()=>finish('');signal?.addEventListener('abort',abort,{once:true});
+  job.promise.then(finish);drainWords();
+ });
+}
+async function translateRemote(word,sentence,signal){
+ const key=contextKey(word,sentence);
+ if(sentence){
+  // Mark the target inside the complete scene line; never treat a whole translated
+  // sentence as a word translation when the provider removes the delimiters.
+  const words=sentence.match(/[a-z]+(?:['’][a-z]+)?/gi)||[];
+  const target=words.find(w=>w.toLowerCase().replace(/’/g,"'")===word);
+  if(target)try{
+   const at=sentence.toLowerCase().indexOf(target.toLowerCase());
+   const marked=sentence.slice(0,at)+'⟦'+target+'⟧'+sentence.slice(at+target.length);
+   const r=await fetchTimed(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=${encodeURIComponent(marked)}`,{signal},3000);
+   const text=(JSON.parse(r.body)?.[0]||[]).map(x=>x?.[0]||'').join('');
+   const translated=text.match(/⟦([^⟧]+)⟧/)?.[1]?.trim();
+   if(validTranslation(translated,word)){apiCache.set(key,translated);writeCache(key,translated,30*86400000);return translated;}
+  }catch{}
+ }
+ if(signal?.aborted)return '';
+ const local=lookupLocalWord(word);if(local)return local;
  try{
-   const r=await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&dt=bd&q=${encodeURIComponent(clean)}`,{signal:AbortSignal.timeout(2500)});
-   if(!r.ok)throw Error();const data=await r.json();
-   const definitions=(data?.[1]||[]).flatMap(group=>group?.[1]||[]).filter(t=>validTranslation(t,clean));
-   const text=definitions.length?[...new Set(definitions)].slice(0,3).join(' / '):(data?.[0]||[]).map(part=>part?.[0]||'').join('').trim();
-   if(validTranslation(text,clean)){apiCache.set(clean,text);writeCache(`word:v3:${clean}`,text,30*86400000);return text;}
+  const r=await fetchTimed(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&dt=bd&q=${encodeURIComponent(word)}`,{signal},2500);
+  const data=JSON.parse(r.body),definitions=(data?.[1]||[]).flatMap(g=>g?.[1]||[]).filter(t=>validTranslation(t,word));
+  const text=definitions.length?[...new Set(definitions)].slice(0,3).join(' / '):(data?.[0]||[]).map(p=>p?.[0]||'').join('').trim();
+  if(validTranslation(text,word)){apiCache.set(word,text);writeCache(`word:v3:${word}`,text,30*86400000);return text;}
  }catch{}
-
- const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),3500);
- try{const res=await fetch(`${MYMEMORY_API_URL}?q=${encodeURIComponent(clean)}&langpair=en|ru`,{signal:controller.signal});if(!res.ok)throw Error();const data=await res.json();
- const candidates=[data?.responseData?.translatedText,...(Array.isArray(data.matches)?data.matches.filter(m=>String(m.segment||'').toLowerCase()===clean).sort((a,b)=>Number(b.quality||0)-Number(a.quality||0)).map(m=>m.translation):[])];
- const text=candidates.find(t=>validTranslation(t,clean));if(!text)return 'Перевод не найден';
- const normalized=text.trim();apiCache.set(clean,normalized);writeCache(`word:v3:${clean}`,normalized,30*86400000);return normalized;
- }catch{return 'Перевод временно недоступен'}finally{clearTimeout(timeout)}
+ if(signal?.aborted)return '';
+ try{
+  const r=await fetchTimed(`${MYMEMORY_API_URL}?q=${encodeURIComponent(word)}&langpair=en|ru`,{signal},3500),data=JSON.parse(r.body),text=data?.responseData?.translatedText;
+  if(validTranslation(text,word)){apiCache.set(word,text);writeCache(`word:v3:${word}`,text,30*86400000);return text;}
+ }catch{}
+ return '';
+}
+export function prefetchWords(cues,{signal}={}){
+ for(const cue of cues){
+  const words=[...new Set((cue.en.match(/[a-z]+(?:['’][a-z]+)?/gi)||[]).map(w=>w.toLowerCase()))]
+   .filter(w=>w.length>3&&!/^(this|that|with|have|they|your|what|when|were|been|there|them|just)$/.test(w)).slice(0,4);
+  for(const word of words)translateWord(word,{sentence:cue.en,signal,background:true});
+ }
 }

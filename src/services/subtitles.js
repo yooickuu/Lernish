@@ -91,7 +91,7 @@ export function pairDualSubtitles(enCues, ruCues) {
   return enCues.map(en=>{
     // A nearby line is not necessarily the translation. Require aligned boundaries.
     const matches=ruCues.filter(ru=>Math.abs(ru.start-en.start)<=0.25&&Math.abs(ru.end-en.end)<=0.25);
-    return {start:en.start,end:en.end,en:en.text,ru:cachedSentence(en.text)||(matches.length===1?matches[0].text:'')};
+    return {start:en.start,end:en.end,en:en.text,ru:(matches.length===1?matches[0].text:'')||cachedSentence(en.text)};
   });
 }
 
@@ -109,9 +109,22 @@ export function rankReleases(list) {
   };
   return [...list].filter(s=>score(s)>-1000).sort((a,b)=>score(b)-score(a));
 }
-export async function loadSubtitlesForMovie(movie, { signal, onEnglish } = {}) {
+export async function loadSubtitlesForMovie(movie, { signal, onEnglish, onSynchronized } = {}) {
   try {
     const imdbId = await resolveImdb(movie, { signal });
+    if(PROXY_WORKER_URL&&onSynchronized){
+      const syncKey=`subs:aligned:v2:${imdbId}:${movie.season||0}:${movie.episode||0}:${movie.videoFileName||''}`;
+      const saved=readCache(syncKey);
+      if(saved?.sync?.applied)onSynchronized(saved);
+      else (async()=>{
+        const q=new URLSearchParams({id:imdbId,type:movie.type||'movie',sync:'1'});
+        if(movie.type==='tv'){q.set('season',movie.season);q.set('episode',movie.episode);}
+        if(movie.videoFileName)q.set('video',movie.videoFileName);
+        const r=await fetchTimed(`${PROXY_WORKER_URL.replace(/\/$/,'')}/subs?${q}`,{signal,headers:await authHeaders()},23000);
+        const data=JSON.parse(r.body);
+        if(data.sync?.applied&&data.en?.length&&data.ru?.length&&!signal?.aborted){writeCache(syncKey,data,7*86400000);onSynchronized(data);}
+      })().catch(()=>{});
+    }
     const key = `subs:v5:${imdbId}:${movie.season || 0}:${movie.episode || 0}`;
     const cached = readCache(key);
     if (cached) { onEnglish?.(cached.cues); return cached; }

@@ -3,8 +3,8 @@ import { SelectMenu } from "../ui/select-menu.js";
 import { formatPlaybackTime } from "../services/format.js";
 import { loadSeason } from "../services/tmdb.js";
 import { resolveVideoStreams, invalidateStreams } from "../services/streams.js";
-import { loadSubtitlesForMovie, translateSentence, cachedSentence, loadStreamSubtitles, preTranslateCues } from "../services/subtitles.js";
-import { translateWord, lookupLocalWord } from "../services/dictionary.js";
+import { loadSubtitlesForMovie, translateSentence, cachedSentence, loadStreamSubtitles, preTranslateCues, pairDualSubtitles } from "../services/subtitles.js";
+import { translateWord, lookupLocalWord, cachedWord, prefetchWords } from "../services/dictionary.js";
 
 const ICONS = {
   play: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
@@ -102,7 +102,7 @@ export class LernishPlayer {
     document.getElementById('save-word-btn').addEventListener('click', async e => {
       if(!this.activeCue || !this.activeWordEl)return;
       const button=e.currentTarget,token=this.lookupToken;button.disabled=true;
-      try{const word=this.popoverWordEn.textContent,sentence=this.activeCue.en;const translation=await translateWord(word);if(/^(Перевод|нет сети)/i.test(translation))throw Error();await saveWord({word,translation,sentence});if(token===this.lookupToken){button.textContent='Saved';if(!matchMedia('(prefers-reduced-motion: reduce)').matches)button.animate?.([{opacity:.3},{opacity:1}],{duration:220,easing:'ease-out'});}}
+      try{const word=this.popoverWordEn.textContent,sentence=this.activeCue.en;const translation=await translateWord(word,{sentence,signal:this.wordController?.signal});if(!translation||/^(Перевод|нет сети)/i.test(translation))throw Error();await saveWord({word,translation,sentence});if(token===this.lookupToken){button.textContent='Saved';if(!matchMedia('(prefers-reduced-motion: reduce)').matches)button.animate?.([{opacity:.3},{opacity:1}],{duration:220,easing:'ease-out'});}}
       catch{if(token===this.lookupToken)button.textContent='Try again';}finally{button.disabled=false;}
     });
     this.qualitySelect.addEventListener('change', () => {
@@ -334,8 +334,7 @@ export class LernishPlayer {
     const retainedCues=refresh&&sameMedia?this.cues:[];
     this.lastValidTime = startTime;
     this.playingMovie = movie;
-    this.offsetKey=`lernish:offset:${movie.type||'movie'}:${movie.tmdbId}:${movie.season||0}:${movie.episode||0}`;
-    try{this.subtitleOffset=Math.max(-120,Math.min(120,Number(localStorage.getItem(this.offsetKey))||0))}catch{this.subtitleOffset=0}this.updateOffsetUI();
+    this.restoreSubtitleOffset(movie);
     if(!canWatch(movie.type)){this.detachStream();this.showStatus("Your viewing access has expired. Open your profile.");return;}
     this.detachStream();
     this.resetSubtitles();
@@ -346,9 +345,15 @@ export class LernishPlayer {
     this.showStatus("Loading...");
     this.usingProviderSubtitles=false;
     this.subCandidates=[];
+    this.synchronizedTrack=null;
     if(retainedCues.length)this.cues=retainedCues;
-    else loadSubtitlesForMovie(movie,{signal,onEnglish:cues=>{if(token===this.openToken&&!this.usingProviderSubtitles){this.cues=cues;this.syncSubtitleAt(this.video.currentTime)}}}).then(result=>{
-      if(token !== this.openToken) return;
+    else loadSubtitlesForMovie(movie,{signal,onSynchronized:data=>{
+      if(token!==this.openToken||signal.aborted)return;
+      this.synchronizedTrack=data;
+      const en=this.usingProviderSubtitles?this.cues.map(c=>({start:c.start,end:c.end,text:c.en})):data.en;
+      this.cues=pairDualSubtitles(en,data.ru);this.subCandidates=[this.cues];this.syncSubtitleAt(this.video.currentTime);
+    },onEnglish:cues=>{if(token===this.openToken&&!this.usingProviderSubtitles&&!this.synchronizedTrack){this.cues=cues;this.syncSubtitleAt(this.video.currentTime)}}}).then(result=>{
+      if(token !== this.openToken||this.synchronizedTrack) return;
       this.subCandidates = result.candidates || (result.cues?.length ? [result.cues] : []);
       if(this.usingProviderSubtitles)return;
       this.cues = this.pickBestSubTrack(this.subCandidates, this.video.duration);
@@ -375,7 +380,7 @@ export class LernishPlayer {
     loadStreamSubtitles(stream.subtitles,{signal:this.loadController?.signal}).then(cues=>{
       if(captionToken!==this.streamToken||!cues.length)return;
       if(Number.isFinite(this.video.duration)&&cues.at(-1).end>this.video.duration+15)return;
-      this.usingProviderSubtitles=true;this.cues=cues;this.syncSubtitleAt(this.video.currentTime);
+      this.usingProviderSubtitles=true;this.cues=this.synchronizedTrack?pairDualSubtitles(cues.map(c=>({start:c.start,end:c.end,text:c.en})),this.synchronizedTrack.ru):cues;this.syncSubtitleAt(this.video.currentTime);
     });
     this.setQualities([]);
     this.activeCue = null;
@@ -571,6 +576,22 @@ export class LernishPlayer {
     }
   }
 
+  restoreSubtitleOffset(movie){
+    this.offsetKey=`lernish:offset:${movie.type||'movie'}:${movie.tmdbId}`;
+    this.subtitleOffset=0;
+    try{
+      let stored=localStorage.getItem(this.offsetKey);
+      if(stored===null){
+        const legacy=`${this.offsetKey}:${movie.season||0}:${movie.episode||0}`;
+        stored=localStorage.getItem(legacy);
+        if(stored!==null)localStorage.setItem(this.offsetKey,stored);
+      }
+      const value=Number(stored);
+      this.subtitleOffset=Number.isFinite(value)?Math.max(-120,Math.min(120,value)):0;
+    }catch{}
+    this.updateOffsetUI();
+  }
+
   updateOffsetUI(){const label=document.getElementById('sub-offset-value');if(label)label.textContent=`${this.subtitleOffset>0?'+':''}${this.subtitleOffset.toFixed(1)} s`}
 
   syncTimeUI() {
@@ -626,6 +647,7 @@ export class LernishPlayer {
       return;
     }
 
+    this.wordPrefetchController?.abort();
     this.activeCue = cue;
     this.hidePopover();
 
@@ -639,7 +661,11 @@ export class LernishPlayer {
     this.renderCueWords(cue);
     this.subtitleBox.classList.remove("hidden");
     const idx = this.cues.indexOf(cue);
-    if(idx>=0)preTranslateCues(this.cues,idx,this.loadController?.signal);
+    if(idx>=0){
+      preTranslateCues(this.cues,idx,this.loadController?.signal);
+      this.wordPrefetchController=new AbortController();
+      prefetchWords(this.cues.slice(idx,idx+2),{signal:AbortSignal.any([this.wordPrefetchController.signal,...(this.loadController?[this.loadController.signal]:[])])});
+    }
   }
 
   renderCueWords(cue) {
@@ -708,7 +734,10 @@ export class LernishPlayer {
 
     this.saveWordBtn.textContent="Save word";
     this.popoverWordEn.textContent = word;
-    const localWord = lookupLocalWord(word);
+    this.wordController?.abort();this.wordController=new AbortController();
+    const signal=AbortSignal.any([this.wordController.signal,...(this.loadController?[this.loadController.signal]:[])]);
+    const contextWord=cachedWord(word,cue.en);
+    const localWord = contextWord||lookupLocalWord(word);
     this.popoverWordRu.textContent = localWord || "Translating…";
     this.wakeControls();
     this.popoverSentenceRu.textContent = cue.ru || cachedSentence(cue.en) || "Translating sentence…";
@@ -719,13 +748,13 @@ export class LernishPlayer {
     const token = ++this.lookupToken;
     const expectedCue = cue;
     const showWord = async () => {
-      const translation = localWord || await translateWord(word);
+      const translation = contextWord || await translateWord(word,{sentence:cue.en,signal}) || localWord;
       if(token !== this.lookupToken || this.activeCue !== expectedCue || this.activeWordEl !== wordEl) return;
       this.popoverWordRu.textContent = translation || "Translation unavailable";
       this.positionPopover(wordEl);
     };
     const showSentence = async () => {
-      const translation = expectedCue.ru || await translateSentence(expectedCue.en);
+      const translation = expectedCue.ru || await translateSentence(expectedCue.en,{signal});
       if(token !== this.lookupToken || this.activeCue !== expectedCue || this.activeWordEl !== wordEl) return;
 
       expectedCue.ru = translation || "";
@@ -750,6 +779,7 @@ export class LernishPlayer {
 
   hidePopover() {
     clearTimeout(this.popoverLeaveTimer);
+    this.wordController?.abort();
     ++this.lookupToken;
     this.isTouchLocked = false;
     this.resumeAfterInspect = false;
