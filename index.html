@@ -112,16 +112,19 @@
 
   <!-- Watch page; fullscreen is optional. -->
   <div id="player-overlay" class="player-overlay hidden" aria-hidden="true">
-    <div class="watch-layout">
-    <aside class="watch-related" aria-labelledby="related-heading"><h2 id="related-heading">Похожие</h2><div id="related-titles" class="related-titles"></div></aside>
-    <div id="player-container" class="player-container">
-      <div class="player-topbar">
+    <div class="watch-page-header">
         <button id="player-close-btn" class="btn-surface player-back-btn" type="button">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m15 18-6-6 6-6" />
           </svg>
           <span>Back</span>
         </button>
+    </div>
+    <div class="watch-layout">
+    <aside class="watch-related" aria-labelledby="related-heading"><h2 id="related-heading">Похожие</h2><div id="related-titles" class="related-titles"></div></aside>
+    <div id="player-container" class="player-container">
+      <div class="player-topbar">
+
         <div class="player-movie-meta">
           <div id="player-sources" class="hidden" aria-hidden="true"></div>
 
