@@ -23,16 +23,20 @@ export function createLocalServer(workerImpl=worker){return http.createServer(as
     }
     const route=name.replace(/^\/api(?=\/)/,'/').replace(/^\/\//,'/');
     const canonical=route==='/stream'?'/resolve':route;
-    if(['/resolve','/proxy','/subs','/health','/warm'].includes(canonical)) {
+    if(['/resolve','/proxy','/subs','/health','/warm','/translations'].includes(canonical)) {
       const controller=new AbortController();
       res.on('close',()=>{if(!res.writableEnded)controller.abort()});
       const scheme=req.headers['x-forwarded-proto']==='https'?'https':'http';
       const target=new URL(req.url,`${scheme}://${req.headers.host}`);target.pathname=canonical;
-      const request=new Request(target,{method:req.method,headers:req.headers,signal:controller.signal});
-      const response=await workerImpl.fetch(request,{...process.env,ALLOWED_ORIGIN:target.origin,SUBTITLE_CACHE:subtitleCache,FIREBASE_API_KEY:FIREBASE_CONFIG.apiKey,FIREBASE_PROJECT_ID:FIREBASE_CONFIG.projectId,SESSION_SECRET:sessionSecret});
+      let body;
+      if(req.method==='POST'){let size=0;const chunks=[];for await(const chunk of req){size+=chunk.length;if(size>131072){res.writeHead(413);res.end();return;}chunks.push(chunk);}body=Buffer.concat(chunks);}
+      const request=new Request(target,{method:req.method,headers:req.headers,body,signal:controller.signal});
+      const background=[];
+      const response=await workerImpl.fetch(request,{...process.env,ALLOWED_ORIGIN:target.origin,SUBTITLE_CACHE:subtitleCache,FIREBASE_API_KEY:FIREBASE_CONFIG.apiKey,FIREBASE_PROJECT_ID:FIREBASE_CONFIG.projectId,SESSION_SECRET:sessionSecret},{waitUntil:task=>background.push(task)});
       res.writeHead(response.status,Object.fromEntries(response.headers));
       if(response.body) await pipeline(Readable.fromWeb(response.body),res);
       else res.end();
+      await Promise.allSettled(background);
       return;
     }
     const file=path.resolve(root,'.'+(name==='/'?'/index.html':name));

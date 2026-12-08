@@ -109,15 +109,15 @@ export function rankReleases(list) {
   };
   return [...list].filter(s=>score(s)>-1000).sort((a,b)=>score(b)-score(a));
 }
-export async function loadSubtitlesForMovie(movie, { signal, onEnglish, onSynchronized } = {}) {
+async function loadSubtitlesNow(movie, { signal, onEnglish, onSynchronized, preferStream=false } = {}) {
   try {
     const imdbId = await resolveImdb(movie, { signal });
     if(PROXY_WORKER_URL&&onSynchronized){
-      const syncKey=`subs:aligned:v2:${imdbId}:${movie.season||0}:${movie.episode||0}:${movie.videoFileName||''}`;
+      const syncKey=`subs:aligned:v3:${imdbId}:${movie.season||0}:${movie.episode||0}:${movie.videoFileName||''}:${preferStream?'stream':'wyzie'}`;
       const saved=readCache(syncKey);
       if(saved?.sync?.applied)onSynchronized(saved);
       else (async()=>{
-        const q=new URLSearchParams({id:imdbId,type:movie.type||'movie',sync:'1'});
+        const q=new URLSearchParams({tmdbId:movie.tmdbId,id:imdbId,type:movie.type||'movie',sync:'1'});
         if(movie.type==='tv'){q.set('season',movie.season);q.set('episode',movie.episode);}
         if(movie.videoFileName)q.set('video',movie.videoFileName);
         const r=await fetchTimed(`${PROXY_WORKER_URL.replace(/\/$/,'')}/subs?${q}`,{signal,headers:await authHeaders()},23000);
@@ -256,4 +256,21 @@ async function translateSentenceOnce(sentence,signal) {
   } catch {
     return "";
   }
+}
+
+const warmingSubtitles=new Map();
+const subtitleKey=m=>`${m.type||'movie'}:${m.tmdbId}:${m.season||0}:${m.episode||0}`;
+export function prepareSubtitleTrack(movie){
+ const key=subtitleKey(movie);if(warmingSubtitles.has(key)||warmingSubtitles.size>=2)return;
+ const entry={};warmingSubtitles.set(key,entry);
+ entry.promise=loadSubtitlesNow(movie,{signal:AbortSignal.timeout(30000),onEnglish:cues=>entry.english=cues,onSynchronized:data=>entry.synced=data})
+ .finally(()=>setTimeout(()=>{if(warmingSubtitles.get(key)===entry)warmingSubtitles.delete(key);},30000));
+}
+export async function loadSubtitlesForMovie(movie,options={}){
+ const warm=warmingSubtitles.get(subtitleKey(movie));
+ if(!warm||options.preferStream)return loadSubtitlesNow(movie,options);
+ if(warm.english&&!options.signal?.aborted)options.onEnglish?.(warm.english);
+ const result=await warm.promise;
+ if(!options.signal?.aborted){options.onEnglish?.(result.cues);if(warm.synced)options.onSynchronized?.(warm.synced);else return loadSubtitlesNow(movie,options);}
+ return result;
 }

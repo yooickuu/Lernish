@@ -7,7 +7,7 @@ const warming = new Map();
 const cacheKey = movie => `stream:v12:${account.user?.uid||'guest'}:${PROXY_WORKER_URL}:${streamKey(movie)}`;
 export function prepareVideoStreams(movie) {
   const key=cacheKey(movie);
-  if(readCache(key)||warming.has(key))return;
+  if(readCache(key)||warming.has(key)||warming.size>=2)return;
   const pending=resolveVideoStreams(movie).finally(()=>warming.delete(key));
   warming.set(key,pending);
 }
@@ -40,6 +40,7 @@ export async function resolveVideoStreams(movie, { signal, refresh = false } = {
     if (direct.length && !REQUIRE_ACCESS) return {sources:writeCache(key,direct,5*60000)};
     if (!PROXY_WORKER_URL) return {sources:[],error:'Просмотр ещё не подключён. Каталог доступен.'};
     const params=new URLSearchParams({tmdbId:movie.tmdbId,type:movie.type || 'movie'});
+    if(movie.imdbId)params.set('id',movie.imdbId);
     if(movie.type==='tv') {params.set('season',movie.season);params.set('episode',movie.episode);}
     if(refresh)params.set('refresh','1');
     const controller=new AbortController();

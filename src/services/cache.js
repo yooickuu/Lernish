@@ -7,7 +7,7 @@ export function writeCache(key, value, ttl = 86400000) {
   return value;
 }
 export function dropCache(key) { try { localStorage.removeItem(PREFIX + key); } catch {} }
-export async function fetchTimed(url, options = {}, timeout = 12000) {
+async function fetchTimedNow(url, options = {}, timeout = 12000) {
   const c = new AbortController();
   const abort = () => c.abort();
   if (options.signal?.aborted) abort();
@@ -21,3 +21,7 @@ export async function fetchTimed(url, options = {}, timeout = 12000) {
     return { body, headers: r.headers, url: r.url, status: r.status };
   } finally { clearTimeout(timer); options.signal?.removeEventListener('abort', abort); }
 }
+
+const requests=[];let activeRequests=0;
+function drainRequests(){while(activeRequests<4&&requests.length){const job=requests.shift();if(job.options.signal?.aborted){job.reject(new DOMException('Aborted','AbortError'));continue;}activeRequests++;fetchTimedNow(job.url,job.options,job.timeout).then(job.resolve,job.reject).finally(()=>{activeRequests--;drainRequests();});}}
+export function fetchTimed(url,options={},timeout=12000){return new Promise((resolve,reject)=>{requests.push({url,options,timeout,resolve,reject});drainRequests();});}

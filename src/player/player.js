@@ -1,10 +1,10 @@
+import { cueTranslation, prepareCueTranslations } from '../services/cue-translations.js';
 import { saveWord, canWatch } from '../services/account.js';
 import { SelectMenu } from "../ui/select-menu.js";
 import { formatPlaybackTime } from "../services/format.js";
 import { loadSeason } from "../services/tmdb.js";
 import { resolveVideoStreams, invalidateStreams } from "../services/streams.js";
-import { loadSubtitlesForMovie, translateSentence, cachedSentence, loadStreamSubtitles, preTranslateCues, pairDualSubtitles } from "../services/subtitles.js";
-import { translateWord, lookupLocalWord, cachedWord, prefetchWords } from "../services/dictionary.js";
+import { loadSubtitlesForMovie, loadStreamSubtitles, pairDualSubtitles } from "../services/subtitles.js";
 
 const ICONS = {
   play: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
@@ -19,6 +19,7 @@ export class LernishPlayer {
     this.container = document.getElementById("player-container");
     this.video = document.getElementById("video-element");
     this.closeBtn = document.getElementById("player-close-btn");
+    this.fullscreenBtn=document.getElementById("ctrl-fullscreen");
     this.titleEl = document.getElementById("player-movie-title");
     this.sourcesEl = document.getElementById("player-sources");
     this.statusEl = document.getElementById("player-status");
@@ -76,6 +77,7 @@ export class LernishPlayer {
 
   bindEvents() {
     this.closeBtn.addEventListener("click", () => this.close());
+    this.fullscreenBtn.addEventListener("click",()=>this.toggleFullscreen());
 
     this.video.addEventListener("click", () => {
       if(this.tapWokeControls) { this.tapWokeControls=false; return; }
@@ -102,7 +104,7 @@ export class LernishPlayer {
     document.getElementById('save-word-btn').addEventListener('click', async e => {
       if(!this.activeCue || !this.activeWordEl)return;
       const button=e.currentTarget,token=this.lookupToken;button.disabled=true;
-      try{const word=this.popoverWordEn.textContent,sentence=this.activeCue.en;const translation=await translateWord(word,{sentence,signal:this.wordController?.signal});if(!translation||/^(Перевод|нет сети)/i.test(translation))throw Error();await saveWord({word,translation,sentence});if(token===this.lookupToken){button.textContent='Saved';if(!matchMedia('(prefers-reduced-motion: reduce)').matches)button.animate?.([{opacity:.3},{opacity:1}],{duration:220,easing:'ease-out'});}}
+      try{const word=this.popoverWordEn.textContent,sentence=this.activeCue.en;const translation=cueTranslation(sentence)?.words[word.toLowerCase().replace(/[’‘]/g,"'")];if(!translation||/^(Перевод|нет сети)/i.test(translation))throw Error();await saveWord({word,translation,sentence});if(token===this.lookupToken){button.textContent='Saved';if(!matchMedia('(prefers-reduced-motion: reduce)').matches)button.animate?.([{opacity:.3},{opacity:1}],{duration:220,easing:'ease-out'});}}
       catch{if(token===this.lookupToken)button.textContent='Try again';}finally{button.disabled=false;}
     });
     this.qualitySelect.addEventListener('change', () => {
@@ -118,7 +120,8 @@ export class LernishPlayer {
       if(name === "pointerdown") this.tapWokeControls=e.pointerType!=="mouse" && this.container.classList.contains("controls-hidden");
       this.wakeControls();
     });
-    document.addEventListener("fullscreenchange", () => this.wakeControls());
+    const syncFullscreen=()=>{const active=document.fullscreenElement===this.container||document.webkitFullscreenElement===this.container;this.container.classList.toggle('is-fullscreen',active);this.fullscreenBtn.setAttribute('aria-pressed',String(active));this.fullscreenBtn.setAttribute('aria-label',active?'Выйти из полного экрана':'На весь экран');this.fullscreenBtn.title=active?'Выйти из полного экрана':'На весь экран';this.wakeControls();};
+    document.addEventListener('fullscreenchange',syncFullscreen);document.addEventListener('webkitfullscreenchange',syncFullscreen);
 
     this.subsToggleBtn.addEventListener("click", () => {
       this.subtitlesEnabled = !this.subtitlesEnabled;
@@ -271,6 +274,8 @@ export class LernishPlayer {
   }
 
   async open(movie) {
+    if(!canWatch(movie.type)){window.dispatchEvent(new Event("lernish-access-required"));return;}
+    window.dispatchEvent(new CustomEvent("lernish-watch-open",{detail:movie}));
     ++this.openToken;
     ++this.selectionToken;
     this.loadController?.abort();
@@ -281,8 +286,7 @@ export class LernishPlayer {
     this.overlay.classList.remove("hidden");
     this.overlay.setAttribute("aria-hidden","false");
     document.body.classList.add("no-scroll");
-    // Вызывается в обработчике пользовательского клика, до первого await.
-    if(!document.fullscreenElement) this.container.requestFullscreen?.().catch(()=>{});
+    this.overlay.scrollTop=0;
     this.wakeControls();
     this.episodeSelectors.classList.toggle("hidden",movie.type !== "tv");
     this.seasonSelect.replaceChildren();
@@ -377,6 +381,12 @@ export class LernishPlayer {
     this.usingProviderSubtitles=false;
     if(this.subCandidates?.length)this.cues=this.pickBestSubTrack(this.subCandidates,this.video.duration);
     const captionToken=this.streamToken;
+    if(stream.subtitles?.length)loadSubtitlesForMovie(this.playingMovie,{signal:this.loadController?.signal,preferStream:true,onSynchronized:data=>{
+      if(captionToken!==this.streamToken)return;this.synchronizedTrack=data;
+      const en=this.usingProviderSubtitles?this.cues.map(c=>({start:c.start,end:c.end,text:c.en})):data.en;
+      this.cues=pairDualSubtitles(en,data.ru);this.syncSubtitleAt(this.video.currentTime);
+    }}).catch(()=>{});
+
     loadStreamSubtitles(stream.subtitles,{signal:this.loadController?.signal}).then(cues=>{
       if(captionToken!==this.streamToken||!cues.length)return;
       if(Number.isFinite(this.video.duration)&&cues.at(-1).end>this.video.duration+15)return;
@@ -531,6 +541,7 @@ export class LernishPlayer {
   }
 
   close() {
+    this.translationController?.abort();
     for(const menu of this.selectMenus) menu.close(false);
     ++this.openToken;
     ++this.selectionToken;
@@ -540,9 +551,7 @@ export class LernishPlayer {
     this.detachStream();
     this.resetSubtitles();
 
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
-    }
+    if(document.fullscreenElement===this.container||document.webkitFullscreenElement===this.container)this.toggleFullscreen();
 
     this.overlay.classList.add("hidden");
     this.overlay.setAttribute("aria-hidden", "true");
@@ -561,10 +570,11 @@ export class LernishPlayer {
   }
 
   toggleFullscreen() {
-    if (!document.fullscreenElement) {
-      this.container.requestFullscreen?.().catch(() => {});
-    } else {
-      document.exitFullscreen().catch(() => {});
+    const active=document.fullscreenElement||document.webkitFullscreenElement;
+    if(active){const exit=document.exitFullscreen||document.webkitExitFullscreen;Promise.resolve(exit?.call(document)).catch(()=>{});}
+    else{const enter=this.container.requestFullscreen||this.container.webkitRequestFullscreen;
+      if(enter)Promise.resolve(enter.call(this.container)).catch(()=>{});
+      else this.video.webkitEnterFullscreen?.();
     }
   }
 
@@ -628,6 +638,16 @@ export class LernishPlayer {
   }
 
   syncSubtitleAt(videoTime) {
+    if(this.translationTrack!==this.cues&&this.cues.length){
+      this.translationTrack=this.cues;this.translationController?.abort();this.translationController=new AbortController();
+      const track=this.cues;
+      prepareCueTranslations(track,{type:this.playingMovie?.type||'movie',signal:AbortSignal.any([this.translationController.signal,...(this.loadController?[this.loadController.signal]:[])]),onUpdate:()=>{
+        if(this.cues!==track)return;
+        for(const cue of track){const pack=cueTranslation(cue.en);if(pack)cue.ru=pack.ru;}
+        if(this.activeWordEl&&this.activeCue)this.showPreparedTranslation(this.popoverWordEn.textContent,this.activeCue);
+      }}).catch(()=>{});
+    }
+
     if (!this.subtitlesEnabled || !this.cues.length) {
       this.activeCue = null;
       this.hidePopover();
@@ -660,12 +680,7 @@ export class LernishPlayer {
 
     this.renderCueWords(cue);
     this.subtitleBox.classList.remove("hidden");
-    const idx = this.cues.indexOf(cue);
-    if(idx>=0){
-      preTranslateCues(this.cues,idx,this.loadController?.signal);
-      this.wordPrefetchController=new AbortController();
-      prefetchWords(this.cues.slice(idx,idx+2),{signal:AbortSignal.any([this.wordPrefetchController.signal,...(this.loadController?[this.loadController.signal]:[])])});
-    }
+
   }
 
   renderCueWords(cue) {
@@ -734,34 +749,15 @@ export class LernishPlayer {
 
     this.saveWordBtn.textContent="Save word";
     this.popoverWordEn.textContent = word;
-    this.wordController?.abort();this.wordController=new AbortController();
-    const signal=AbortSignal.any([this.wordController.signal,...(this.loadController?[this.loadController.signal]:[])]);
-    const contextWord=cachedWord(word,cue.en);
-    const localWord = contextWord||lookupLocalWord(word);
-    this.popoverWordRu.textContent = localWord || "Translating…";
-    this.wakeControls();
-    this.popoverSentenceRu.textContent = cue.ru || cachedSentence(cue.en) || "Translating sentence…";
-    this.popover.classList.remove("hidden");
+    this.showPreparedTranslation(word,cue);
+    this.wakeControls();this.popover.classList.remove('hidden');this.positionPopover(wordEl);
+    ++this.lookupToken;
+  }
 
-    this.positionPopover(wordEl);
-
-    const token = ++this.lookupToken;
-    const expectedCue = cue;
-    const showWord = async () => {
-      const translation = contextWord || await translateWord(word,{sentence:cue.en,signal}) || localWord;
-      if(token !== this.lookupToken || this.activeCue !== expectedCue || this.activeWordEl !== wordEl) return;
-      this.popoverWordRu.textContent = translation || "Translation unavailable";
-      this.positionPopover(wordEl);
-    };
-    const showSentence = async () => {
-      const translation = expectedCue.ru || await translateSentence(expectedCue.en,{signal});
-      if(token !== this.lookupToken || this.activeCue !== expectedCue || this.activeWordEl !== wordEl) return;
-
-      expectedCue.ru = translation || "";
-      this.popoverSentenceRu.textContent = expectedCue.ru || "Sentence translation unavailable";
-      this.positionPopover(wordEl);
-    };
-    await Promise.all([showWord(),showSentence()]);
+  showPreparedTranslation(word,cue){
+    const pack=cueTranslation(cue.en);
+    this.popoverWordRu.textContent=pack?.words[word.toLowerCase().replace(/[’‘]/g,"'")]||'Translation is preparing…';
+    this.popoverSentenceRu.textContent=pack?.ru||cue.ru||'Sentence translation is preparing…';
   }
 
   positionPopover(wordEl) {

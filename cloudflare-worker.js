@@ -1,4 +1,5 @@
-import { synchronizedSubs } from './backend/lib/subtitles.mjs';
+import { translateBatch } from './backend/lib/translations.mjs';
+import { synchronizedSubs, rememberStreamReference } from './backend/lib/subtitles.mjs';
 // Lernish — Cloudflare Workers ES Module. No npm dependencies.
 // Optional secrets/vars: WYZIE_API_KEY, ALLOWED_ORIGIN, ALLOWED_HOSTS.
 const WYZIE = 'https://sub.wyzie.io';
@@ -212,15 +213,16 @@ export function filterQuality(text,height){
 }
 
 export default {
-  async fetch(request, env = {}) {
+  async fetch(request, env = {}, context = {}) {
     const origin=request.headers.get('origin') || '';
     const origins=(env.ALLOWED_ORIGIN || '').split(',').map(s=>s.trim()).filter(Boolean);
-    const cors={ 'Access-Control-Allow-Origin':'*', 'Access-Control-Allow-Methods':'GET,HEAD,OPTIONS', 'Access-Control-Allow-Headers':'Range,If-Range,Content-Type,Authorization', 'Access-Control-Expose-Headers':'Content-Range,Accept-Ranges,Content-Length,X-Final-Url', 'Vary':'Origin' };
+    const cors={ 'Access-Control-Allow-Origin':'*', 'Access-Control-Allow-Methods':'GET,HEAD,OPTIONS,POST', 'Access-Control-Allow-Headers':'Range,If-Range,Content-Type,Authorization', 'Access-Control-Expose-Headers':'Content-Range,Accept-Ranges,Content-Length,X-Final-Url', 'Vary':'Origin' };
     const reply=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{...cors,'Content-Type':'application/json','Cache-Control':'no-store'}});
     if(origins.length && origin && !origins.includes(origin)) return new Response('Origin not allowed',{status:403});
     if(request.method==='OPTIONS') return new Response(null,{status:204,headers:cors});
-    if(!['GET','HEAD'].includes(request.method)) return reply({error:'Method not allowed'},405);
+    if(!['GET','HEAD'].includes(request.method)&&!(request.method==='POST'&&/^\/(api\/)?translations$/.test(new URL(request.url).pathname))) return reply({error:'Method not allowed'},405);
     const url=new URL(request.url);
+    if(url.pathname==='/api/translations')url.pathname='/translations';
     if(url.pathname==='/api/resolve')url.pathname='/resolve';
     if(url.pathname==='/api/warm')url.pathname='/warm';
     if(url.pathname==='/api/stream')url.pathname='/resolve';
@@ -233,22 +235,39 @@ export default {
     let access;
     try {access=await authorizeMedia(request,url,env);}catch{return reply({error:'Viewing access is unavailable. Open your profile.'},403);}
     try {
+      if(url.pathname==='/translations'){
+        if(request.method!=='POST')return reply({error:'POST required'},405);
+        const raw=await request.text();if(raw.length>131072)return reply({error:'Batch too large'},413);
+        try{return reply({lines:await translateBatch(JSON.parse(raw).lines,env,AbortSignal.any([request.signal,AbortSignal.timeout(25000)]))});}
+        catch(e){return reply({error:e.status===503?'Context translation is not configured':'Translation temporarily unavailable'},e.status||502);}
+      }
       if(url.pathname==='/resolve') {
         globalThis.__resolveCache ||= new Map();
         const rKey = `${url.searchParams.get("type")||"movie"}:${url.searchParams.get("tmdbId")}:${url.searchParams.get("season")||0}:${url.searchParams.get("episode")||0}`;
         const hit = globalThis.__resolveCache.get(rKey);
         if (hit && hit.until > Date.now() && url.searchParams.get("refresh")!=="1") {
           const cloned = structuredClone(hit.result);
+          rememberStreamReference(url.searchParams,cloned.sources);
           if (cloned.sources) for (const s of cloned.sources) { s.url = await protectLink(s.url, access, env); for (const t of s.subtitles||[]) t.url = await protectLink(t.url, access, env); }
           return reply(cloned, 200);
         }
         // Return Hexa immediately; only invoke the fallback if Hexa has no playable source.
         const budget=AbortSignal.any([request.signal,AbortSignal.timeout(25000)]);
-        let resolved=await resolveHexa(url,budget).catch(()=>({status:502,error:'Hexa unavailable'}));
-        if(!resolved.sources?.length && resolved.status!==400 && !budget.aborted)
-          resolved=await resolveVidlink(url,budget).catch(()=>({status:502,error:'Video provider unavailable'}));
+        const streamTask=(async()=>{
+          let resolved=await resolveHexa(url,budget).catch(()=>({status:502,error:'Hexa unavailable'}));
+          if(!resolved.sources?.length&&resolved.status!==400&&!budget.aborted)
+            resolved=await resolveVidlink(url,budget).catch(()=>({status:502,error:'Video provider unavailable'}));
+          return resolved;
+        })();
+        if(/^tt\d+$/.test(url.searchParams.get('id')||'')){
+          const subsTask=synchronizedSubs(url.searchParams,env,validTarget,AbortSignal.timeout(20000));
+          const preparation=Promise.allSettled([streamTask,subsTask]);
+          context.waitUntil?.(preparation);
+        }
+        const resolved=await streamTask; // Never await subtitle completion before returning video.
         const {status,...result}=resolved;
         if(result.sources){
+          rememberStreamReference(url.searchParams,result.sources);
           if(globalThis.__resolveCache.size > 300) globalThis.__resolveCache.clear();
           globalThis.__resolveCache.set(rKey, { until: Date.now() + 20 * 60000, result: structuredClone(result) });
           for(const source of result.sources){source.url=await protectLink(source.url,access,env);for(const track of source.subtitles||[])track.url=await protectLink(track.url,access,env);}

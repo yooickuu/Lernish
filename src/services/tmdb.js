@@ -40,9 +40,10 @@ export async function fetchMovieDetails(movie, options = {}) {
   if (!movie?.tmdbId) return movie;
   try {
     const type = movie.type === "tv" ? "tv" : "movie";
-    const data = await tmdbRequest(`${type}/${movie.tmdbId}?append_to_response=external_ids,images&include_image_language=en,null`, options);
+    const data = await tmdbRequest(`${type}/${movie.tmdbId}?append_to_response=external_ids,images,keywords&include_image_language=en,null`, options);
     const poster = data.images?.posters?.find(p=>p.iso_639_1 === "en")?.file_path;
     return { ...movie, type,
+      genres:data.genres||movie.genres||[],keywords:data.keywords?.keywords||data.keywords?.results||movie.keywords||[],
       titleEn: data.title || data.name || movie.titleEn,
       poster: poster ? `${TMDB_IMAGE_BASE}${poster}` : movie.poster,
       posterHigh: poster ? `${TMDB_IMAGE_HIGH}${poster}` : movie.poster,

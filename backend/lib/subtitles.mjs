@@ -1,5 +1,12 @@
 // Shared by Node and Workers; storage is injected by the hosting adapter.
-const memory=new Map();
+const memory=new Map(),streamReferences=new Map();
+const streamKey=p=>`${p.get('type')||'movie'}:${p.get('tmdbId')}:${p.get('season')||0}:${p.get('episode')||0}`;
+export function rememberStreamReference(params,sources){
+ const tracks=(sources||[]).flatMap(s=>s.subtitles||[]).filter(t=>!t.language||/^(en|eng|english)([- (]|$)/i.test(t.language));
+ const playlist=(sources||[]).find(s=>s.type==='hls')?.url;
+ if(tracks.length||playlist){const key=streamKey(params);streamReferences.delete(key);streamReferences.set(key,{tracks,playlist,until:Date.now()+20*60000});if(streamReferences.size>60)streamReferences.delete(streamReferences.keys().next().value);}
+}
+
 const DAY=86400000;
 export function parseTrack(text){
  const time=s=>{const p=s.replace(',','.').split(':').map(Number);return p.every(Number.isFinite)?p.reduce((n,x)=>n*60+x,0):NaN;};
@@ -34,6 +41,24 @@ export function alignTracks(english,russian){
   return {scale,offset,residual,inlierRatio,anchorCount,endError,internalError:median(internal)};
  }).sort((a,b)=>(a.residual+a.endError+a.internalError)-(b.residual+b.endError+b.internalError));
  const best=fits[0];
+ // Only use piecewise anchors when local windows support the same correspondence.
+ // Quantiles alone are insufficient with substantially different cue segmentation.
+ if(en.length>=40&&Math.abs(en.length/ru.length-1)<.12&&best.inlierRatio>=.7){
+  const anchors=[0,.25,.5,.75,1].map(q=>{
+   const ri=Math.round(q*(ru.length-1)),ei=Math.round(q*(en.length-1));
+   const offsets=[];
+   for(let d=-3;d<=3;d++)if(ru[ri+d]&&en[ei+d])offsets.push(en[ei+d].start-ru[ri+d].start);
+   const offset=median(offsets),residual=median(offsets.map(x=>Math.abs(x-offset)));
+   return {x:ru[ri].start,y:ru[ri].start+(Math.abs(offset)>=.6-1e-9?offset:0),residual};
+  });
+  anchors[0]={...anchors[0],y:anchors[0].x+(Math.abs(best.offset)>=.6-1e-9?best.offset:0)};
+  const valid=anchors.every((a,i)=>a.residual<=1.5&&Math.abs(a.y-a.x)<=120&&(!i||(a.x>anchors[i-1].x&&(a.y-anchors[i-1].y)/(a.x-anchors[i-1].x)>.9&&(a.y-anchors[i-1].y)/(a.x-anchors[i-1].x)<1.1)));
+  if(valid){
+   const warp=t=>{let i=anchors.findIndex(a=>a.x>=t);i=Math.max(1,i<0?anchors.length-1:i);const a=anchors[i-1],b=anchors[i];return a.y+(t-a.x)*(b.y-a.y)/(b.x-a.x);};
+   if(Math.abs(warp(ru.at(-1).end)-en.at(-1).end)<=8)return {en,ru:ru.map(c=>({...c,start:Math.max(0,warp(c.start)),end:Math.max(0,warp(c.end))})).filter(c=>c.end>c.start),sync:{...best,applied:true,anchors,reason:'validated-piecewise-dialogue-anchors'}};
+  }
+ }
+
  if(best.inlierRatio<.7||best.residual>1.5||best.endError>8||best.internalError>12||Math.abs(best.offset)>120)
   return {en,ru:[],sync:{...best,applied:false,reason:'ambiguous-alignment'}};
  const offset=Math.abs(best.offset)>=.6-1e-9?best.offset:0;
@@ -43,22 +68,25 @@ export function toVtt(cues){
  const stamp=t=>{const ms=Math.round(t*1000);return `${String(Math.floor(ms/3600000)).padStart(2,'0')}:${String(Math.floor(ms/60000)%60).padStart(2,'0')}:${String(Math.floor(ms/1000)%60).padStart(2,'0')}.${String(ms%1000).padStart(3,'0')}`;};
  return 'WEBVTT\n\n'+cues.map(c=>`${stamp(c.start)} --> ${stamp(c.end)}\n${c.text.replace(/-->/g,'→')}\n`).join('\n');
 }
-export async function synchronizedSubs(params,env,safeTarget,signal){
+async function buildSynchronizedSubs(params,env,safeTarget,signal){
  const id=params.get('id'),season=params.get('season')||'0',episode=params.get('episode')||'0';
  if(!/^tt\d+$/.test(id||'')||!/^\d{1,4}$/.test(season)||!/^\d{1,4}$/.test(episode))throw Error('Invalid subtitle identity');
- const video=params.get('video')||'';
+ const reference=streamReferences.get(streamKey(params));
+ const embedded=reference?.until>Date.now()?reference.tracks:[];
+ const video=(params.get('video')||'')+JSON.stringify([embedded.map(t=>t.url),reference?.playlist||'']);
  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(video)))).slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('');
- const key=`${id}-S${season}E${episode}-${digest}-sync-v2`;
+ const key=`${id}-S${season}E${episode}-${digest}-sync-v3`;
  const store=env.SUBTITLE_CACHE||env.SUBS_CACHE;
  let cached=memory.get(key);
  if(!cached&&store)try{cached=JSON.parse(await store.get(key)||'null');}catch{}
- if(cached?.until>Date.now()&&cached.sync?.applied)return cached;
+ if(cached?.until>Date.now()&&cached.sync?.applied){memory.delete(key);memory.set(key,cached);if(memory.size>60)memory.delete(memory.keys().next().value);return cached;}
+ memory.delete(key);
  const budget=AbortSignal.any([signal,AbortSignal.timeout(20000)]);
- async function get(url){
+ async function get(url,headers={}){
   let target=safeTarget(String(url));
   for(let redirects=0;redirects<4;redirects++){
    if(/^sub\.wyzie\.(io|ru)$/.test(target.hostname)&&env.WYZIE_API_KEY)target.searchParams.set('key',env.WYZIE_API_KEY);
-   const r=await fetch(target,{signal:AbortSignal.any([budget,AbortSignal.timeout(5000)]),redirect:'manual'});
+   const r=await fetch(target,{headers,signal:AbortSignal.any([budget,AbortSignal.timeout(5000)]),redirect:'manual'});
    if([301,302,303,307,308].includes(r.status)){const next=r.headers.get('location');await r.body?.cancel();if(!next)throw Error('Redirect missing');target=safeTarget(new URL(next,target).href);continue;}
    if(!r.ok)throw Error(`Subtitle HTTP ${r.status}`);
    const bytes=await r.arrayBuffer();if(bytes.byteLength>4e6)throw Error('Subtitle too large');
@@ -66,7 +94,7 @@ export async function synchronizedSubs(params,env,safeTarget,signal){
   }throw Error('Subtitle redirects');
  }
  const query=new URLSearchParams({id,language:'en,ru',format:'srt,vtt',encoding:'utf-8',machine:'exclude'});
- if(season!=='0'){query.set('season',season);query.set('episode',episode);}if(video)query.set('video',video);
+ if(season!=='0'){query.set('season',season);query.set('episode',episode);}if(params.get('video'))query.set('video',params.get('video'));
  const data=JSON.parse(await get(`https://sub.wyzie.io/search?${query}`));
  const list=(Array.isArray(data)?data:data.subtitles||data.results||[]).filter(c=>{
   if(!c.url||c.machine||c.ai)return false;
@@ -78,16 +106,70 @@ export async function synchronizedSubs(params,env,safeTarget,signal){
  list.sort((a,b)=>score(b)-score(a));
  async function tracks(langs){const out=[];for(const c of list.filter(c=>langs.includes(String(c.language||c.lang).toLowerCase().split('-')[0])).slice(0,3)){
   try{const parsed=parseTrack(await get(c.url));if(parsed.length&&(langs[0]!=='ru'||russianRatio(parsed)>.6))out.push(parsed);}catch{if(budget.aborted)break;}
-  if(langs[0]==='en'&&out.length)break;
+
  }return out;}
- const [ens,rus]=await Promise.all([tracks(['en','eng']),tracks(['ru','rus'])]);
- const en=ens[0]||[];
- let aligned={en:dialogue(en),ru:[],sync:{applied:false,reason:'no-matching-russian-track'}};
- for(const ru of rus){const candidate=alignTracks(en,ru);if(candidate.sync.applied){aligned=candidate;break;}}
+ const unwrap=link=>{let url=new URL(link),headers={};if(url.searchParams.has('url')){headers=JSON.parse(url.searchParams.get('headers')||'{}');url=new URL(url.searchParams.get('url'));}return {url:url.href,headers};};
+ const loadEmbedded=async()=>{
+  const candidates=[...embedded];
+  if(!candidates.length&&reference?.until>Date.now()&&reference.playlist)try{
+   const master=unwrap(reference.playlist),text=await get(master.url,master.headers);
+   for(const line of text.split(/\r?\n/))if(line.startsWith('#EXT-X-MEDIA:')&&/TYPE=SUBTITLES/.test(line)&&/LANGUAGE="en(?:g|-[^"]+)?"/i.test(line)){
+    const uri=line.match(/URI="([^"]+)"/)?.[1];if(uri)candidates.push({url:new URL(uri,master.url).href,headers:master.headers});
+   }
+  }catch{}
+  for(const track of candidates.slice(0,2))try{
+   const descriptor=unwrap(track.url),headers=track.headers||descriptor.headers;
+   const text=await get(descriptor.url,headers);
+   if(!text.startsWith('#EXTM3U')){const cues=parseTrack(text);if(cues.length)return cues;continue;}
+   if(!text.includes('#EXT-X-ENDLIST')||text.includes('#EXT-X-DISCONTINUITY'))continue;
+   const urls=text.split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith('#'));
+   if(!urls.length||urls.length>120)continue;
+   const segments=new Array(urls.length);let next=0;
+   await Promise.all(Array.from({length:3},async()=>{while(next<urls.length){const i=next++;segments[i]=await get(new URL(urls[i],descriptor.url).href,headers);}}));
+   const parsed=segments.map(segment=>{
+    const stamp=segment.match(/X-TIMESTAMP-MAP[^\n]*MPEGTS:(\d+)/)?.[1];
+    const local=segment.match(/X-TIMESTAMP-MAP[^\n]*LOCAL:([\d:.]+)/)?.[1];
+    return {cues:parseTrack(segment),stamp:stamp?Number(stamp)/90000:null,local:local?local.split(':').reduce((n,x)=>n*60+Number(x),0):0};
+   });
+   const origin=parsed.find(x=>x.stamp!==null)?.stamp;
+   const cues=parsed.flatMap(segment=>segment.cues.map(c=>{
+    const delta=origin!==undefined&&segment.stamp!==null?segment.stamp-origin-segment.local:0;
+    return {...c,start:c.start+delta,end:c.end+delta};
+   })).filter(c=>c.start>=0&&c.end>c.start);
+   const unique=[...new Map(cues.map(c=>[`${c.start}:${c.end}:${c.text}`,c])).values()].sort((a,b)=>a.start-b.start);
+   if(unique.length)return unique;
+  }catch{if(budget.aborted)break;}
+  return [];
+ };
+ const [embeddedResult,rusResult]=await Promise.allSettled([loadEmbedded(),tracks(['ru','rus'])]);
+ const embeddedCues=embeddedResult.status==='fulfilled'?embeddedResult.value:[];
+ const rus=rusResult.status==='fulfilled'?rusResult.value:[];
+ const ens=embeddedCues.length?[embeddedCues]:await tracks(['en','eng']);
+ // Prefer reference duration/density closest to the Russian release, not first download.
+ const ranked=ens.flatMap(en=>rus.map(ru=>({en,ru,score:Math.abs(en.at(-1).end-ru.at(-1).end)+120*Math.abs(Math.log(en.length/ru.length))}))).sort((a,b)=>a.score-b.score);
+ let aligned={en:dialogue(ens[0]||[]),ru:[],sync:{applied:false,reason:'no-matching-russian-track'}};
+ for(const pair of ranked){const candidate=alignTracks(pair.en,pair.ru);if(candidate.sync.applied){aligned=candidate;break;}}
+ aligned.sync.reference=embeddedCues.length?'stream':'wyzie';
  const value={version:1,imdbId:id,season:Number(season),episode:Number(episode),...aligned,vtt:toVtt(aligned.ru),until:Date.now()+7*DAY};
  if(value.sync.applied){
   if(memory.size>=60)memory.delete(memory.keys().next().value);memory.set(key,value);
   if(store)try{await store.put(key,JSON.stringify(value),{expirationTtl:7*86400});}catch{}
  }
  return value;
+}
+
+// Coalesce prewarming and player requests for the same reference without tying
+// the shared work to one browser connection. Each caller can cancel its own wait.
+const preparing=new Map();
+export async function synchronizedSubs(params,env,safeTarget,signal){
+ signal?.throwIfAborted();
+ const key=[params.get('id'),streamKey(params),params.get('video')||'',JSON.stringify(streamReferences.get(streamKey(params))||{})].join('|');
+ let job=preparing.get(key);
+ if(!job){job=buildSynchronizedSubs(params,env,safeTarget,AbortSignal.timeout(20000)).finally(()=>{if(preparing.get(key)===job)preparing.delete(key);});preparing.set(key,job);}
+ return new Promise((resolve,reject)=>{
+  const abort=()=>{signal?.removeEventListener('abort',abort);reject(signal.reason);};
+  signal?.addEventListener('abort',abort,{once:true});
+  job.then(value=>{signal?.removeEventListener('abort',abort);resolve(value)},error=>{signal?.removeEventListener('abort',abort);reject(error)});
+  if(signal?.aborted)abort();
+ });
 }

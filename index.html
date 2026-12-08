@@ -110,8 +110,10 @@
     </div>
   </div>
 
-  <!-- Полноэкранный кастомный видеоплеер -->
+  <!-- Watch page; fullscreen is optional. -->
   <div id="player-overlay" class="player-overlay hidden" aria-hidden="true">
+    <div class="watch-layout">
+    <aside class="watch-related" aria-labelledby="related-heading"><h2 id="related-heading">Похожие</h2><div id="related-titles" class="related-titles"></div></aside>
     <div id="player-container" class="player-container">
       <div class="player-topbar">
         <button id="player-close-btn" class="btn-surface player-back-btn" type="button">
@@ -122,7 +124,7 @@
         </button>
         <div class="player-movie-meta">
           <div id="player-sources" class="hidden" aria-hidden="true"></div>
-          <span id="player-movie-title" class="player-movie-title"></span>
+
           <div id="episode-selectors" class="episode-selectors hidden">
             <select id="season-select" aria-label="Season"></select>
             <select id="episode-select" aria-label="Episode"></select>
@@ -152,6 +154,8 @@
         <!-- Индикатор загрузки / ошибки -->
         <div id="player-status" class="player-status hidden"></div>
 
+      </div>
+      <h1 id="player-movie-title" class="player-movie-title watch-title"></h1>
         <!-- Кастомная панель управления плеером -->
         <div id="player-controls" class="player-controls">
           <div id="timeline-wrap" class="timeline-wrap" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" role="slider" aria-label="Playback position" tabindex="0">
@@ -176,6 +180,7 @@
               </select>
               <details class="subtitle-sync"><summary aria-label="Subtitle timing">Sync</summary><div><button type="button" data-sub-offset="-0.5" aria-label="Subtitles earlier">−0.5 s</button><button type="button" id="sub-offset-value" data-sub-offset="reset" title="Reset offset">0.0 s</button><button type="button" data-sub-offset="0.5" aria-label="Subtitles later">+0.5 s</button></div></details>
               <button id="ctrl-subs-toggle" class="ctrl-btn ctrl-subs-btn active" type="button" aria-label="Subtitles">CC</button>
+              <button id="ctrl-fullscreen" class="ctrl-btn" type="button" aria-label="На весь экран" aria-pressed="false" title="На весь экран"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
 
             </div>
           </div>

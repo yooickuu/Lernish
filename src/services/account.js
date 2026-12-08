@@ -1,7 +1,13 @@
 import { FIREBASE_CONFIG, REQUIRE_ACCESS } from '../firebase-config.js';
-export const account={user:null,admin:false,access:{},favorites:[],words:[],avatar:'',error:'',ready:false,libraryReady:false};
+export const account={user:null,admin:false,access:{},favorites:[],words:[],avatar:'',error:'',ready:false,libraryReady:false,verified:false,preview:null};
 let sdk,auth,db,ready,unsubscribe,revision=0;
-const emit=()=>globalThis.dispatchEvent?.(new Event('lernish-account'));
+const SESSION_CACHE='lernish:session-preview:v1';
+function savePreview(){try{
+ if(account.verified&&account.user){account.preview={uid:account.user.uid,email:account.user.email,displayName:account.user.displayName,avatar:account.avatar,access:{movieUntil:accessUntil('movie'),tvUntil:accessUntil('tv')},until:Date.now()+86400000};localStorage.setItem(SESSION_CACHE,JSON.stringify(account.preview));}
+ else if(account.ready&&!account.user){account.preview=null;localStorage.removeItem(SESSION_CACHE);}
+}catch{}}
+try{const value=JSON.parse(localStorage.getItem(SESSION_CACHE)||'null');if(value?.until>Date.now())account.preview=value;}catch{}
+const emit=()=>{savePreview();globalThis.dispatchEvent?.(new Event('lernish-account'));};
 function guestRead(){try{const v=JSON.parse(localStorage.getItem('lernish:guest-library')||'{}');account.favorites=v.favorites||[];account.words=v.words||[];}catch{account.favorites=[];account.words=[];}}
 function guestWrite(){localStorage.setItem('lernish:guest-library',JSON.stringify({favorites:account.favorites,words:account.words}));}
 export function initAccount() {
@@ -12,35 +18,50 @@ export function initAccount() {
   const [app,a,f]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
   sdk={...a,...f};const instance=app.initializeApp(FIREBASE_CONFIG);auth=a.getAuth(instance);db=f.getFirestore(instance);
   await new Promise(resolve=>a.onAuthStateChanged(auth,async user=>{
-   const version=++revision;unsubscribe?.();account.user=user;account.avatar='';account.admin=false;account.access={};account.error='';account.favorites=[];account.words=[];account.ready=false;account.libraryReady=!user;emit();
+   const version=++revision;unsubscribe?.();account.user=user;account.avatar=account.preview?.uid===user?.uid?account.preview.avatar||'':'';account.admin=false;account.access={};account.error='';account.favorites=[];account.words=[];account.ready=false;account.verified=false;account.libraryReady=!user;emit();
    if(user){
     // This metadata write is not a prerequisite for reading the account or playing media.
-    f.setDoc(f.doc(db,'users',user.uid),{email:user.email.toLowerCase(),updatedAt:f.serverTimestamp()},{merge:true}).catch(()=>{if(version===revision){account.error='Unable to sync your profile';emit()}});
+    syncUserIdentity(user).catch(()=>{if(version===revision){account.error='Unable to sync your profile';emit()}});
     const library=Promise.all([f.getDocs(f.collection(db,'users',user.uid,'favorites')),f.getDocs(f.collection(db,'users',user.uid,'words')),f.getDoc(f.doc(db,'users',user.uid,'profile','main'))]);
     library.then(([favorites,words,profile])=>{
      if(version!==revision)return;
      account.favorites=favorites.docs.map(d=>d.data());account.words=words.docs.map(d=>d.data());account.avatar=profile.data()?.avatar||'';account.libraryReady=true;emit();
     }).catch(()=>{if(version===revision){account.libraryReady=true;account.error='Unable to load your library';emit()}});
     try{
-     const [role,access]=await Promise.all([f.getDoc(f.doc(db,'admins',user.email.toLowerCase())),f.getDoc(f.doc(db,'access',user.uid))]);
+     const [role,access]=await Promise.all([f.getDocFromServer(f.doc(db,'admins',user.email.toLowerCase())),f.getDocFromServer(f.doc(db,'access',user.uid))]);
      if(version!==revision)return;
-     account.admin=user.emailVerified&&role.exists()&&role.data().enabled===true;account.access=access.data()||{};
-     unsubscribe=f.onSnapshot(f.doc(db,'access',user.uid),snapshot=>{if(version!==revision)return;account.access=snapshot.data()||{};emit()},()=>{if(version!==revision)return;account.access={};account.error='Unable to verify access';emit()});
+     account.admin=user.emailVerified&&role.exists()&&role.data().enabled===true;account.access=access.data()||{};account.verified=true;
+     const deny=()=>{if(version!==revision)return;account.access={};account.admin=false;account.verified=false;account.error='Unable to verify access';emit();};
+     const accessListener=f.onSnapshot(f.doc(db,'access',user.uid),{includeMetadataChanges:true},snapshot=>{if(version!==revision||snapshot.metadata.fromCache)return;account.access=snapshot.data()||{};emit()},deny);
+     const roleListener=f.onSnapshot(f.doc(db,'admins',user.email.toLowerCase()),{includeMetadataChanges:true},snapshot=>{if(version!==revision||snapshot.metadata.fromCache)return;account.admin=user.emailVerified&&snapshot.exists()&&snapshot.data().enabled===true;emit()},deny);
+     unsubscribe=()=>{accessListener();roleListener();};
+
     }catch{account.error='Unable to verify access. Try again.';}
    }else guestRead();
    if(version!==revision)return;account.ready=true;emit();resolve();
   }));
- })().catch(()=>{account.error='Sign-in is temporarily unavailable';account.ready=true;emit()});
+ })().catch(()=>{account.error='Sign-in is temporarily unavailable';account.verified=false;account.user=null;account.admin=false;account.access={};account.ready=true;emit()});
  return ready;
 }
-export async function signIn(email,password,register=false,nickname=''){await initAccount();if(!sdk)throw Error('Sign-in unavailable');const result=await (register?sdk.createUserWithEmailAndPassword:sdk.signInWithEmailAndPassword)(auth,email.trim(),password);if(register){await sdk.updateProfile(result.user,{displayName:nickname.trim().slice(0,40)});emit();await sdk.sendEmailVerification(result.user);}return result;}
+async function syncUserIdentity(user){
+ const ref=sdk.doc(db,'users',user.uid),base={email:user.email.toLowerCase(),updatedAt:sdk.serverTimestamp()};
+ try{await sdk.setDoc(ref,{...base,displayName:(user.displayName||'').slice(0,40)},{merge:true});}
+ catch(e){if(e.code!=='permission-denied')throw e;await sdk.setDoc(ref,base,{merge:true});}
+}
+export async function signIn(email,password,register=false,nickname=''){await initAccount();if(!sdk)throw Error('Sign-in unavailable');const result=await (register?sdk.createUserWithEmailAndPassword:sdk.signInWithEmailAndPassword)(auth,email.trim(),password);if(register){await sdk.updateProfile(result.user,{displayName:nickname.trim().slice(0,40)});await syncUserIdentity(result.user);emit();await sdk.sendEmailVerification(result.user);}return result;}
 export async function signOut(){await initAccount();return sdk.signOut(auth);}
 export async function verifyEmail(){await initAccount();await sdk.sendEmailVerification(auth.currentUser);}
-export async function refreshAccount(){if(auth?.currentUser){await auth.currentUser.reload();await auth.currentUser.getIdToken(true);account.user=auth.currentUser;const role=await sdk.getDoc(sdk.doc(db,'admins',account.user.email.toLowerCase()));account.admin=account.user.emailVerified&&role.exists()&&role.data().enabled===true;emit();}}
+export async function refreshAccount(){if(auth?.currentUser){
+ try{await auth.currentUser.reload();await auth.currentUser.getIdToken(true);account.user=auth.currentUser;
+ const [role,access]=await Promise.all([sdk.getDocFromServer(sdk.doc(db,'admins',account.user.email.toLowerCase())),sdk.getDocFromServer(sdk.doc(db,'access',account.user.uid))]);
+ account.admin=account.user.emailVerified&&role.exists()&&role.data().enabled===true;account.access=access.data()||{};account.verified=true;
+ }catch(e){account.verified=false;account.admin=false;account.access={};throw e;}finally{emit();}
+}}
+
 export async function resetPassword(email){await initAccount();return sdk.sendPasswordResetEmail(auth,email.trim());}
-export async function authHeaders(){await initAccount();return account.user?{Authorization:`Bearer ${await account.user.getIdToken()}`}:{ };}
-export function accessUntil(type){return account.access[type==='tv'?'tvUntil':'movieUntil']?.toMillis?.()||0;}
-export function canWatch(type){return !REQUIRE_ACCESS || Boolean(account.user?.emailVerified&&(account.admin||accessUntil(type)>Date.now()));}
+export async function authHeaders(){await initAccount();try{return account.user?{Authorization:`Bearer ${await account.user.getIdToken()}`}:{ };}catch(e){account.verified=false;account.admin=false;account.access={};emit();throw e;}}
+export function accessUntil(type){const field=type==='tv'?'tvUntil':'movieUntil';return account.access[field]?.toMillis?.()||(!account.ready&&account.preview?.uid===account.user?.uid?Number(account.preview?.access?.[field])||0:0);}
+export function canWatch(type){return !REQUIRE_ACCESS || Boolean(account.verified&&account.user?.emailVerified&&(account.admin||(account.access[type==='tv'?'tvUntil':'movieUntil']?.toMillis?.()||0)>Date.now()));}
 export const favoriteKey=m=>`${m.type||'movie'}-${m.tmdbId}`;
 // Update the UI immediately; serialize each item's writes and roll back failed saves.
 const mutations=new Map();
@@ -66,7 +87,7 @@ export async function saveWord(item){
  return mutateLibrary('words',key,entry);
 }
 export async function changeWord(key,remove=false){const item=account.words.find(x=>x.key===key);if(!item)return;return mutateLibrary('words',key,remove?null:{...item,learned:!item.learned})}
-export async function updateNickname(value){const name=value.trim();if(name.length<2||name.length>40)throw Error('Nickname must contain 2 to 40 characters.');await initAccount();if(!account.user)throw Error('Sign in to your account');await sdk.updateProfile(account.user,{displayName:name});emit();}
+export async function updateNickname(value){const name=value.trim();if(name.length<2||name.length>40)throw Error('Nickname must contain 2 to 40 characters.');await initAccount();if(!account.user)throw Error('Sign in to your account');await sdk.updateProfile(account.user,{displayName:name});await syncUserIdentity(account.user);emit();}
 export async function firebaseContext(){await initAccount();if(!account.admin)throw Error('Permission denied');return {sdk,db};}
 
 export async function updateAvatar(avatar){await initAccount();if(!account.user)throw Error('Sign in to your account');if(avatar.length>100000)throw Error('The photo is too large');const previous=account.avatar,uid=account.user.uid;account.avatar=avatar;emit();try{await sdk.setDoc(sdk.doc(db,'users',uid,'profile','main'),{avatar});}catch(e){if(account.user?.uid===uid){account.avatar=previous;emit()}throw e;}}

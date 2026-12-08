@@ -1,3 +1,5 @@
+import { similarTitles } from './services/similar.js';
+import { prepareSubtitleTrack } from './services/subtitles.js';
 import { initWinter } from './seasonal/winter.js';
 import { prepareVideoStreams } from './services/streams.js';
 import { initMobileHeader } from './ui/mobile-header.js';
@@ -8,7 +10,7 @@ import { initProfile } from './ui/profile.js';
 import { initAccount, account, favoriteKey, toggleFavorite, canWatch } from './services/account.js';
 import { formatDuration } from "./services/format.js";
 import { LEVELS, MEDIA_PROXY_URL } from "./config.js";
-import { createPosterPlaceholder, fetchMovieDetails } from "./services/tmdb.js";
+import { createPosterPlaceholder, fetchMovieDetails, tmdbRequest } from "./services/tmdb.js";
 import { LernishPlayer } from "./player/player.js";
 
 const THEME_STORAGE_KEY = "lernish-theme";
@@ -52,6 +54,25 @@ const els = {
 
 const player = new LernishPlayer();
 initMobilePlayerControls();
+let relatedVersion=0;
+window.addEventListener('lernish-watch-open',async event=>{
+  const movie=event.detail,version=++relatedVersion,host=document.getElementById('related-titles');
+  const render=(current,recommendations=[])=>{
+    if(version!==relatedVersion)return;host.replaceChildren();
+    for(const item of similarTitles(current,state.movies,recommendations)){
+      const button=document.createElement('button');button.type='button';button.className='related-card';
+      const img=document.createElement('img');img.src=item.poster;img.alt='';img.loading='lazy';img.decoding='async';
+      img.onerror=()=>{img.onerror=null;img.src=createPosterPlaceholder(item.titleEn)};
+      const body=document.createElement('span'),title=document.createElement('strong'),meta=document.createElement('small');
+      title.textContent=item.titleEn;meta.textContent=`${item.type==='tv'?'Series':'Movie'} · ${item.year||''}`;body.append(title,meta);button.append(img,body);
+      button.onclick=()=>{if(!canWatch(item.type)){window.dispatchEvent(new Event('lernish-access-required'));return;}player.open(item);};host.append(button);
+    }
+  };
+  render(movie);
+  const [details,recommended]=await Promise.allSettled([fetchMovieDetails(movie),tmdbRequest(`${movie.type==='tv'?'tv':'movie'}/${movie.tmdbId}/recommendations`)]);
+  render(details.status==='fulfilled'?details.value:movie,recommended.status==='fulfilled'?recommended.value.results||[]:[]);
+});
+
 const makeSearch=()=>createSearch(()=>state.movies,openMovieIsland);
 document.querySelector('.brand-mark').replaceChildren(brandAvatar());
 document.querySelector('.header-actions').before(makeSearch());
@@ -61,7 +82,7 @@ initProfile(saved => { const movie=state.movies.find(m=>favoriteKey(m)===favorit
 const favoriteBtn=document.getElementById('favorite-btn');
 function syncFavorite(){favoriteBtn.disabled=!account.ready||(Boolean(account.user)&&!account.libraryReady);els.modalWatchBtn.disabled=!account.ready;els.modalWatchBtn.querySelector('span').textContent=account.ready?'Watch':'Checking sign-in…';const saved=Boolean(state.selectedMovie&&account.favorites.some(x=>x.key===favoriteKey(state.selectedMovie)));favoriteBtn.textContent=saved?'Saved to favourites':'Add to favourites';favoriteBtn.classList.toggle('is-saved',saved);favoriteBtn.setAttribute('aria-pressed',String(saved));}
 favoriteBtn.onclick=async()=>{if(!state.selectedMovie)return;try{await toggleFavorite(state.selectedMovie)}catch{syncFavorite();favoriteBtn.title='Unable to save. Please try again.'}};
-window.addEventListener('lernish-account',syncFavorite);
+window.addEventListener('lernish-account',()=>{syncFavorite();if(account.ready&&player.playingMovie&&!canWatch(player.playingMovie.type)&&!player.overlay.classList.contains('hidden')){player.close();window.dispatchEvent(new Event(account.user?'lernish-access-required':'lernish-auth-required'));}});
 let islandCloseTimer;
 
 function initTheme() {
@@ -95,6 +116,7 @@ function createMovieCard(movie) {
   img.src = movie.poster;
   img.alt = movie.titleEn;
   img.loading = "lazy";
+  img.decoding="async";img.fetchPriority="low";
   img.addEventListener("error", () => {
     img.src = createPosterPlaceholder(movie.titleEn);
   }, { once: true });
@@ -134,6 +156,7 @@ function renderCatalogRows() {
 
     const row = document.createElement("section");
     row.className = "level-row";
+    row.style.contentVisibility="auto";row.style.containIntrinsicSize="auto 480px";
     row.dataset.level = level.id;
 
     const header = document.createElement("div");
@@ -246,7 +269,8 @@ function renderIslandContent(movie) {
 function warmMovie(movie){
   if(!canWatch(movie.type))return;
   const season=movie.seasons?.find(s=>s.season_number>0)?.season_number||1;
-  prepareVideoStreams(movie.type==='tv'?{...movie,season,episode:1}:movie);
+  const media=movie.type==='tv'?{...movie,season,episode:1}:movie;
+  prepareVideoStreams(media);prepareSubtitleTrack(media);
 }
 async function openMovieIsland(movie) {
   if(account.ready&&!account.user){window.dispatchEvent(new Event('lernish-auth-required'));return;}
