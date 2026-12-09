@@ -209,7 +209,10 @@ export class LernishPlayer {
       this.syncSubtitleAt(this.video.currentTime);
     });
 
-    this.video.addEventListener("seeking", () => this.syncSubtitleAt(this.video.currentTime));
+    this.video.addEventListener("seeking", () => {
+      if(this.hls){this.hls.stopLoad();this.hls.startLoad(this.video.currentTime);}
+      this.syncSubtitleAt(this.video.currentTime);
+    });
     this.video.addEventListener("seeked", () => {this.lastValidTime=this.video.currentTime;this.translationIndex=null;this.syncSubtitleAt(this.video.currentTime)});
 
     this.video.addEventListener("progress", () => {
@@ -406,11 +409,13 @@ export class LernishPlayer {
       this.hls = new window.Hls({
         enableWorker: true,
         startLevel: -1,
+        abrEwmaDefaultEstimate: 350000,
+        startFragPrefetch: true,
         startPosition: startTime,
-        maxBufferLength: 15,
-        maxMaxBufferLength: 30,
+        maxBufferLength: 12,
+        maxMaxBufferLength: 24,
         maxBufferSize: 80 * 1000 * 1000,
-        backBufferLength: 30,
+        backBufferLength: 15,
         capLevelToPlayerSize: true,
         abrBandWidthFactor: 0.75,
         abrBandWidthUpFactor: 0.6,
@@ -646,12 +651,12 @@ export class LernishPlayer {
 
   syncSubtitleAt(videoTime) {
     const translationIndex=this.cues.findIndex(c=>c.end>=videoTime-this.subtitleOffset);
-    if(this.cues.length&&(this.translationTrack!==this.cues||translationIndex!==this.translationIndex)){
+    if(!this.video.seeking&&this.cues.length&&(this.translationTrack!==this.cues||this.translationIndex==null)){
       const reset=this.translationTrack!==this.cues||this.translationIndex==null||Math.abs(translationIndex-this.translationIndex)>10;
       this.translationIndex=translationIndex;
       this.translationTrack=this.cues;if(reset){this.translationController?.abort();this.translationController=new AbortController();}
       const track=this.cues;
-      prepareCueTranslations(track,{getCurrentTime:()=>this.video.currentTime-this.subtitleOffset,type:this.playingMovie?.type||'movie',signal:AbortSignal.any([this.translationController.signal,...(this.loadController?[this.loadController.signal]:[])]),onUpdate:()=>{
+      prepareCueTranslations(track,{mediaKey:`${this.playingMovie?.type||'movie'}:${this.playingMovie?.tmdbId}:${this.playingMovie?.season||0}:${this.playingMovie?.episode||0}`,getCurrentTime:()=>this.video.currentTime-this.subtitleOffset,type:this.playingMovie?.type||'movie',signal:AbortSignal.any([this.translationController.signal,...(this.loadController?[this.loadController.signal]:[])]),onUpdate:()=>{
         if(this.cues!==track)return;
         for(const cue of track){const pack=cueTranslation(cue.en);if(pack)cue.ru=pack.ru;}
         if(this.activeWordEl&&this.activeCue)this.showPreparedTranslation(this.popoverWordEn.textContent,this.activeCue);

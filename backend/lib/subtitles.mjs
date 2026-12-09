@@ -39,7 +39,7 @@ export async function searchSubtitles(params,env,safeTarget){
  if(searchJobs.has(key))return searchJobs.get(key);
  const job=(async()=>{
   let list=[];
-  const query=new URLSearchParams({id,language:'en,ru',format:'srt,vtt',encoding:'utf-8',machine:'exclude'});
+  const query=new URLSearchParams({id,language:'en',format:'srt,vtt',encoding:'utf-8',machine:'exclude'});
   if(season!=='0'){query.set('season',season);query.set('episode',episode);}
   try{const data=JSON.parse(await subtitleText(`https://sub.wyzie.io/search?${query}`,env,safeTarget));list=Array.isArray(data)?data:data.subtitles||data.results||[];}catch{}
   list=list.filter(c=>c.url&&!c.machine&&!c.ai);
@@ -118,7 +118,7 @@ async function buildSynchronizedSubs(params,env,safeTarget,signal){
  const embedded=reference?.until>Date.now()?reference.tracks:[];
  const video=(params.get('video')||'')+JSON.stringify([embedded.map(t=>t.url),reference?.playlist||'']);
  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(video)))).slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('');
- const key=`${id}-S${season}E${episode}-${digest}-sync-v3`;
+ const key=`${id}-S${season}E${episode}-${digest}-english-v4`;
  const store=env.SUBTITLE_CACHE||env.SUBS_CACHE;
  let cached=memory.get(key);
  if(!cached&&store)try{cached=JSON.parse(await store.get(key)||'null');}catch{}
@@ -126,8 +126,10 @@ async function buildSynchronizedSubs(params,env,safeTarget,signal){
  memory.delete(key);
  const budget=AbortSignal.any([signal,AbortSignal.timeout(20000)]);
  const get=(url,headers={})=>{budget.throwIfAborted();return subtitleText(url,env,safeTarget,headers);};
+ let list=[];
+ async function loadList(){
  const data=await searchSubtitles(params,env,safeTarget);
- const list=(Array.isArray(data)?data:data.subtitles||data.results||[]).filter(c=>{
+ list=(Array.isArray(data)?data:data.subtitles||data.results||[]).filter(c=>{
   if(!c.url||c.machine||c.ai)return false;
   if((c.match?.reasons||[]).some(x=>/wrong_|edition_mismatch|bad_timing/.test(x)))return false;
   const release=[c.release,c.fileName,...(c.releases||[])].join(' ');
@@ -135,7 +137,8 @@ async function buildSynchronizedSubs(params,env,safeTarget,signal){
  });
  const score=c=>Number(c.match?.score||0)+Number(c.quality?.score||0)+(/WEB[ ._-]?(DL|Rip)/i.test(JSON.stringify(c))?30:0)-(c.isHearingImpaired?20:0);
  list.sort((a,b)=>score(b)-score(a));
- async function tracks(langs){const out=[];for(const c of list.filter(c=>langs.includes(String(c.language||c.lang).toLowerCase().split('-')[0])).slice(0,1)){
+ }
+ async function tracks(langs){await loadList();const out=[];for(const c of list.filter(c=>langs.includes(String(c.language||c.lang).toLowerCase().split('-')[0])).slice(0,1)){
   try{const parsed=parseTrack(await get(c.url));if(parsed.length&&(langs[0]!=='ru'||russianRatio(parsed)>.6))out.push(parsed);}catch{if(budget.aborted)break;}
 
  }return out;}
@@ -172,16 +175,10 @@ async function buildSynchronizedSubs(params,env,safeTarget,signal){
   }catch{if(budget.aborted)break;}
   return [];
  };
- const [embeddedResult,rusResult]=await Promise.allSettled([loadEmbedded(),tracks(['ru','rus'])]);
- const embeddedCues=embeddedResult.status==='fulfilled'?embeddedResult.value:[];
- const rus=rusResult.status==='fulfilled'?rusResult.value:[];
+ const embeddedCues=await loadEmbedded();
  const ens=embeddedCues.length?[embeddedCues]:await tracks(['en','eng']);
- // Prefer reference duration/density closest to the Russian release, not first download.
- const ranked=ens.flatMap(en=>rus.map(ru=>({en,ru,score:Math.abs(en.at(-1).end-ru.at(-1).end)+120*Math.abs(Math.log(en.length/ru.length))}))).sort((a,b)=>a.score-b.score);
- let aligned={en:dialogue(ens[0]||[]),ru:[],sync:{applied:false,reason:'no-matching-russian-track'}};
- for(const pair of ranked){const candidate=alignTracks(pair.en,pair.ru);if(candidate.sync.applied){aligned=candidate;break;}}
- aligned.sync.reference=embeddedCues.length?'stream':(list.some(c=>c.provider==='stremio')?'stremio':'wyzie');
- const value={version:1,imdbId:id,season:Number(season),episode:Number(episode),...aligned,vtt:toVtt(aligned.ru),until:Date.now()+DAY};
+ const en=ens[0]||[];
+ const value={version:2,imdbId:id,season:Number(season),episode:Number(episode),en,ru:[],sync:{applied:false,reason:'english-only',reference:embeddedCues.length?'stream':(list.some(c=>c.provider==='stremio')?'stremio':'wyzie')},vtt:toVtt(en),until:Date.now()+DAY};
  if(value.en.length){
   if(memory.size>=60)memory.delete(memory.keys().next().value);memory.set(key,value);
   if(store)try{await store.put(key,JSON.stringify(value),{expirationTtl:86400});}catch{}

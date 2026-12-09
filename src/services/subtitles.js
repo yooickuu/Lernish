@@ -88,11 +88,8 @@ export function parseSubtitleText(rawText) {
  * Сопоставляет английскую и русскую дорожки по пересечению временных интервалов.
  */
 export function pairDualSubtitles(enCues, ruCues) {
-  return enCues.map(en=>{
-    // A nearby line is not necessarily the translation. Require aligned boundaries.
-    const matches=ruCues.filter(ru=>Math.abs(ru.start-en.start)<=0.25&&Math.abs(ru.end-en.end)<=0.25);
-    return {start:en.start,end:en.end,en:en.text,ru:(matches.length===1?matches[0].text:'')||cachedSentence(en.text)};
-  });
+  // Translation never changes the selected English track's cue boundaries.
+  return enCues.map(en=>({start:en.start,end:en.end,en:en.text,ru:''}));
 }
 
 /**
@@ -113,7 +110,7 @@ async function loadSubtitlesNow(movie, { signal, onEnglish, onSynchronized, pref
   try {
     const imdbId = await resolveImdb(movie, { signal });
     if(PROXY_WORKER_URL){
-      const syncKey=`subs:aligned:v4:${imdbId}:${movie.season||0}:${movie.episode||0}:${movie.videoFileName||''}:${preferStream?'stream':'wyzie'}`;
+      const syncKey=`subs:english:v5:${imdbId}:${movie.season||0}:${movie.episode||0}:${movie.videoFileName||''}:${preferStream?'stream':'wyzie'}`;
       let data=readCache(syncKey);
       if(!data?.en?.length){
         const q=new URLSearchParams({tmdbId:movie.tmdbId,id:imdbId,type:movie.type||'movie',sync:'1'});
@@ -123,11 +120,11 @@ async function loadSubtitlesNow(movie, { signal, onEnglish, onSynchronized, pref
         data=JSON.parse(r.body);
         if(data.en?.length&&!signal?.aborted)writeCache(syncKey,data,86400000);
       }
-      const cues=pairDualSubtitles(data.en||[],data.ru||[]);
+      const cues=pairDualSubtitles(data.en||[],[]);
       if(!signal?.aborted){onEnglish?.(cues);if(data.sync?.applied)onSynchronized?.(data);}
       return {cues,candidates:cues.length?[cues]:[],source:'Subtitles'};
     }
-    const key = `subs:v5:${imdbId}:${movie.season || 0}:${movie.episode || 0}`;
+    const key = `subs:english:v6:${imdbId}:${movie.season || 0}:${movie.episode || 0}`;
     const cached = readCache(key);
     if (cached) { onEnglish?.(cached.cues); return cached; }
     const params = new URLSearchParams({ type:movie.type||"movie", id: imdbId, format: "srt,vtt", encoding: "utf-8", language: "en", machine: "exclude" });

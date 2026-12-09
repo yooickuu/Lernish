@@ -238,7 +238,7 @@ export default {
       if(url.pathname==='/translations'){
         if(request.method!=='POST')return reply({error:'POST required'},405);
         const raw=await request.text();if(raw.length>131072)return reply({error:'Batch too large'},413);
-        try{return reply({lines:await translateBatch(JSON.parse(raw).lines,env,AbortSignal.any([request.signal,AbortSignal.timeout(25000)]))});}
+        try{const body=JSON.parse(raw);if(body.trackKey!==undefined&&(typeof body.trackKey!=='string'||body.trackKey.length>256))return reply({error:'Invalid track key'},400);return reply({lines:await translateBatch(body.lines,env,AbortSignal.any([request.signal,AbortSignal.timeout(25000)]),{priority:body.priority==='urgent'?'urgent':'background',trackKey:body.trackKey||''})});}
         catch(e){return reply({error:e.status===503?'Context translation is not configured':'Translation temporarily unavailable'},e.status||502);}
       }
       if(url.pathname==='/resolve') {

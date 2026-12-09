@@ -1,85 +1,99 @@
-import { translateSentence, cachedSentence } from './subtitles.js';
-import { translateWord, cachedWord, lookupLocalWord } from './dictionary.js';
-import {readCache,writeCache,fetchTimed} from './cache.js';
+import {translateSentence} from './subtitles.js';
+import {fetchTimed} from './cache.js';
 import {authHeaders} from './account.js';
 import {MEDIA_PROXY_URL} from '../config.js';
-const memory=new Map();
-const key=text=>'cue:context:v1:'+text;
-const storagePrefix='lernish:v1:cue:context:v1:';
-const MAX_ENTRIES=600,MAX_BYTES=1500000;
-function remember(row){
- memory.delete(row.en);memory.set(row.en,row);
- while(memory.size>MAX_ENTRIES)memory.delete(memory.keys().next().value);
+// One active track in memory; durable packs are isolated by media ID and cue hash.
+const memory=new Map(),hashes=new WeakMap();
+let activeKey='',database;
+function openDatabase(){
+ if(database)return database;
+ database=new Promise(resolve=>{
+  if(!globalThis.indexedDB){resolve(null);return;}
+  let done=false;const finish=db=>{if(done){db?.close();return;}done=true;clearTimeout(timer);resolve(db);};
+  const timer=setTimeout(()=>finish(null),1500);
+  try{
+   const request=indexedDB.open('lernish-cue-translations',1);
+   request.onupgradeneeded=()=>request.result.createObjectStore('tracks',{keyPath:'key'});
+   request.onsuccess=()=>finish(request.result);
+   request.onerror=()=>finish(null);request.onblocked=()=>finish(null);
+  }catch{finish(null);}
+ });return database;
 }
-function trimStorage(){
- try{
-  const entries=[];let bytes=0;
-  for(let i=0;i<localStorage.length;i++){
-   const k=localStorage.key(i);if(!k?.startsWith(storagePrefix))continue;
-   const value=localStorage.getItem(k)||'';let until=0;
-   try{until=JSON.parse(value).until||0;}catch{}
-   const size=(k.length+value.length)*2;bytes+=size;entries.push({k,until,size});
-  }
-  entries.sort((a,b)=>a.until-b.until);let count=entries.length;
-  for(const item of entries){
-   if(count<=MAX_ENTRIES&&bytes<=MAX_BYTES&&item.until>Date.now())break;
-   localStorage.removeItem(item.k);bytes-=item.size;count--;
-  }
- }catch{} // Storage can be unavailable in private mode.
+async function readTrack(key){
+ const db=await openDatabase();if(!db)return null;
+ return new Promise(resolve=>{
+  try{const r=db.transaction('tracks').objectStore('tracks').get(key);r.onsuccess=()=>resolve(r.result?.until>Date.now()?r.result:null);r.onerror=()=>resolve(null);}catch{resolve(null);}
+ });
 }
-trimStorage();
-export function storeCueTranslation(row){
- const previous=memory.get(row.en);
- const merged={...previous,en:row.en,ru:row.ru||previous?.ru||'',words:{...previous?.words,...row.words}};
- remember(merged);if(merged.ru)writeCache(key(row.en),merged,30*86400000);trimStorage();return merged;
+async function writeTrack(key,rows){
+ const db=await openDatabase();if(!db)return;
+ await new Promise(resolve=>{
+  try{
+   const tx=db.transaction('tracks','readwrite');tx.oncomplete=resolve;tx.onerror=resolve;tx.onabort=resolve;
+   const store=tx.objectStore('tracks');store.put({key,rows,until:Date.now()+30*86400000,updated:Date.now()});
+   const all=store.getAll();all.onsuccess=()=>{
+    const records=all.result.sort((a,b)=>b.updated-a.updated);
+    for(let i=0;i<records.length;i++)if(i>=12||records[i].until<Date.now())store.delete(records[i].key);
+   };
+  }catch{resolve();}
+ });
+}
+async function trackIdentity(cues,mediaKey){
+ let hash=hashes.get(cues);
+ if(!hash){hash=crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(cues.map(c=>[c.start,c.end,c.en])))).then(buffer=>[...new Uint8Array(buffer)].map(b=>b.toString(16).padStart(2,'0')).join(''));hashes.set(cues,hash);}
+ return `ai-v2:${mediaKey}:${await hash}`;
 }
 export const cueTranslation=text=>memory.get(text)||null;
-export function hydrateCueTranslations(cues){
- for(const cue of cues){if(memory.has(cue.en))continue;const hit=readCache(key(cue.en));if(hit?.en===cue.en&&hit.ru&&hit.words)remember(hit);}
+// Retained API: IndexedDB hydration happens once per complete track below.
+export function hydrateCueTranslations(){}
+export function storeCueTranslation(row){
+ const previous=memory.get(row.en);
+ const value={...previous,complete:row.complete??previous?.complete??false,en:row.en,ru:row.t||row.ru||previous?.ru||'',words:{...previous?.words,...(row.w||row.words)}};
+ memory.set(row.en,value);return value;
 }
-const preparing=new Map(),failedUntil=new Map();
-export async function prepareCueTranslations(cues,{signal,type='movie',onUpdate=()=>{},getCurrentTime=()=>0}={}){
- const index=cues.findIndex(c=>c.end>=getCurrentTime());if(index<0||signal?.aborted)return;
- const window=cues.slice(index,index+11);
- hydrateCueTranslations(window);onUpdate();
- async function load(cue){
-  const en=cue.en;if(!en||signal?.aborted)return;
-  const old=preparing.get(en);
-  if(old&&!old.signal?.aborted){await old.promise;if(!signal?.aborted)onUpdate();return;}
-  if(failedUntil.get(en)>Date.now())return;
-  const words=[...new Set((en.toLowerCase().replace(/[’‘]/g,"'").match(/[a-z]+(?:'[a-z]+)*/g)||[]))];
-  const ready=cueTranslation(en),instant={};
-  for(const word of words){const hit=ready?.words[word]||cachedWord(word,en)||lookupLocalWord(word);if(hit)instant[word]=hit;}
-  storeCueTranslation({en,ru:ready?.ru||cachedSentence(en),words:instant});onUpdate();
-  // Bound network speculation; remaining words are requested immediately on hover.
-  const missing=words.filter(w=>!instant[w]).slice(0,4);
-  if(ready?.ru&&!missing.length)return;
-  const job={signal};
-  job.promise=(async()=>{
-   const sentenceTask=(async()=>{
-    const ru=ready?.ru||await translateSentence(en,{signal,background:true});
-    if(ru&&!signal?.aborted){storeCueTranslation({en,ru,words:{}});onUpdate();}
-    return ru;
-   })();
-   const wordTasks=missing.map(async word=>{
-    const ru=await translateWord(word,{sentence:en,signal,background:true});
-    if(ru&&!signal?.aborted){storeCueTranslation({en,words:{[word]:ru}});onUpdate();}
-    return ru;
-   });
-   const results=await Promise.allSettled([sentenceTask,...wordTasks]);
+export async function prepareCueTranslations(cues,{signal,type='movie',mediaKey='unknown',onUpdate=()=>{},getCurrentTime=()=>0}={}){
+ const key=await trackIdentity(cues,mediaKey);if(signal?.aborted)return;
+ if(activeKey!==key){memory.clear();activeKey=key;}
+ const saved=await readTrack(key);if(signal?.aborted||activeKey!==key)return;
+ for(const row of saved?.rows||[])storeCueTranslation(row);
+ onUpdate();
+ const start=cues.findIndex(c=>c.end>=getCurrentTime());if(start<0)return;
+ const urgent=[...new Set(cues.slice(Math.max(0,start-2),start+26).map(c=>c.en).filter(Boolean))];
+ const remaining=[...new Set(cues.map(c=>c.en).filter(en=>en&&!urgent.includes(en)))];
+ const missing=lines=>lines.filter(en=>!memory.get(en)?.complete);
+ let unavailable=false,persist=Promise.resolve();
+ const save=()=>{const rows=[...memory.values()];persist=persist.then(()=>writeTrack(key,rows));};
+ async function fallback(lines){
+  // Only the visible window uses network fallback, not thousands of background words.
+  for(const en of lines.slice(0,28)){
+   if(signal?.aborted||activeKey!==key)return;
+   const ru=await translateSentence(en,{signal,background:true});
    if(signal?.aborted)return;
-   if(results.every(r=>r.status==='fulfilled'&&r.value))return;
-   // Gemini is a fallback only: a single failed cue, never a primary bulk request.
-   failedUntil.set(en,Date.now()+60000);
-   while(failedUntil.size>MAX_ENTRIES)failedUntil.delete(failedUntil.keys().next().value);
-   if(!MEDIA_PROXY_URL)return;
-   try{
-    const response=await fetchTimed(`${MEDIA_PROXY_URL.replace(/\/$/,'')}/translations?type=${encodeURIComponent(type)}`,{method:'POST',signal,headers:{...await authHeaders(),'Content-Type':'application/json'},body:JSON.stringify({lines:[en]})},25000);
-    const row=JSON.parse(response.body).lines?.find(r=>r.en===en&&r.ru&&r.words);
-    if(row&&!signal?.aborted){storeCueTranslation(row);failedUntil.delete(en);onUpdate();}
-   }catch{}
-  })().finally(()=>{if(preparing.get(en)===job)preparing.delete(en);});
-  preparing.set(en,job);await job.promise;
+   if(ru){storeCueTranslation({en,ru,words:{}});onUpdate();}
+  }
  }
- await Promise.allSettled(window.map(load));
+ async function batch(lines,priority){
+  const wanted=missing(lines);if(!wanted.length||signal?.aborted||activeKey!==key)return;
+  if(unavailable){if(priority==='urgent')await fallback(wanted);return;}
+  try{
+   if(!MEDIA_PROXY_URL)throw Error('No translation backend');
+   const headers={...await authHeaders(),'Content-Type':'application/json'};
+   if(signal?.aborted)return;
+   const response=await fetchTimed(`${MEDIA_PROXY_URL.replace(/\/$/,'')}/translations?type=${encodeURIComponent(type)}`,{method:'POST',signal,headers,body:JSON.stringify({lines:wanted,priority,trackKey:key})},28000);
+   if(signal?.aborted||activeKey!==key)return;
+   const rows=JSON.parse(response.body).lines;
+   if(!Array.isArray(rows)||rows.length!==wanted.length||new Set(rows.map(r=>r.en)).size!==wanted.length||rows.some(r=>!wanted.includes(r.en)||!(r.t||r.ru)||!(r.w||r.words)))throw Error('Incomplete batch');
+   for(const row of rows)storeCueTranslation({...row,complete:true});
+   onUpdate();save();
+  }catch{
+   if(signal?.aborted)return;
+   unavailable=true;
+   if(priority==='urgent'){await fallback(wanted);if(!signal?.aborted)save();}
+  }
+ }
+ let next=0;
+ const chunks=[];for(let i=0;i<remaining.length;i+=50)chunks.push(remaining.slice(i,i+50));
+ const background=async()=>{while(next<chunks.length&&!signal?.aborted&&!unavailable)await batch(chunks[next++],'background');};
+ await Promise.allSettled([batch(urgent,'urgent'),...Array.from({length:3},background)]);
+ await persist;
 }
