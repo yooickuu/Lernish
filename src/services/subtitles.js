@@ -261,9 +261,10 @@ async function translateSentenceOnce(sentence,signal) {
 const warmingSubtitles=new Map();
 const subtitleKey=m=>`${m.type||'movie'}:${m.tmdbId}:${m.season||0}:${m.episode||0}`;
 export function prepareSubtitleTrack(movie){
- const key=subtitleKey(movie);if(warmingSubtitles.has(key)||warmingSubtitles.size>=2)return;
+ const key=subtitleKey(movie);if(warmingSubtitles.has(key))return;
  const entry={};warmingSubtitles.set(key,entry);
  entry.promise=loadSubtitlesNow(movie,{signal:AbortSignal.timeout(30000),onEnglish:cues=>entry.english=cues,onSynchronized:data=>entry.synced=data})
+ .then(result=>{if(!result.cues?.length&&!entry.synced)warmingSubtitles.delete(key);return result;},()=>{warmingSubtitles.delete(key);return {cues:[]};})
  .finally(()=>setTimeout(()=>{if(warmingSubtitles.get(key)===entry)warmingSubtitles.delete(key);},30000));
 }
 export async function loadSubtitlesForMovie(movie,options={}){

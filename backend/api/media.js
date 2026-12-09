@@ -33,5 +33,5 @@ export default async function handler(req,res){
   res.writeHead(response.status,Object.fromEntries(response.headers));
   if(response.body)await pipeline(Readable.fromWeb(response.body),res);else res.end();
   await Promise.allSettled(background); // The response has already been sent.
- }catch{if(!res.headersSent)res.writeHead(502,{'Content-Type':'application/json'});if(!res.destroyed)res.end(JSON.stringify({error:'Video service is temporarily unavailable.'}));}
+ }catch{if(!res.headersSent)res.writeHead(502,{'Content-Type':'application/json','Access-Control-Allow-Origin':'*'});if(!res.destroyed)res.end(JSON.stringify({error:'Video service is temporarily unavailable.'}));}
 }

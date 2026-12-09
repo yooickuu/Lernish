@@ -19,7 +19,8 @@ export async function translateBatch(lines,env,signal){
    if(!response.ok)throw Object.assign(Error('Translation provider unavailable'),{status:response.status===429?429:502});
    const data=await response.json(),candidate=data.candidates?.[0];if(candidate?.finishReason!=='STOP')throw Error('Incomplete translation');
    const raw=(candidate.content?.parts||[]).filter(x=>!x.thought&&typeof x.text==='string').map(x=>x.text).join('');
-   const parsed=JSON.parse(raw),records=parsed.lines;
+   const clean=raw.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+   const parsed=JSON.parse(clean.slice(clean.indexOf('{'),clean.lastIndexOf('}')+1)),records=parsed.lines;
    if(!Array.isArray(records)||records.length!==needed.length||new Set(records.map(x=>x.id)).size!==needed.length)throw Error('Incomplete translation batch');
    const ready=needed.map((en,id)=>{
     const row=records.find(x=>x.id===id),words=Object.create(null);

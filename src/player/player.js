@@ -1,10 +1,11 @@
-import { cueTranslation, prepareCueTranslations } from '../services/cue-translations.js';
+import { translateWord, cachedWord } from '../services/dictionary.js';
+import { cueTranslation, prepareCueTranslations, storeCueTranslation } from '../services/cue-translations.js';
 import { saveWord, canWatch } from '../services/account.js';
 import { SelectMenu } from "../ui/select-menu.js";
 import { formatPlaybackTime } from "../services/format.js";
 import { loadSeason } from "../services/tmdb.js";
 import { resolveVideoStreams, invalidateStreams } from "../services/streams.js";
-import { loadSubtitlesForMovie, loadStreamSubtitles, pairDualSubtitles } from "../services/subtitles.js";
+import { loadSubtitlesForMovie, loadStreamSubtitles, pairDualSubtitles, translateSentence } from "../services/subtitles.js";
 
 const ICONS = {
   play: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
@@ -405,8 +406,8 @@ export class LernishPlayer {
         enableWorker: true,
         startLevel: -1,
         startPosition: startTime,
-        maxBufferLength: 45,
-        maxMaxBufferLength: 90,
+        maxBufferLength: 15,
+        maxMaxBufferLength: 30,
         maxBufferSize: 80 * 1000 * 1000,
         backBufferLength: 30,
         capLevelToPlayerSize: true,
@@ -432,7 +433,12 @@ export class LernishPlayer {
       });
       let networkRetries = 0;
       this.hls.on(window.Hls.Events.ERROR, (_, data) => {
-        if (streamToken !== this.streamToken || !data || !data.fatal) return;
+        if (streamToken !== this.streamToken || !data) return;
+        if(data.type===window.Hls.ErrorTypes.NETWORK_ERROR&&this.qualityPreference!=='auto'){
+          this.qualityPreference='auto';this.hls.currentLevel=-1;this.setQualities(this.hls.levels.map(l=>l.height));
+          this.hls.startLoad(this.video.currentTime||this.lastValidTime||-1);return;
+        }
+        if(!data.fatal)return;
         if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR && networkRetries < 2) {
           networkRetries++;
           this.hls.startLoad(this.lastValidTime || -1);
@@ -638,10 +644,12 @@ export class LernishPlayer {
   }
 
   syncSubtitleAt(videoTime) {
-    if(this.translationTrack!==this.cues&&this.cues.length){
+    const translationIndex=this.cues.findIndex(c=>c.end>=videoTime-this.subtitleOffset);
+    if(this.cues.length&&(this.translationTrack!==this.cues||Math.abs(translationIndex-(this.translationIndex??-100))>=20)){
+      this.translationIndex=translationIndex;
       this.translationTrack=this.cues;this.translationController?.abort();this.translationController=new AbortController();
       const track=this.cues;
-      prepareCueTranslations(track,{type:this.playingMovie?.type||'movie',signal:AbortSignal.any([this.translationController.signal,...(this.loadController?[this.loadController.signal]:[])]),onUpdate:()=>{
+      prepareCueTranslations(track,{getCurrentTime:()=>this.video.currentTime-this.subtitleOffset,type:this.playingMovie?.type||'movie',signal:AbortSignal.any([this.translationController.signal,...(this.loadController?[this.loadController.signal]:[])]),onUpdate:()=>{
         if(this.cues!==track)return;
         for(const cue of track){const pack=cueTranslation(cue.en);if(pack)cue.ru=pack.ru;}
         if(this.activeWordEl&&this.activeCue)this.showPreparedTranslation(this.popoverWordEn.textContent,this.activeCue);
@@ -751,13 +759,26 @@ export class LernishPlayer {
     this.popoverWordEn.textContent = word;
     this.showPreparedTranslation(word,cue);
     this.wakeControls();this.popover.classList.remove('hidden');this.positionPopover(wordEl);
-    ++this.lookupToken;
+    const token=++this.lookupToken;
+    this.wordController?.abort();this.wordController=new AbortController();
+    const signal=this.wordController.signal,pack=cueTranslation(cue.en);
+    const normalized=word.toLowerCase().replace(/[’‘]/g,"'");
+    if(pack?.words[normalized]&&pack.ru)return;
+    const [wordResult,sentenceResult]=await Promise.allSettled([
+      pack?.words[normalized]||translateWord(word,{sentence:cue.en,signal}),
+      pack?.ru||translateSentence(cue.en,{signal})
+    ]);
+    if(signal.aborted||token!==this.lookupToken||this.activeCue!==cue)return;
+    const ru=sentenceResult.status==='fulfilled'?sentenceResult.value:'',meaning=wordResult.status==='fulfilled'?wordResult.value:'';
+    storeCueTranslation({en:cue.en,ru,words:meaning?{[normalized]:meaning}:{}});
+    this.popoverWordRu.textContent=meaning||'Translation unavailable. Tap the word to retry.';
+    this.popoverSentenceRu.textContent=ru||cue.ru||'Translation unavailable. Please try again.';
   }
 
   showPreparedTranslation(word,cue){
     const pack=cueTranslation(cue.en);
-    this.popoverWordRu.textContent=pack?.words[word.toLowerCase().replace(/[’‘]/g,"'")]||'Translation is preparing…';
-    this.popoverSentenceRu.textContent=pack?.ru||cue.ru||'Sentence translation is preparing…';
+    this.popoverWordRu.textContent=pack?.words[word.toLowerCase().replace(/[’‘]/g,"'")]||cachedWord(word,cue.en)||'Translating…';
+    this.popoverSentenceRu.textContent=pack?.ru||cue.ru||'Translating…';
   }
 
   positionPopover(wordEl) {
@@ -796,8 +817,8 @@ export class LernishPlayer {
   showPlaybackError(text) {
     this.showStatus(text);
     const retry = document.createElement('button');
-    retry.type = 'button'; retry.className = 'playback-retry'; retry.textContent = 'Review';
-    retry.addEventListener('click', () => this.loadMedia(this.playingMovie, true));
+    retry.type = 'button'; retry.className = 'playback-retry'; retry.textContent = 'Retry';
+    retry.addEventListener('click', () => this.loadMedia(this.playingMovie, true, this.lastValidTime || 0));
     this.statusEl.append(retry);
   }
 

@@ -266,7 +266,7 @@ export default {
         }
         const resolved=await streamTask; // Never await subtitle completion before returning video.
         const {status,...result}=resolved;
-        if(result.sources){
+        if(status>=200&&status<300&&result.sources?.length){
           rememberStreamReference(url.searchParams,result.sources);
           if(globalThis.__resolveCache.size > 300) globalThis.__resolveCache.clear();
           globalThis.__resolveCache.set(rKey, { until: Date.now() + 20 * 60000, result: structuredClone(result) });

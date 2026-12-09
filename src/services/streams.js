@@ -7,7 +7,7 @@ const warming = new Map();
 const cacheKey = movie => `stream:v12:${account.user?.uid||'guest'}:${PROXY_WORKER_URL}:${streamKey(movie)}`;
 export function prepareVideoStreams(movie) {
   const key=cacheKey(movie);
-  if(readCache(key)||warming.has(key)||warming.size>=2)return;
+  if(readCache(key)?.length||warming.has(key))return;
   const pending=resolveVideoStreams(movie).finally(()=>warming.delete(key));
   warming.set(key,pending);
 }
@@ -31,7 +31,7 @@ export function normalizeStream(stream) {
 export async function resolveVideoStreams(movie, { signal, refresh = false } = {}) {
   const key = cacheKey(movie);
   if(!refresh && warming.has(key))return warming.get(key);
-  if (!refresh) { const cached = readCache(key); if(cached) return {sources:cached,cached:true}; }
+  if (!refresh) { const cached = readCache(key); if(Array.isArray(cached)&&cached.length) return {sources:cached,cached:true}; }
   try {
     manifest ||= fetchTimed(new URL('../data/streams.json', import.meta.url)).then(r=>JSON.parse(r.body)).catch(()=>({}));
     const links = (await manifest)[streamKey(movie)] || [];

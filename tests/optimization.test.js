@@ -31,7 +31,7 @@ test('One provider request returns complete contextual sentence+word packs and i
  globalThis.fetch=async(_url,options)=>{
   calls++;const body=JSON.parse(options.body),text=body.contents[0].parts[0].text;
   const input=JSON.parse(text.split('Input: ')[1]);
-  return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify({lines:input.map(row=>({id:row.id,ru:'Привет, мой друг.',words:row.words.map(en=>({en,ru:'друг'}))}))})}]}}]});
+  return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{thought:true,text:'Internal reasoning is not JSON'},{text:'```json\n'+JSON.stringify({lines:input.map(row=>({id:row.id,ru:'Привет, мой друг.',words:row.words.map(en=>({en,ru:'друг'}))}))})+'\n```'}]}}]});
  };
  try{
   const lines=Array.from({length:40},(_,i)=>`Hello friend ${i}`);

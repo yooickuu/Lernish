@@ -94,3 +94,12 @@ header + main {
 @media (prefers-reduced-motion: reduce) {
   .winter-hat { animation: none; }
 }
+
+/* Paint row decorations outside lazy section bounds, above adjacent shelves. */
+main .winter-garland-host {
+  content-visibility: visible !important;
+  contain: none !important;
+  overflow: visible !important;
+  background: transparent;
+}
+main .winter-garland-wrap { z-index: 32; }
