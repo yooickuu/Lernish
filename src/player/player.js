@@ -179,6 +179,7 @@ export class LernishPlayer {
     });
 
     this.video.addEventListener("playing", () => {
+      this.syncSubtitleAt(this.video.currentTime);
       clearTimeout(this.bufferTimer); this.bufferTimer=null;
       clearTimeout(this.stallRecoveryTimer);
       clearTimeout(this.startTimer);
@@ -209,7 +210,7 @@ export class LernishPlayer {
     });
 
     this.video.addEventListener("seeking", () => this.syncSubtitleAt(this.video.currentTime));
-    this.video.addEventListener("seeked", () => {this.lastValidTime=this.video.currentTime;this.syncSubtitleAt(this.video.currentTime)});
+    this.video.addEventListener("seeked", () => {this.lastValidTime=this.video.currentTime;this.translationIndex=null;this.syncSubtitleAt(this.video.currentTime)});
 
     this.video.addEventListener("progress", () => {
       if (!this.video.duration || !this.video.buffered.length) return;

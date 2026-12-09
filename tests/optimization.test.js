@@ -62,3 +62,31 @@ test('Metadata request queue caps simultaneous requests at four',async()=>{
  globalThis.fetch=async()=>{active++;max=Math.max(max,active);await new Promise(r=>setTimeout(r,5));active--;return new Response('ok');};
  try{await Promise.all(Array.from({length:12},()=>fetchTimed('https://mock.example')));assert.equal(max,4);}finally{globalThis.fetch=original;}
 });
+
+test('Translation falls back on 404 and 429 and disables supported thinking',async()=>{
+ const original=fetch,models=[];
+ globalThis.fetch=async(url,options)=>{
+  const model=String(url).match(/models\/([^:]+)/)[1];models.push(model);
+  if(models.length===1)return new Response('',{status:404});
+  const body=JSON.parse(options.body);assert.equal(body.generationConfig.thinkingConfig.thinkingBudget,0);
+  if(models.length===2)return new Response('',{status:429});
+  const input=JSON.parse(body.contents[0].parts[0].text.split('Input: ')[1]);
+  return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify({lines:input.map(r=>({id:r.id,ru:'Запасной перевод',words:r.words.map(en=>({en,ru:'перевод'}))}))})}]}}]});
+ };
+ try{
+  const result=await translateBatch(['Fallback verification'],{GEMINI_API_KEY:'mock',GEMINI_TRANSLATION_MODEL:'configured-flash'},new AbortController().signal);
+  assert.deepEqual(models,['configured-flash','gemini-2.5-flash-lite','gemini-2.5-flash']);assert.equal(result[0].ru,'Запасной перевод');
+ }finally{globalThis.fetch=original;}
+});
+test('Urgent translation does not wait for a background batch',async()=>{
+ const original=fetch;let release,started=0;
+ const gate=new Promise(resolve=>release=resolve);
+ globalThis.fetch=async(_url,options)=>{
+  started++;await gate;
+  const input=JSON.parse(JSON.parse(options.body).contents[0].parts[0].text.split('Input: ')[1]);
+  return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify({lines:input.map(r=>({id:r.id,ru:'Проверка очереди',words:r.words.map(en=>({en,ru:'перевод'}))}))})}]}}]});
+ };
+ const env={GEMINI_API_KEY:'mock'},signal=new AbortController().signal;
+ const tasks=[translateBatch(Array.from({length:35},(_,i)=>`Background lane ${i}`),env,signal),translateBatch(['Urgent lane'],env,signal)];
+ try{await new Promise(resolve=>setImmediate(resolve));assert.equal(started,2);}finally{release();await Promise.allSettled(tasks);globalThis.fetch=original;}
+});

@@ -103,3 +103,11 @@ main .winter-garland-host {
   background: transparent;
 }
 main .winter-garland-wrap { z-index: 32; }
+
+main .winter-garland-wrap.is-row {
+  left: 50%;
+  right: auto;
+  width: 100vw;
+  max-width: 100vw;
+  margin-left: -50vw;
+}
