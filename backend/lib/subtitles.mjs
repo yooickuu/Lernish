@@ -8,6 +8,49 @@ export function rememberStreamReference(params,sources){
 }
 
 const DAY=86400000;
+const resources=new Map(),resourceJobs=new Map(),searches=new Map(),searchJobs=new Map();
+function keep(map,key,value,limit=80){map.delete(key);map.set(key,value);while(map.size>limit)map.delete(map.keys().next().value);}
+async function subtitleText(url,env,safeTarget,headers={}){
+ const cacheKey=String(url)+JSON.stringify(headers),hit=resources.get(cacheKey);
+ if(hit?.until>Date.now())return hit.text;
+ if(resourceJobs.has(cacheKey))return resourceJobs.get(cacheKey);
+ const job=(async()=>{
+  let target=safeTarget(String(url));
+  for(let redirects=0;redirects<4;redirects++){
+   if(/^sub\.wyzie\.(io|ru)$/.test(target.hostname)&&env.WYZIE_API_KEY)target.searchParams.set('key',env.WYZIE_API_KEY);
+   const r=await fetch(target,{headers,signal:AbortSignal.timeout(5000),redirect:'manual'});
+   if([301,302,303,307,308].includes(r.status)){const next=r.headers.get('location');await r.body?.cancel();if(!next)throw Error('Redirect missing');target=safeTarget(new URL(next,target).href);continue;}
+   if(!r.ok)throw Error(`Subtitle HTTP ${r.status}`);
+   const bytes=await r.arrayBuffer();if(bytes.byteLength>4e6)throw Error('Subtitle too large');
+   let text;try{text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{text=new TextDecoder('windows-1251').decode(bytes);}
+   keep(resources,cacheKey,{text,until:Date.now()+DAY});
+   let size=[...resources.values()].reduce((n,r)=>n+r.text.length*2,0);
+   while(size>20e6&&resources.size){const first=resources.keys().next().value;size-=resources.get(first).text.length*2;resources.delete(first);}
+   return text;
+  }throw Error('Subtitle redirects');
+ })().finally(()=>resourceJobs.delete(cacheKey));
+ resourceJobs.set(cacheKey,job);return job;
+}
+export async function searchSubtitles(params,env,safeTarget){
+ const id=params.get('id'),season=params.get('season')||'0',episode=params.get('episode')||'0';
+ if(!/^tt\d+$/.test(id||'')||!/^\d{1,4}$/.test(season)||!/^\d{1,4}$/.test(episode))throw Error('Invalid subtitle identity');
+ const key=`${id}:${season}:${episode}`,hit=searches.get(key);
+ if(hit?.until>Date.now())return hit.list;
+ if(searchJobs.has(key))return searchJobs.get(key);
+ const job=(async()=>{
+  let list=[];
+  const query=new URLSearchParams({id,language:'en,ru',format:'srt,vtt',encoding:'utf-8',machine:'exclude'});
+  if(season!=='0'){query.set('season',season);query.set('episode',episode);}
+  try{const data=JSON.parse(await subtitleText(`https://sub.wyzie.io/search?${query}`,env,safeTarget));list=Array.isArray(data)?data:data.subtitles||data.results||[];}catch{}
+  list=list.filter(c=>c.url&&!c.machine&&!c.ai);
+  if(!list.some(c=>/^(en|eng)(-|$)/i.test(c.language||c.lang||''))){
+   const media=season==='0'?'movie':'series',identity=season==='0'?id:`${id}:${Number(season)}:${Number(episode)}`;
+   try{const data=JSON.parse(await subtitleText(`https://opensubtitles-v3.strem.io/subtitles/${media}/${identity}.json`,env,safeTarget));list.push(...(data.subtitles||[]).map(c=>({...c,language:c.lang,provider:'stremio'})));}catch{}
+  }
+  // Cache even an empty search to avoid exhausting the quota on repeated opens.
+  keep(searches,key,{list,until:Date.now()+DAY},300);return list;
+ })().finally(()=>searchJobs.delete(key));searchJobs.set(key,job);return job;
+}
 export function parseTrack(text){
  const time=s=>{const p=s.replace(',','.').split(':').map(Number);return p.every(Number.isFinite)?p.reduce((n,x)=>n*60+x,0):NaN;};
  return String(text).replace(/^\uFEFF/,'').replace(/\r/g,'').split(/\n\s*\n/).flatMap(block=>{
@@ -79,23 +122,11 @@ async function buildSynchronizedSubs(params,env,safeTarget,signal){
  const store=env.SUBTITLE_CACHE||env.SUBS_CACHE;
  let cached=memory.get(key);
  if(!cached&&store)try{cached=JSON.parse(await store.get(key)||'null');}catch{}
- if(cached?.until>Date.now()&&cached.sync?.applied){memory.delete(key);memory.set(key,cached);if(memory.size>60)memory.delete(memory.keys().next().value);return cached;}
+ if(cached?.until>Date.now()&&(cached.sync?.applied||cached.en?.length)){memory.delete(key);memory.set(key,cached);if(memory.size>60)memory.delete(memory.keys().next().value);return cached;}
  memory.delete(key);
  const budget=AbortSignal.any([signal,AbortSignal.timeout(20000)]);
- async function get(url,headers={}){
-  let target=safeTarget(String(url));
-  for(let redirects=0;redirects<4;redirects++){
-   if(/^sub\.wyzie\.(io|ru)$/.test(target.hostname)&&env.WYZIE_API_KEY)target.searchParams.set('key',env.WYZIE_API_KEY);
-   const r=await fetch(target,{headers,signal:AbortSignal.any([budget,AbortSignal.timeout(5000)]),redirect:'manual'});
-   if([301,302,303,307,308].includes(r.status)){const next=r.headers.get('location');await r.body?.cancel();if(!next)throw Error('Redirect missing');target=safeTarget(new URL(next,target).href);continue;}
-   if(!r.ok)throw Error(`Subtitle HTTP ${r.status}`);
-   const bytes=await r.arrayBuffer();if(bytes.byteLength>4e6)throw Error('Subtitle too large');
-   try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{return new TextDecoder('windows-1251').decode(bytes);}
-  }throw Error('Subtitle redirects');
- }
- const query=new URLSearchParams({id,language:'en,ru',format:'srt,vtt',encoding:'utf-8',machine:'exclude'});
- if(season!=='0'){query.set('season',season);query.set('episode',episode);}if(params.get('video'))query.set('video',params.get('video'));
- const data=JSON.parse(await get(`https://sub.wyzie.io/search?${query}`));
+ const get=(url,headers={})=>{budget.throwIfAborted();return subtitleText(url,env,safeTarget,headers);};
+ const data=await searchSubtitles(params,env,safeTarget);
  const list=(Array.isArray(data)?data:data.subtitles||data.results||[]).filter(c=>{
   if(!c.url||c.machine||c.ai)return false;
   if((c.match?.reasons||[]).some(x=>/wrong_|edition_mismatch|bad_timing/.test(x)))return false;
@@ -104,7 +135,7 @@ async function buildSynchronizedSubs(params,env,safeTarget,signal){
  });
  const score=c=>Number(c.match?.score||0)+Number(c.quality?.score||0)+(/WEB[ ._-]?(DL|Rip)/i.test(JSON.stringify(c))?30:0)-(c.isHearingImpaired?20:0);
  list.sort((a,b)=>score(b)-score(a));
- async function tracks(langs){const out=[];for(const c of list.filter(c=>langs.includes(String(c.language||c.lang).toLowerCase().split('-')[0])).slice(0,3)){
+ async function tracks(langs){const out=[];for(const c of list.filter(c=>langs.includes(String(c.language||c.lang).toLowerCase().split('-')[0])).slice(0,1)){
   try{const parsed=parseTrack(await get(c.url));if(parsed.length&&(langs[0]!=='ru'||russianRatio(parsed)>.6))out.push(parsed);}catch{if(budget.aborted)break;}
 
  }return out;}
@@ -149,11 +180,11 @@ async function buildSynchronizedSubs(params,env,safeTarget,signal){
  const ranked=ens.flatMap(en=>rus.map(ru=>({en,ru,score:Math.abs(en.at(-1).end-ru.at(-1).end)+120*Math.abs(Math.log(en.length/ru.length))}))).sort((a,b)=>a.score-b.score);
  let aligned={en:dialogue(ens[0]||[]),ru:[],sync:{applied:false,reason:'no-matching-russian-track'}};
  for(const pair of ranked){const candidate=alignTracks(pair.en,pair.ru);if(candidate.sync.applied){aligned=candidate;break;}}
- aligned.sync.reference=embeddedCues.length?'stream':'wyzie';
- const value={version:1,imdbId:id,season:Number(season),episode:Number(episode),...aligned,vtt:toVtt(aligned.ru),until:Date.now()+7*DAY};
- if(value.sync.applied){
+ aligned.sync.reference=embeddedCues.length?'stream':(list.some(c=>c.provider==='stremio')?'stremio':'wyzie');
+ const value={version:1,imdbId:id,season:Number(season),episode:Number(episode),...aligned,vtt:toVtt(aligned.ru),until:Date.now()+DAY};
+ if(value.en.length){
   if(memory.size>=60)memory.delete(memory.keys().next().value);memory.set(key,value);
-  if(store)try{await store.put(key,JSON.stringify(value),{expirationTtl:7*86400});}catch{}
+  if(store)try{await store.put(key,JSON.stringify(value),{expirationTtl:86400});}catch{}
  }
  return value;
 }

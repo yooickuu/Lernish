@@ -254,7 +254,7 @@ async function translateRemote(word,sentence,signal){
   if(target)try{
    const at=sentence.toLowerCase().indexOf(target.toLowerCase());
    const marked=sentence.slice(0,at)+'⟦'+target+'⟧'+sentence.slice(at+target.length);
-   const r=await fetchTimed(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=${encodeURIComponent(marked)}`,{signal},3000);
+   const r=await fetchTimed(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&dt=bd&q=${encodeURIComponent(marked)}`,{signal},3000);
    const text=(JSON.parse(r.body)?.[0]||[]).map(x=>x?.[0]||'').join('');
    const translated=text.match(/⟦([^⟧]+)⟧/)?.[1]?.trim();
    if(validTranslation(translated,word)){apiCache.set(key,translated);writeCache(key,translated,30*86400000);return translated;}
@@ -266,12 +266,12 @@ async function translateRemote(word,sentence,signal){
   const r=await fetchTimed(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&dt=bd&q=${encodeURIComponent(word)}`,{signal},2500);
   const data=JSON.parse(r.body),definitions=(data?.[1]||[]).flatMap(g=>g?.[1]||[]).filter(t=>validTranslation(t,word));
   const text=definitions.length?[...new Set(definitions)].slice(0,3).join(' / '):(data?.[0]||[]).map(p=>p?.[0]||'').join('').trim();
-  if(validTranslation(text,word)){apiCache.set(word,text);writeCache(`word:v3:${word}`,text,30*86400000);return text;}
+  if(validTranslation(text,word)){apiCache.set(key,text);writeCache(key,text,30*86400000);apiCache.set(word,text);writeCache(`word:v3:${word}`,text,30*86400000);return text;}
  }catch{}
  if(signal?.aborted)return '';
  try{
   const r=await fetchTimed(`${MYMEMORY_API_URL}?q=${encodeURIComponent(word)}&langpair=en|ru`,{signal},3500),data=JSON.parse(r.body),text=data?.responseData?.translatedText;
-  if(validTranslation(text,word)){apiCache.set(word,text);writeCache(`word:v3:${word}`,text,30*86400000);return text;}
+  if(validTranslation(text,word)){apiCache.set(key,text);writeCache(key,text,30*86400000);apiCache.set(word,text);writeCache(`word:v3:${word}`,text,30*86400000);return text;}
  }catch{}
  return '';
 }

@@ -112,18 +112,20 @@ export function rankReleases(list) {
 async function loadSubtitlesNow(movie, { signal, onEnglish, onSynchronized, preferStream=false } = {}) {
   try {
     const imdbId = await resolveImdb(movie, { signal });
-    if(PROXY_WORKER_URL&&onSynchronized){
-      const syncKey=`subs:aligned:v3:${imdbId}:${movie.season||0}:${movie.episode||0}:${movie.videoFileName||''}:${preferStream?'stream':'wyzie'}`;
-      const saved=readCache(syncKey);
-      if(saved?.sync?.applied)onSynchronized(saved);
-      else (async()=>{
+    if(PROXY_WORKER_URL){
+      const syncKey=`subs:aligned:v4:${imdbId}:${movie.season||0}:${movie.episode||0}:${movie.videoFileName||''}:${preferStream?'stream':'wyzie'}`;
+      let data=readCache(syncKey);
+      if(!data?.en?.length){
         const q=new URLSearchParams({tmdbId:movie.tmdbId,id:imdbId,type:movie.type||'movie',sync:'1'});
         if(movie.type==='tv'){q.set('season',movie.season);q.set('episode',movie.episode);}
         if(movie.videoFileName)q.set('video',movie.videoFileName);
         const r=await fetchTimed(`${PROXY_WORKER_URL.replace(/\/$/,'')}/subs?${q}`,{signal,headers:await authHeaders()},23000);
-        const data=JSON.parse(r.body);
-        if(data.sync?.applied&&data.en?.length&&data.ru?.length&&!signal?.aborted){writeCache(syncKey,data,7*86400000);onSynchronized(data);}
-      })().catch(()=>{});
+        data=JSON.parse(r.body);
+        if(data.en?.length&&!signal?.aborted)writeCache(syncKey,data,86400000);
+      }
+      const cues=pairDualSubtitles(data.en||[],data.ru||[]);
+      if(!signal?.aborted){onEnglish?.(cues);if(data.sync?.applied)onSynchronized?.(data);}
+      return {cues,candidates:cues.length?[cues]:[],source:'Subtitles'};
     }
     const key = `subs:v5:${imdbId}:${movie.season || 0}:${movie.episode || 0}`;
     const cached = readCache(key);
@@ -138,8 +140,8 @@ async function loadSubtitlesNow(movie, { signal, onEnglish, onSynchronized, pref
     const list = Array.isArray(data) ? data : data.subtitles || data.results || [];
     const loadAll = async languages => {
       const candidates = rankReleases(list.filter(s=>languages.includes(String(s.language||s.lang||"").toLowerCase().split("-")[0]) && s.url));
-      // Fetch at most four candidates concurrently; show the first valid track immediately.
-      const tracks = await Promise.all(candidates.slice(0,4).map(async candidate=>{
+      // Only download the best English candidate.
+      const tracks = await Promise.all(candidates.slice(0,1).map(async candidate=>{
         if(signal?.aborted)return null;
         try{
           const url=candidate.url.includes('/proxy?') && PROXY_WORKER_URL && new URL(candidate.url).origin===new URL(PROXY_WORKER_URL).origin
@@ -235,7 +237,7 @@ async function translateSentenceOnce(sentence,signal) {
   if(stored) return stored;
 
   try {
-    const gUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q=${encodeURIComponent(clean)}`;
+    const gUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&dt=bd&q=${encodeURIComponent(clean)}`;
     const gRes = await fetchTimed(gUrl, {signal}, 2500);
     const gData = JSON.parse(gRes.body);
     const gText = Array.isArray(gData?.[0]) ? gData[0].map(x => x?.[0] || "").join("").trim() : "";

@@ -646,9 +646,10 @@ export class LernishPlayer {
 
   syncSubtitleAt(videoTime) {
     const translationIndex=this.cues.findIndex(c=>c.end>=videoTime-this.subtitleOffset);
-    if(this.cues.length&&(this.translationTrack!==this.cues||Math.abs(translationIndex-(this.translationIndex??-100))>=20)){
+    if(this.cues.length&&(this.translationTrack!==this.cues||translationIndex!==this.translationIndex)){
+      const reset=this.translationTrack!==this.cues||this.translationIndex==null||Math.abs(translationIndex-this.translationIndex)>10;
       this.translationIndex=translationIndex;
-      this.translationTrack=this.cues;this.translationController?.abort();this.translationController=new AbortController();
+      this.translationTrack=this.cues;if(reset){this.translationController?.abort();this.translationController=new AbortController();}
       const track=this.cues;
       prepareCueTranslations(track,{getCurrentTime:()=>this.video.currentTime-this.subtitleOffset,type:this.playingMovie?.type||'movie',signal:AbortSignal.any([this.translationController.signal,...(this.loadController?[this.loadController.signal]:[])]),onUpdate:()=>{
         if(this.cues!==track)return;

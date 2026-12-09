@@ -1,5 +1,5 @@
 import { translateBatch } from './translations.mjs';
-import { synchronizedSubs, rememberStreamReference } from './subtitles.mjs';
+import { synchronizedSubs, rememberStreamReference, searchSubtitles } from './subtitles.mjs';
 // Lernish — Cloudflare Workers ES Module. No npm dependencies.
 // Optional secrets/vars: WYZIE_API_KEY, ALLOWED_ORIGIN, ALLOWED_HOSTS.
 const WYZIE = 'https://sub.wyzie.io';
@@ -279,14 +279,14 @@ export default {
       if(url.pathname==='/subs') {
         if(url.searchParams.get('sync')==='1'){
           const result=await synchronizedSubs(url.searchParams,env,validTarget,request.signal);
-          if(url.searchParams.get('output')==='vtt')return new Response(result.vtt,{headers:{...cors,'Content-Type':'text/vtt; charset=utf-8','Cache-Control':'private, no-store'}});
-          return reply(result);
+          if(url.searchParams.get('output')==='vtt')return new Response(result.vtt,{headers:{...cors,'Content-Type':'text/vtt; charset=utf-8','Cache-Control':'private, max-age=86400'}});
+          return new Response(JSON.stringify(result),{headers:{...cors,'Content-Type':'application/json','Cache-Control':'private, max-age=86400'}});
         }
         const id=url.searchParams.get('id');
         if(!/^tt\d+$/.test(id || '')) return reply({error:'Invalid IMDb ID'},400);
-        target=new URL('/search',WYZIE);
-        for(const k of ['id','season','episode','format','encoding','language','machine','video','hash']) if(url.searchParams.has(k)) target.searchParams.set(k,url.searchParams.get(k));
-        if(env.WYZIE_API_KEY) target.searchParams.set('key',env.WYZIE_API_KEY);
+        const list=structuredClone(await searchSubtitles(url.searchParams,env,validTarget));
+        for(const item of list)if(item.url){const u=new URL(item.url);u.searchParams.delete('key');item.url=access?await protectLink(`${url.origin}/api/proxy?${new URLSearchParams({url:u.href})}`,access,env):u.href;}
+        return new Response(JSON.stringify(list),{headers:{...cors,'Content-Type':'application/json','Cache-Control':'private, max-age=86400'}});
       } else if(url.pathname==='/proxy') {
         target=validTarget(url.searchParams.get('url'),env.ALLOWED_HOSTS);
         const supplied={Referer:'https://vidlink.pro/',Origin:'https://vidlink.pro',...(access?.headers || JSON.parse(url.searchParams.get('headers') || '{}'))};

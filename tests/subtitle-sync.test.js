@@ -66,3 +66,36 @@ test('Manual offset survives episodes, reset and legacy-key migration',async()=>
   p.restoreSubtitleOffset({type:'movie',tmdbId:42});assert.equal(p.subtitleOffset,0);
  }finally{if(previous)Object.defineProperty(globalThis,'localStorage',previous);else delete globalThis.localStorage;}
 });
+
+test('Subtitle preparation shares one search and one file per language across references',async()=>{
+ const original=fetch,calls=[];
+ const track=lang=>'WEBVTT\n\n'+Array.from({length:12},(_,i)=>`00:00:${String(i*3).padStart(2,'0')}.000 --> 00:00:${String(i*3+2).padStart(2,'0')}.000\n${lang==='en'?'Hello friend':'Привет друг'}\n`).join('\n');
+ globalThis.fetch=async url=>{
+  const u=new URL(url);calls.push(u.href);
+  if(u.pathname==='/search')return Response.json([{url:'https://subs.example/en.vtt',language:'en',release:'WEB-DL'},{url:'https://subs.example/ru.vtt',language:'ru',release:'WEB-DL'},{url:'https://subs.example/unused.vtt',language:'en'}]);
+  return new Response(track(u.pathname.includes('/en.')?'en':'ru'));
+ };
+ try{
+  const params=new URLSearchParams({id:'tt876543210',type:'movie',tmdbId:'123'}),signal=new AbortController().signal;
+  const a=await synchronizedSubs(params,{},u=>new URL(u),signal);
+  params.set('video','alternate-reference');
+  const b=await synchronizedSubs(params,{},u=>new URL(u),signal);
+  assert.ok(a.en.length&&b.en.length);assert.equal(calls.length,3);assert.equal(calls.filter(u=>u.includes('/search?')).length,1);
+ }finally{globalThis.fetch=original;}
+});
+test('Wyzie quota failure uses Stremio without a key and caches English-only result',async()=>{
+ const original=fetch,calls=[];
+ globalThis.fetch=async url=>{
+  const u=new URL(url);calls.push(u.href);
+  if(u.hostname==='sub.wyzie.io')return new Response('',{status:429});
+  if(u.hostname==='opensubtitles-v3.strem.io')return Response.json({subtitles:[{lang:'eng',url:'https://subs.example/fallback.vtt'}]});
+  return new Response('WEBVTT\n\n00:00:01.000 --> 00:00:03.000\nHello friend\n');
+ };
+ try{
+  const params=new URLSearchParams({id:'tt876543211',type:'tv',season:'2',episode:'3'}),signal=new AbortController().signal;
+  const a=await synchronizedSubs(params,{},u=>new URL(u),signal);
+  const b=await synchronizedSubs(params,{},u=>new URL(u),signal);
+  assert.equal(a.en.length,1);assert.equal(b.en.length,1);assert.equal(calls.length,3);
+  assert.ok(calls.some(u=>u.endsWith('/subtitles/series/tt876543211:2:3.json')));
+ }finally{globalThis.fetch=original;}
+});
