@@ -88,7 +88,7 @@ export function parseSubtitleText(rawText) {
 /**
  * Сопоставляет английскую и русскую дорожки по пересечению временных интервалов.
  */
-export function pairDualSubtitles(enCues, ruCues) {
+export function pairDualSubtitles(enCues) {
   // Translation never changes the selected English track's cue boundaries.
   return enCues.map(en=>({start:en.start,end:en.end,en:en.text,ru:''}));
 }
@@ -125,7 +125,7 @@ async function loadSubtitlesNow(movie, { signal, onEnglish, onSynchronized, pref
         if(data.en?.length&&!signal?.aborted)writeCache(syncKey,data,86400000);
       }
       const cues=pairDualSubtitles(data.en||[],[]);
-      if(!signal?.aborted){onEnglish?.(cues);if(data.sync?.applied)onSynchronized?.(data);}
+      if(!signal?.aborted){onEnglish?.(cues);if(data.sync?.applied)onSynchronized?.({...data,ru:[]});}
       return {cues,candidates:cues.length?[cues]:[],source:'Subtitles'};
     }
     const key = `subs:english:v6:${imdbId}:${movie.season || 0}:${movie.episode || 0}`;
@@ -172,7 +172,7 @@ async function loadSubtitlesNow(movie, { signal, onEnglish, onSynchronized, pref
  * Резервный перевод целого предложения, если русская дорожка отсутствует.
  */
 export async function loadStreamSubtitles(tracks,{signal}={}) {
-  for(const track of (tracks||[]).slice(0,2)){
+  for(const track of (tracks||[]).filter(t=>!(t.language||t.lang)||/^(en|eng|english)([- (]|$)/i.test(t.language||t.lang)).slice(0,1)){
     try{const r=await fetchTimed(track.url,{signal},6000);const cues=parseSubtitleText(r.body);if(cues.length)return pairDualSubtitles(cues,[]);}catch{if(signal?.aborted)break;}
   }
   return [];

@@ -1,10 +1,17 @@
 import {translateSentence} from './subtitles.js';
 import {fetchTimed} from './cache.js';
-import {authHeaders} from './account.js';
-import {MEDIA_PROXY_URL} from '../config.js';
 // One active track in memory; durable packs are isolated by media ID and cue hash.
 const memory=new Map(),hashes=new WeakMap();
-let activeKey='',database;
+let activeKey='',database,persistTimer;
+const googleCache=new Map();
+const googleEndpoint='https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t';
+async function googleTranslate(text,signal){
+ if(googleCache.has(text))return googleCache.get(text);
+ const response=await fetchTimed(`${googleEndpoint}&q=${encodeURIComponent(text)}`,{signal},6000);
+ const data=JSON.parse(response.body),ru=(data?.[0]||[]).map(p=>typeof p?.[0]==='string'?p[0]:'').join('').trim();
+ if(!ru)throw Error('Empty translation');
+ googleCache.set(text,ru);if(googleCache.size>12000)googleCache.delete(googleCache.keys().next().value);return ru;
+}
 function openDatabase(){
  if(database)return database;
  database=new Promise(resolve=>{
@@ -49,7 +56,12 @@ export function hydrateCueTranslations(){}
 export function storeCueTranslation(row){
  const previous=memory.get(row.en);
  const value={...previous,complete:row.complete??previous?.complete??false,en:row.en,ru:row.t||row.ru||previous?.ru||'',words:{...previous?.words,...(row.w||row.words)}};
- memory.set(row.en,value);return value;
+ memory.set(row.en,value);
+ if(activeKey&&!activeKey.startsWith('baked:')){
+  clearTimeout(persistTimer);const key=activeKey,rows=[...memory.values()];
+  persistTimer=setTimeout(()=>{writeTrack(key,rows).catch(()=>{});},500);
+ }
+ return value;
 }
 export async function prepareCueTranslations(cues,{signal,type='movie',mediaKey='unknown',onUpdate=()=>{},getCurrentTime=()=>0}={}){
  if(cues.length&&cues.every(c=>c.baked)){
@@ -81,14 +93,20 @@ export async function prepareCueTranslations(cues,{signal,type='movie',mediaKey=
   const wanted=missing(lines);if(!wanted.length||signal?.aborted||activeKey!==key)return;
   if(unavailable){if(priority==='urgent')await fallback(wanted);return;}
   try{
-   if(!MEDIA_PROXY_URL)throw Error('No translation backend');
-   const headers={...await authHeaders(),'Content-Type':'application/json'};
-   if(signal?.aborted)return;
-   const response=await fetchTimed(`${MEDIA_PROXY_URL.replace(/\/$/,'')}/translations?type=${encodeURIComponent(type)}`,{method:'POST',signal,headers,body:JSON.stringify({lines:wanted,priority,trackKey:key})},28000);
-   if(signal?.aborted||activeKey!==key)return;
-   const rows=JSON.parse(response.body).lines;
-   if(!Array.isArray(rows)||rows.length!==wanted.length||new Set(rows.map(r=>r.en)).size!==wanted.length||rows.some(r=>!wanted.includes(r.en)||!(r.t||r.ru)||!(r.w||r.words)))throw Error('Incomplete batch');
-   for(const row of rows)storeCueTranslation({...row,complete:true});
+   for(const en of wanted){
+    if(signal?.aborted||activeKey!==key)return;
+    const current=memory.get(en),ru=current?.ru||await googleTranslate(en,signal);
+    if(signal?.aborted||activeKey!==key)return;
+    storeCueTranslation({en,ru,words:{}});onUpdate();
+    const words={...current?.words};
+    for(const word of [...new Set((en.toLowerCase().replace(/[’‘]/g,"'").match(/[a-z]+(?:'[a-z]+)*/g)||[]))]){
+     if(signal?.aborted||activeKey!==key)return;
+     if(!words[word])words[word]=await googleTranslate(word,signal);
+     if(signal?.aborted||activeKey!==key)return;
+     storeCueTranslation({en,ru,words:{[word]:words[word]}});onUpdate();
+    }
+    storeCueTranslation({en,ru,words,complete:true});
+   }
    onUpdate();save();
   }catch{
    if(signal?.aborted)return;
