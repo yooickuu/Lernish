@@ -52,6 +52,11 @@ export function storeCueTranslation(row){
  memory.set(row.en,value);return value;
 }
 export async function prepareCueTranslations(cues,{signal,type='movie',mediaKey='unknown',onUpdate=()=>{},getCurrentTime=()=>0}={}){
+ if(cues.length&&cues.every(c=>c.baked)){
+  memory.clear();activeKey=`baked:${mediaKey}`;
+  for(const cue of cues)storeCueTranslation({en:cue.en,ru:cue.ru,words:Object.fromEntries(Object.entries(cue.words).map(([w,v])=>[w,v.ru])),complete:true});
+  onUpdate();return;
+ }
  const key=await trackIdentity(cues,mediaKey);if(signal?.aborted)return;
  if(activeKey!==key){memory.clear();activeKey=key;}
  const saved=await readTrack(key);if(signal?.aborted||activeKey!==key)return;

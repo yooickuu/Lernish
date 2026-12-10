@@ -1,3 +1,4 @@
+import { loadBakedSubtitles } from './baked-subtitles.js';
 import { authHeaders } from './account.js';
 import { readCache, writeCache, fetchTimed } from "./cache.js";
 import { resolveImdb } from "./tmdb.js";
@@ -108,6 +109,9 @@ export function rankReleases(list) {
 }
 async function loadSubtitlesNow(movie, { signal, onEnglish, onSynchronized, preferStream=false } = {}) {
   try {
+    const baked=await loadBakedSubtitles(movie,{signal});
+    if(signal?.aborted)return {cues:[]};
+    if(baked){onEnglish?.(baked.cues);return baked;}
     const imdbId = await resolveImdb(movie, { signal });
     if(PROXY_WORKER_URL){
       const syncKey=`subs:english:v5:${imdbId}:${movie.season||0}:${movie.episode||0}:${movie.videoFileName||''}:${preferStream?'stream':'wyzie'}`;

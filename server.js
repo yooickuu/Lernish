@@ -39,8 +39,9 @@ export function createLocalServer(workerImpl=worker){return http.createServer(as
       await Promise.allSettled(background);
       return;
     }
-    const file=path.resolve(root,'.'+(name==='/'?'/index.html':name));
-    if(!(file===path.join(root,'index.html') || file.startsWith(path.join(root,'src')+path.sep))) {res.writeHead(404);res.end('Not found');return;}
+    const baked=/^\/data\/baked\/(movie-\d+|tv-\d+-s\d+e\d+)\.json$/.test(name);
+    const file=baked?path.join(root,'public',name):path.resolve(root,'.'+(name==='/'?'/index.html':name));
+    if(!(baked || file===path.join(root,'index.html') || file.startsWith(path.join(root,'src')+path.sep))) {res.writeHead(404);res.end('Not found');return;}
     fs.readFile(file,(error,data)=>{if(error){res.writeHead(404);res.end('Not found');return;}res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':'no-cache'});res.end(data);});
   } catch {if(!res.headersSent)res.writeHead(502);if(!res.destroyed)res.end('Request failed');}
 });}

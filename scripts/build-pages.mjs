@@ -4,6 +4,7 @@ await rm(output,{recursive:true,force:true});
 await mkdir(output,{recursive:true});
 await cp(new URL('index.html',root),new URL('index.html',output));
 await cp(new URL('src/',root),new URL('src/',output),{recursive:true});
+try{await cp(new URL('public/data/baked/',root),new URL('data/baked/',output),{recursive:true});}catch(e){if(e.code!=='ENOENT')throw e;}
 await writeFile(new URL('.nojekyll',output),'');
 if(process.env.PROXY_WORKER_URL){
  const worker=new URL(process.env.PROXY_WORKER_URL);if(worker.protocol!=='https:')throw Error('HTTPS required');

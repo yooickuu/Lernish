@@ -1,3 +1,4 @@
+import { loadBakedSubtitles } from '../services/baked-subtitles.js';
 import { translateWord, cachedWord } from '../services/dictionary.js';
 import { cueTranslation, prepareCueTranslations, storeCueTranslation } from '../services/cue-translations.js';
 import { saveWord, canWatch } from '../services/account.js';
@@ -361,10 +362,10 @@ export class LernishPlayer {
       this.synchronizedTrack=data;
       const en=this.usingProviderSubtitles?this.cues.map(c=>({start:c.start,end:c.end,text:c.en})):data.en;
       this.cues=pairDualSubtitles(en,data.ru);this.subCandidates=[this.cues];this.syncSubtitleAt(this.video.currentTime);
-    },onEnglish:cues=>{if(token===this.openToken&&!this.usingProviderSubtitles&&!this.synchronizedTrack){this.cues=cues;this.syncSubtitleAt(this.video.currentTime)}}}).then(result=>{
-      if(token !== this.openToken||this.synchronizedTrack) return;
+    },onEnglish:cues=>{if(token===this.openToken&&(cues[0]?.baked||(!this.usingProviderSubtitles&&!this.synchronizedTrack))){this.cues=cues;this.syncSubtitleAt(this.video.currentTime)}}}).then(result=>{
+      if(token !== this.openToken||(!result.baked&&this.synchronizedTrack)) return;
       this.subCandidates = result.candidates || (result.cues?.length ? [result.cues] : []);
-      if(this.usingProviderSubtitles)return;
+      if(this.usingProviderSubtitles&&!result.baked)return;
       this.cues = this.pickBestSubTrack(this.subCandidates, this.video.duration);
       this.subsToggleBtn.title = result.source || "Subtitles";
       this.syncSubtitleAt(this.video.currentTime);
@@ -386,6 +387,9 @@ export class LernishPlayer {
     this.usingProviderSubtitles=false;
     if(this.subCandidates?.length)this.cues=this.pickBestSubTrack(this.subCandidates,this.video.duration);
     const captionToken=this.streamToken;
+    loadBakedSubtitles(this.playingMovie,{signal:this.loadController?.signal}).then(baked=>{
+      if(captionToken!==this.streamToken)return;
+      if(baked){this.usingProviderSubtitles=false;this.subCandidates=[baked.cues];this.cues=baked.cues;this.syncSubtitleAt(this.video.currentTime);return;}
     if(stream.subtitles?.length)loadSubtitlesForMovie(this.playingMovie,{signal:this.loadController?.signal,preferStream:true,onSynchronized:data=>{
       if(captionToken!==this.streamToken)return;this.synchronizedTrack=data;
       const en=this.usingProviderSubtitles?this.cues.map(c=>({start:c.start,end:c.end,text:c.en})):data.en;
@@ -396,6 +400,7 @@ export class LernishPlayer {
       if(captionToken!==this.streamToken||!cues.length)return;
       if(Number.isFinite(this.video.duration)&&cues.at(-1).end>this.video.duration+15)return;
       this.usingProviderSubtitles=true;this.cues=this.synchronizedTrack?pairDualSubtitles(cues.map(c=>({start:c.start,end:c.end,text:c.en})),this.synchronizedTrack.ru):cues;this.syncSubtitleAt(this.video.currentTime);
+    });
     });
     this.setQualities([]);
     this.activeCue = null;
@@ -658,7 +663,7 @@ export class LernishPlayer {
       const track=this.cues;
       prepareCueTranslations(track,{mediaKey:`${this.playingMovie?.type||'movie'}:${this.playingMovie?.tmdbId}:${this.playingMovie?.season||0}:${this.playingMovie?.episode||0}`,getCurrentTime:()=>this.video.currentTime-this.subtitleOffset,type:this.playingMovie?.type||'movie',signal:AbortSignal.any([this.translationController.signal,...(this.loadController?[this.loadController.signal]:[])]),onUpdate:()=>{
         if(this.cues!==track)return;
-        for(const cue of track){const pack=cueTranslation(cue.en);if(pack)cue.ru=pack.ru;}
+        for(const cue of track){if(cue.baked)continue;const pack=cueTranslation(cue.en);if(pack)cue.ru=pack.ru;}
         if(this.activeWordEl&&this.activeCue)this.showPreparedTranslation(this.popoverWordEn.textContent,this.activeCue);
       }}).catch(()=>{});
     }
@@ -767,6 +772,7 @@ export class LernishPlayer {
     this.showPreparedTranslation(word,cue);
     this.wakeControls();this.popover.classList.remove('hidden');this.positionPopover(wordEl);
     const token=++this.lookupToken;
+    if(cue.baked)return;
     this.wordController?.abort();this.wordController=new AbortController();
     const signal=this.wordController.signal,pack=cueTranslation(cue.en);
     const normalized=word.toLowerCase().replace(/[’‘]/g,"'");
@@ -783,7 +789,7 @@ export class LernishPlayer {
   }
 
   showPreparedTranslation(word,cue){
-    const pack=cueTranslation(cue.en);
+    const pack=cue.baked?{ru:cue.ru,words:Object.fromEntries(Object.entries(cue.words).map(([w,v])=>[w,v.ru]))}:cueTranslation(cue.en);
     this.popoverWordRu.textContent=pack?.words[word.toLowerCase().replace(/[’‘]/g,"'")]||cachedWord(word,cue.en)||'Translating…';
     this.popoverSentenceRu.textContent=pack?.ru||cue.ru||'Translating…';
   }
