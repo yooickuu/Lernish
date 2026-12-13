@@ -163,20 +163,17 @@ export function initWinter() {
   }
 
   function scanTargets() {
+    // Release canvases belonging to the previous catalogue tab.
+    for(let i=garlands.length-1;i>=0;i--){
+      if(!garlands[i].el.isConnected)garlands.splice(i,1);
+    }
     const header = document.querySelector(".site-header, header");
     if (header) attachGarland(header, "header", 44);
 
     const profileHero = document.querySelector(".profile-hero");
     if (profileHero) attachGarland(profileHero, "profile", 46);
 
-    const rows = Array.from(
-      document.querySelectorAll("main section, main .shelf, main .movie-row, main .catalog-row, main .level-section")
-    ).filter(
-      (el) =>
-        !el.closest(".site-header, header, #player-overlay, #movie-modal-backdrop, .profile-hero") &&
-        el.querySelector("img, .movie-card, .poster")
-    );
-
+    const rows = document.querySelectorAll("#levels-container > .level-row");
     for (let i = 1; i < rows.length; i++) {
       attachGarland(rows[i], "row", 36);
     }
@@ -347,6 +344,9 @@ export function initWinter() {
   document.addEventListener("visibilitychange", syncState);
   excluded.forEach((el) => new MutationObserver(syncState).observe(el, { attributes: true, attributeFilter: ["class"] }));
   new MutationObserver(() => { light = document.documentElement.dataset.theme === "light"; }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  const levels=document.getElementById('levels-container');
+  if(levels)new MutationObserver(scanTargets).observe(levels,{childList:true});
 
   let scanTimer;
   new MutationObserver(() => {

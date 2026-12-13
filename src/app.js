@@ -101,7 +101,7 @@ function getLevelMeta(levelId) {
   return LEVELS.find((lvl) => lvl.id === levelId) || LEVELS[0];
 }
 
-function createMovieCard(movie, eager=false) {
+function createMovieCard(movie, eager=false, inRow=false) {
   const card = document.createElement("button");
   card.type = "button";
   card.className = "movie-card";
@@ -113,7 +113,7 @@ function createMovieCard(movie, eager=false) {
   const img = document.createElement("img");
   img.className = "movie-poster";
   img.alt = movie.titleEn;
-  img.loading = eager ? "eager" : "lazy";
+  img.loading = inRow ? "eager" : "lazy";
   img.decoding="async";img.fetchPriority=eager?"auto":"low";
   img.src = movie.poster;
   img.addEventListener("error", () => {
@@ -188,7 +188,7 @@ function renderCatalogRows() {
 
     const visibleCount=level===LEVELS[0]?Math.ceil(innerWidth/(innerWidth<=760?156:202)):0;
     for (const [index,movie] of levelMovies.entries()) {
-      track.appendChild(createMovieCard(movie,index<visibleCount));
+      track.appendChild(createMovieCard(movie,index<visibleCount,true));
     }
 
     const moreBtn = document.createElement("button");

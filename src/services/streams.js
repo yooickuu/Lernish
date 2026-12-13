@@ -32,7 +32,7 @@ export const providers = REQUIRE_ACCESS ? ['hexa','vidlink'] : ['direct','hexa',
 export async function resolveVideoStreams(movie, { signal, provider = 'hexa' } = {}) {
   const controller = new AbortController();
   const abort = () => controller.abort();
-  const timer = setTimeout(abort, 6700);
+  const timer = setTimeout(abort, 18000);
   signal?.addEventListener('abort', abort, {once:true});
   try {
     signal?.throwIfAborted();

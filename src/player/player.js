@@ -212,7 +212,16 @@ export class LernishPlayer {
 
     this.video.addEventListener("seeking", () => {
       this.lastValidTime=this.video.currentTime;
-      if(this.hls&&this.hls.levels.length){this.hls.stopLoad();this.hls.startLoad(this.video.currentTime);}
+      // Keep the current request alive on buffered seeks.
+      const {buffered,currentTime}=this.video;
+      let ready=false;
+      for(let i=0;i<buffered.length;i++){
+        if(buffered.start(i)<=currentTime && currentTime<buffered.end(i)){ready=true;break;}
+      }
+      if(!ready&&this.hls?.levels.length){
+        this.hls.stopLoad();
+        this.hls.startLoad(currentTime);
+      }
       this.syncSubtitleAt(this.video.currentTime);
     });
     this.video.addEventListener("seeked", () => {this.lastValidTime=this.video.currentTime;this.translationIndex=null;this.syncSubtitleAt(this.video.currentTime)});
@@ -442,7 +451,7 @@ export class LernishPlayer {
     this.showStatus("Loading...");
     this.startTimer=setTimeout(()=>{
       if(!signal.aborted)this.failSource('Video source timed out. Please try again.');
-    },6700);
+    },18000);
 
     try {
       this.startSource(stream,startTime,streamToken,signal,english,fallback);
@@ -467,12 +476,12 @@ export class LernishPlayer {
         capLevelToPlayerSize: true,
         abrBandWidthFactor: 0.75,
         abrBandWidthUpFactor: 0.6,
-        fragLoadingTimeOut: 12000,
+        fragLoadingTimeOut: 17000,
         fragLoadingMaxRetry: 6,
         fragLoadingRetryDelay: 400,
-        manifestLoadingTimeOut: 6000,
+        manifestLoadingTimeOut: 17000,
         manifestLoadingMaxRetry: 0,
-        levelLoadingTimeOut: 6000,
+        levelLoadingTimeOut: 17000,
         levelLoadingMaxRetry: 3
       });
       this.hls.on(window.Hls.Events.SUBTITLE_TRACKS_UPDATED,(_,data)=>{

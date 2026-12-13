@@ -1219,8 +1219,6 @@ body::after { opacity:0; background:radial-gradient(ellipse at 8% -8%,rgba(111,1
   #player-overlay:not(.hidden) {animation:fadeIn .25s var(--ease-cinema)}
 }
 .level-row:not(:first-child) .carousel-wrap {
-    content-visibility:auto;
-    contain-intrinsic-size:auto 350px;
     padding-block:14px;
     margin-block:-14px;
 }

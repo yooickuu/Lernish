@@ -55,7 +55,7 @@ async function getHexaToken(signal, forceNew = false, reserve = true) {
   if (!hexaToken.value || hexaToken.uses >= 8 || hexaToken.until <= Date.now()) {
     if (!hexaPending) {
       if(Date.now()<hexaRetryAt)throw Error("Token warming unavailable");
-      hexaPending=solveHexaToken(AbortSignal.timeout(5500)).catch(e=>{hexaRetryAt=Date.now()+10000;throw e}).finally(()=>{hexaPending=null});
+      hexaPending=solveHexaToken(AbortSignal.timeout(17000)).catch(e=>{hexaRetryAt=Date.now()+10000;throw e}).finally(()=>{hexaPending=null});
     }
     await hexaPending;
   }
@@ -140,7 +140,7 @@ async function resolveVidlink(url, signal){
  const id=url.searchParams.get('tmdbId'),type=url.searchParams.get('type')||'movie';
  const season=url.searchParams.get('season'),episode=url.searchParams.get('episode');
  if(!/^[1-9]\d*$/.test(id||'')||!['movie','tv'].includes(type)||(type==='tv'&&![season,episode].every(v=>/^[1-9]\d*$/.test(v||''))))return {status:400,error:'Invalid movie or episode.'};
- const requestSignal=AbortSignal.any([signal,AbortSignal.timeout(7000)]);
+ const requestSignal=AbortSignal.any([signal,AbortSignal.timeout(17000)]);
  let encrypted=encryptionCache.get(id);
  if(!encrypted||encrypted.until<Date.now()){
   const r=await fetch(`https://enc-dec.app/api/enc-vidlink?text=${id}`,{signal:requestSignal});
@@ -254,7 +254,7 @@ export default {
           if (cloned.sources) for (const s of cloned.sources) { s.url = await protectLink(s.url, access, env); for (const t of s.subtitles||[]) t.url = await protectLink(t.url, access, env); }
           return reply(cloned, 200);
         }
-        const attempt = resolver => resolver(url,AbortSignal.any([request.signal,AbortSignal.timeout(6000)]))
+        const attempt = resolver => resolver(url,AbortSignal.any([request.signal,AbortSignal.timeout(17000)]))
           .catch(()=>({status:502,error:'Video provider unavailable'}));
         let resolved=await attempt(requested==='vidlink'?resolveVidlink:resolveHexa);
         if(requested==='auto'&&!resolved.sources?.length&&resolved.status!==400&&!request.signal.aborted)
