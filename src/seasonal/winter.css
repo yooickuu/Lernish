@@ -26,7 +26,7 @@
   width: 38px;
   height: 32px;
   left: -1px;
-  top: -16px;
+  top: -13px;
   transform: rotate(-11deg);
   transform-origin: 50% 85%;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.72));
@@ -43,7 +43,7 @@
     width: 32px;
     height: 27px;
     left: 0px;
-    top: -13px;
+    top: -10px;
   }
 }
 

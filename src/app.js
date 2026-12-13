@@ -133,6 +133,7 @@ function createMovieCard(movie, eager=false) {
   const title = document.createElement("h3");
   title.className = "movie-card-title";
   title.textContent = movie.titleEn;
+  title.title = movie.titleEn;
 
   const meta = document.createElement("span");
   meta.className = "movie-card-meta";
