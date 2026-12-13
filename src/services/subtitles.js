@@ -2,8 +2,7 @@ import { loadBakedSubtitles } from './baked-subtitles.js';
 import { authHeaders } from './account.js';
 import { readCache, writeCache, fetchTimed } from "./cache.js";
 import { resolveImdb } from "./tmdb.js";
-import { WYZIE_SUBS_URL, WYZIE_API_KEY, MEDIA_PROXY_URL as PROXY_WORKER_URL } from "../config.js";
-import { MYMEMORY_API_URL } from "../config.js";
+import { MEDIA_PROXY_URL as PROXY_WORKER_URL, MYMEMORY_API_URL } from "../config.js";
 
 const sentenceCache = new Map();
 const pendingSentences = new Map();
@@ -114,68 +113,66 @@ export function rankReleases(list) {
   };
   return [...list].filter(s=>score(s)>-1000).sort((a,b)=>score(b)-score(a));
 }
-async function loadSubtitlesNow(movie, { signal, onEnglish, onSynchronized, preferStream=false } = {}) {
-  try {
+const subtitleKey=m=>`${m.type||'movie'}:${m.tmdbId}:${m.season||0}:${m.episode||0}`;
+const pendingTracks=new Map();
+let database;
+function openTracks(){
+  if(database)return database;
+  database=new Promise(resolve=>{
+    const request=indexedDB.open('lernish-english-subtitles',1);
+    request.onupgradeneeded=()=>request.result.createObjectStore('tracks');
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=request.onblocked=()=>resolve(null);
+  }).catch(()=>null);
+  return database;
+}
+
+async function cachedTrack(key,cues){
+  const db=await openTracks();
+  const fallbackKey='subs:en:'+key;
+  try{
+    if(!db)throw Error('IndexedDB unavailable');
+    return await new Promise((resolve,reject)=>{
+      const tx=db.transaction('tracks',cues?'readwrite':'readonly');
+      const store=tx.objectStore('tracks');
+      const request=cues?store.put(cues,key):store.get(key);
+      tx.oncomplete=()=>resolve(request.result);
+      tx.onabort=tx.onerror=reject;
+    });
+  }catch{
+    return cues?writeCache(fallbackKey,cues,30*86400000):readCache(fallbackKey);
+  }
+}
+
+async function loadSubtitlesNow(movie,{signal,tracks}){
+  const key=subtitleKey(movie);
+  const runtime=Math.round(Number(movie.runtimeMinutes)*60)||0;
+  let cues=await cachedTrack(key);
+  if(cues?.length&&fitsRuntime(cues,runtime))return {cues,source:'Subtitles'};
+  signal?.throwIfAborted();
+  cues=await loadStreamSubtitles(tracks,{signal,runtime});
+  if(!cues.length){
+    signal?.throwIfAborted();
     const baked=await loadBakedSubtitles(movie,{signal});
-    if(signal?.aborted)return {cues:[]};
-    if(baked){onEnglish?.(baked.cues);return baked;}
-    const imdbId = await resolveImdb(movie, { signal });
-    const runtime=Math.round(Number(movie.runtimeMinutes)*60)||0;
-    if(PROXY_WORKER_URL){
-      const syncKey=`subs:english:v7:${runtime}:${imdbId}:${movie.season||0}:${movie.episode||0}:${movie.videoFileName||''}:${preferStream?'stream':'wyzie'}`;
-      let data=readCache(syncKey);
-      if(!data?.en?.length){
-        const q=new URLSearchParams({tmdbId:movie.tmdbId,id:imdbId,type:movie.type||'movie',sync:'1'});
-        if(movie.type==='tv'){q.set('season',movie.season);q.set('episode',movie.episode);}
-        if(runtime>0)q.set('runtimeSec',runtime);
-        q.set('externalOnly','1');
-        if(movie.videoFileName)q.set('video',movie.videoFileName);
-        const r=await fetchTimed(`${PROXY_WORKER_URL.replace(/\/$/,'')}/subs?${q}`,{signal,headers:await authHeaders()},23000);
-        data=JSON.parse(r.body);
-        if(data.en?.length&&!signal?.aborted)writeCache(syncKey,data,86400000);
-      }
-      const cues=pairDualSubtitles(data.en||[],[]);
-      if(!signal?.aborted){onEnglish?.(cues);if(data.sync?.applied)onSynchronized?.({...data,ru:[]});}
-      return {cues,candidates:cues.length?[cues]:[],source:'Subtitles'};
+    if(baked)return baked;
+    signal?.throwIfAborted();
+    const imdbId=await resolveImdb(movie,{signal});
+    const oldKey=`subs:english:v7:${runtime}:${imdbId}:${movie.season||0}:${movie.episode||0}:${movie.videoFileName||''}:stream`;
+    let data=readCache(oldKey);
+    if(!data?.en?.length){
+      const q=new URLSearchParams({tmdbId:movie.tmdbId,id:imdbId,type:movie.type||'movie',sync:'1',externalOnly:'1'});
+      if(movie.type==='tv'){q.set('season',movie.season);q.set('episode',movie.episode);}
+      if(runtime>0)q.set('runtimeSec',runtime);
+      if(movie.videoFileName)q.set('video',movie.videoFileName);
+      const base=PROXY_WORKER_URL.replace(/\/$/,'');
+      const r=await fetchTimed(`${base}/api/subs?${q}`,{signal,headers:await authHeaders()},23000);
+      data=JSON.parse(r.body);
     }
-    const key = `subs:english:v7:direct:${runtime}:${imdbId}:${movie.season || 0}:${movie.episode || 0}`;
-    const cached = readCache(key);
-    if (cached) { onEnglish?.(cached.cues); return cached; }
-    const params = new URLSearchParams({ type:movie.type||"movie", id: imdbId, format: "srt,vtt", encoding: "utf-8", language: "en", machine: "exclude" });
-    if(movie.videoFileName)params.set("video",movie.videoFileName);
-    if (movie.type === "tv") { params.set("season", movie.season); params.set("episode", movie.episode); }
-    if (!PROXY_WORKER_URL) params.set("key", WYZIE_API_KEY);
-    const base = PROXY_WORKER_URL ? `${PROXY_WORKER_URL.replace(/\/$/, "")}/subs` : WYZIE_SUBS_URL;
-    const response = await fetchTimed(`${base}?${params}`, { signal, headers:PROXY_WORKER_URL?await authHeaders():{} });
-    const data = JSON.parse(response.body);
-    const list = Array.isArray(data) ? data : data.subtitles || data.results || [];
-    const loadAll = async languages => {
-      const candidates = rankReleases(list.filter(s=>languages.includes(String(s.language||s.lang||"").toLowerCase().split("-")[0]) && s.url));
-      // Only download the best English candidate.
-      const tracks = await Promise.all(candidates.slice(0,1).map(async candidate=>{
-        if(signal?.aborted)return null;
-        try{
-          const url=candidate.url.includes('/proxy?') && PROXY_WORKER_URL && new URL(candidate.url).origin===new URL(PROXY_WORKER_URL).origin
-            ? candidate.url : PROXY_WORKER_URL ? `${PROXY_WORKER_URL.replace(/\/$/,'')}/proxy?url=${encodeURIComponent(candidate.url)}` : candidate.url;
-          const r=await fetchTimed(url,{signal},6000);
-          const parsed=parseSubtitleText(r.body,candidate.fps);
-          if(!parsed.length||!fitsRuntime(parsed,runtime))return null;
-          const cues=pairDualSubtitles(parsed,[]);
-          if(!signal?.aborted && !loadAll.delivered){loadAll.delivered=true;onEnglish?.(cues);}
-          return cues;
-        }catch{return null;}
-      }));
-      return tracks.filter(Boolean);
-    };
-    const candidates = await loadAll(["en","eng"]);
-    const en = candidates[0] || [];
-    const result = { cues: en, candidates, source: en.length ? "Subtitles" : "Subtitles unavailable" };
-    if(en.length&&!signal?.aborted){
-      writeCache(key,result,7*86400000);
-      onEnglish?.(result.cues);
-    }
-    return result;
-  } catch { return { cues:[],source:"Subtitles unavailable" }; }
+    cues=pairDualSubtitles(data.en||[]);
+  }
+  if(!cues.length)return {cues:[],source:'Subtitles unavailable'};
+  await cachedTrack(key,cues);
+  return {cues,source:'Subtitles'};
 }
 
 /**
@@ -277,20 +274,19 @@ async function translateSentenceOnce(sentence,signal) {
   }
 }
 
-const warmingSubtitles=new Map();
-const subtitleKey=m=>`${m.type||'movie'}:${m.tmdbId}:${m.season||0}:${m.episode||0}`;
-export function prepareSubtitleTrack(movie){
- const key=subtitleKey(movie);if(warmingSubtitles.has(key))return;
- const entry={};warmingSubtitles.set(key,entry);
- entry.promise=loadSubtitlesNow(movie,{signal:AbortSignal.timeout(30000),onEnglish:cues=>entry.english=cues,onSynchronized:data=>entry.synced=data})
- .then(result=>{if(!result.cues?.length&&!entry.synced)warmingSubtitles.delete(key);return result;},()=>{warmingSubtitles.delete(key);return {cues:[]};})
- .finally(()=>setTimeout(()=>{if(warmingSubtitles.get(key)===entry)warmingSubtitles.delete(key);},30000));
-}
 export async function loadSubtitlesForMovie(movie,options={}){
- const warm=warmingSubtitles.get(subtitleKey(movie));
- if(!warm||options.preferStream)return loadSubtitlesNow(movie,options);
- if(warm.english&&!options.signal?.aborted)options.onEnglish?.(warm.english);
- const result=await warm.promise;
- if(!options.signal?.aborted){options.onEnglish?.(result.cues);if(warm.synced)options.onSynchronized?.(warm.synced);else return loadSubtitlesNow(movie,options);}
- return result;
+  const key=subtitleKey(movie);
+  if(options.signal?.aborted)return {cues:[]};
+  let job=pendingTracks.get(key);
+  if(!job||job.signal?.aborted){
+    job={signal:options.signal};
+    job.promise=loadSubtitlesNow(movie,options)
+      .catch(()=>({cues:[],source:'Subtitles unavailable'}))
+      .finally(()=>{if(pendingTracks.get(key)===job)pendingTracks.delete(key);});
+    pendingTracks.set(key,job);
+  }
+  const result=await job.promise;
+  if(options.signal?.aborted)return {cues:[]};
+  if(result.cues.length)options.onEnglish?.(result.cues);
+  return result;
 }

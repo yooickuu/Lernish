@@ -226,6 +226,7 @@ export default {
     if(url.pathname==='/api/resolve')url.pathname='/resolve';
     if(url.pathname==='/api/warm')url.pathname='/warm';
     if(url.pathname==='/api/stream')url.pathname='/resolve';
+    if(url.pathname==='/api/subs')url.pathname='/subs';
     if(url.pathname==='/api/proxy')url.pathname='/proxy';
     if(url.pathname==='/health') return reply({ok:true,app:'Lernish'});
     if(url.pathname==='/warm'){

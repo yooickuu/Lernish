@@ -5,7 +5,7 @@ import { SelectMenu } from "../ui/select-menu.js";
 import { formatPlaybackTime } from "../services/format.js";
 import { loadSeason } from "../services/tmdb.js";
 import { resolveVideoStreams, providers } from "../services/streams.js";
-import { loadSubtitlesForMovie, cleanSubtitleLine, loadStreamSubtitles, translateSentence } from "../services/subtitles.js";
+import { loadSubtitlesForMovie, cleanSubtitleLine, translateSentence } from "../services/subtitles.js";
 
 const ICONS = {
   play: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
@@ -376,9 +376,7 @@ export class LernishPlayer {
 
   async loadCaptions(stream,signal) {
     const movie=this.playingMovie;
-    const provider=await loadStreamSubtitles(stream.subtitles,{signal,runtime:movie.runtimeMinutes*60});
-    if(signal.aborted||this.embeddedTrack)return;
-    const result=provider.length?{cues:provider}:await loadSubtitlesForMovie(movie,{signal,preferStream:true});
+    const result=await loadSubtitlesForMovie(movie,{signal,tracks:stream.subtitles});
     if(signal.aborted||this.embeddedTrack||!result.cues?.length)return;
     this.subCandidates=[result.cues];
     this.cues=this.pickBestSubTrack(this.subCandidates,this.video.duration);
@@ -414,15 +412,14 @@ export class LernishPlayer {
     this.resetSubtitles();
     this.sourceController=new AbortController();
     const {signal}=this.sourceController;
-    // Give the manifest a chance to advertise English before fetching an external track.
+    // A slow manifest or silent intro must not trigger a paid subtitle lookup.
     let captionsStarted=false;
     const fallback=()=>{
       if(captionsStarted||signal.aborted||this.embeddedTrack)return;
       captionsStarted=true;
       this.loadCaptions(stream,signal).catch(()=>{});
     };
-    const captionTimer=setTimeout(fallback,stream.type==='hls'?1200:0);
-    signal.addEventListener('abort',()=>clearTimeout(captionTimer),{once:true});
+    if(stream.type!=='hls')queueMicrotask(fallback);
     const english=t=>/^(en|eng|english)([- (]|$)/i.test(t.language||t.lang||t.label||t.name||'');
     // Hidden native tracks retain the browser's HLS timestamp mapping.
     this.video.textTracks?.addEventListener('addtrack',({track})=>{
@@ -448,13 +445,13 @@ export class LernishPlayer {
     },6700);
 
     try {
-      this.startSource(stream,startTime,streamToken,signal,english,captionTimer,fallback);
+      this.startSource(stream,startTime,streamToken,signal,english,fallback);
     } catch {
       if(!signal.aborted)this.failSource('Unable to open this video source.');
     }
   }
 
-  startSource(stream,startTime,streamToken,signal,english,captionTimer,fallback) {
+  startSource(stream,startTime,streamToken,signal,english,fallback) {
     if (stream.type === "hls" && window.Hls && window.Hls.isSupported()) {
       this.hls = new window.Hls({
         renderTextTracksNatively: false,
@@ -498,11 +495,11 @@ export class LernishPlayer {
         this.useEmbedded(parsed);
       });
       this.video.playbackRate = Number(this.speedSelect.value);
-      this.hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+      this.hls.on(window.Hls.Events.MANIFEST_PARSED, (_,manifest) => {
         if(streamToken !== this.streamToken)return;
         const englishIndex=this.hls.subtitleTracks?.findIndex(english)??-1;
-        if(englishIndex<0){clearTimeout(captionTimer);fallback();}
-        else {this.hls.subtitleDisplay=false;this.hls.subtitleTrack=englishIndex;}
+        if(englishIndex>=0){this.hls.subtitleDisplay=false;this.hls.subtitleTrack=englishIndex;}
+        else if(!manifest?.subtitles?.some(english)&&!this.selectedTextTrack)fallback();
         this.setQualities(this.hls.levels.map(l=>l.height));
         if(this.qualityPreference!=="auto")this.hls.currentLevel=this.hls.levels.findIndex(l=>String(l.height)===this.qualityPreference);
         if (startTime > 0) this.video.currentTime = startTime;
@@ -512,7 +509,7 @@ export class LernishPlayer {
       this.hls.on(window.Hls.Events.ERROR, (_, data) => {
         if (streamToken !== this.streamToken || !data) return;
         if(data.frag?.type==='subtitle'||/^subtitle/i.test(data.details||'')){
-          if(!this.embeddedTrack)fallback();
+          if(!this.hls.subtitleTracks?.some(english)&&!this.selectedTextTrack)fallback();
           return;
         }
         const status=data.response?.code||data.networkDetails?.status;
@@ -537,6 +534,10 @@ export class LernishPlayer {
       this.hls.attachMedia(this.video);
       if(!signal.aborted)this.hls.loadSource(stream.url);
     } else {
+      if(stream.type==='hls')this.video.addEventListener('loadedmetadata',()=>{
+        const embedded=Array.from(this.video.textTracks||[]).some(t=>['subtitles','captions'].includes(t.kind)&&english(t));
+        if(!embedded&&!this.selectedTextTrack)fallback();
+      },{once:true,signal});
       if (startTime > 0) {
         this.pendingSeek = () => { this.video.currentTime = startTime; this.pendingSeek = null; };
         this.video.addEventListener("loadedmetadata", this.pendingSeek, { once: true });

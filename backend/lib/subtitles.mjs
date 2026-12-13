@@ -160,17 +160,16 @@ async function buildSynchronizedSubs(params,env,safeTarget,signal){
  }
  async function externalEnglish(){
   await loadList();
-  // Try an alternative only for invalid files or materially different cuts.
-  for(const c of list.filter(c=>/^(en|eng|english)(-|$)/i.test(c.language||c.lang)).slice(0,3)){
-   try{
-    const parsed=parseTrack(await get(c.url),c.fps);
-    if(!parsed.length)continue;
-    const end=parsed.at(-1).end;
-    if(runtime>=60&&(end>runtime+Math.max(35,runtime*.02)||end<runtime-Math.max(180,runtime*.22)))continue;
-    return parsed;
-   }catch{if(budget.aborted)break;}
-  }
-  return [];
+  // Spend at most one download on the best ranked English release.
+  const best=list.find(c=>/^(en|eng|english)(-|$)/i.test(c.language||c.lang));
+  if(!best)return [];
+  try{
+   const parsed=parseTrack(await get(best.url),best.fps);
+   if(!parsed.length)return [];
+   const end=parsed.at(-1).end;
+   if(runtime>=60&&(end>runtime+Math.max(35,runtime*.02)||end<runtime-Math.max(180,runtime*.22)))return [];
+   return parsed;
+  }catch{return [];}
  }
  const unwrap=link=>{let url=new URL(link),headers={};if(url.searchParams.has('url')){headers=JSON.parse(url.searchParams.get('headers')||'{}');url=new URL(url.searchParams.get('url'));}return {url:url.href,headers};};
  const loadEmbedded=async()=>{
@@ -181,7 +180,7 @@ async function buildSynchronizedSubs(params,env,safeTarget,signal){
     const uri=line.match(/URI="([^"]+)"/)?.[1];if(uri)candidates.push({url:new URL(uri,master.url).href,headers:master.headers});
    }
   }catch{}
-  for(const track of candidates.slice(0,2))try{
+  for(const track of candidates.slice(0,1))try{
    const descriptor=unwrap(track.url),headers=track.headers||descriptor.headers;
    const text=await get(descriptor.url,headers);
    if(!text.startsWith('#EXTM3U')){const cues=parseTrack(text);if(cues.length)return cues;continue;}
