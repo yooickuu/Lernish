@@ -5,7 +5,7 @@ import { saveWord, canWatch } from '../services/account.js';
 import { SelectMenu } from "../ui/select-menu.js";
 import { formatPlaybackTime } from "../services/format.js";
 import { loadSeason } from "../services/tmdb.js";
-import { resolveVideoStreams, invalidateStreams } from "../services/streams.js";
+import { resolveVideoStreams, invalidateStreams, preparedPlaylistConfig } from "../services/streams.js";
 import { loadSubtitlesForMovie, loadStreamSubtitles, pairDualSubtitles, translateSentence } from "../services/subtitles.js";
 
 const ICONS = {
@@ -412,6 +412,7 @@ export class LernishPlayer {
 
     if (stream.type === "hls" && window.Hls && window.Hls.isSupported()) {
       this.hls = new window.Hls({
+        ...preparedPlaylistConfig(window.Hls,stream.url),
         enableWorker: true,
         startLevel: -1,
         abrEwmaDefaultEstimate: 350000,

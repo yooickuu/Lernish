@@ -102,7 +102,7 @@ function getLevelMeta(levelId) {
   return LEVELS.find((lvl) => lvl.id === levelId) || LEVELS[0];
 }
 
-function createMovieCard(movie) {
+function createMovieCard(movie, eager=false) {
   const card = document.createElement("button");
   card.type = "button";
   card.className = "movie-card";
@@ -113,10 +113,10 @@ function createMovieCard(movie) {
 
   const img = document.createElement("img");
   img.className = "movie-poster";
-  img.src = movie.poster;
   img.alt = movie.titleEn;
-  img.loading = "lazy";
-  img.decoding="async";img.fetchPriority="low";
+  img.loading = eager ? "eager" : "lazy";
+  img.decoding="async";img.fetchPriority=eager?"auto":"low";
+  img.src = movie.poster;
   img.addEventListener("error", () => {
     img.src = createPosterPlaceholder(movie.titleEn);
   }, { once: true });
@@ -142,7 +142,12 @@ function createMovieCard(movie) {
   card.append(posterBox, body);
 
   let hoverTimer;
-  card.addEventListener('pointerenter',()=>{clearTimeout(hoverTimer);hoverTimer=setTimeout(()=>warmMovie(movie),150)});
+  card.addEventListener('pointerenter',event=>{
+    if(event.pointerType==='touch')return;
+    clearTimeout(hoverTimer);
+    hoverTimer=setTimeout(()=>warmMovie(movie),120);
+  });
+  card.addEventListener('touchstart',()=>warmMovie(movie,false),{passive:true});
   card.addEventListener('pointerleave',()=>clearTimeout(hoverTimer));
   card.addEventListener("click", () => openMovieIsland(movie));
   return card;
@@ -156,7 +161,6 @@ function renderCatalogRows() {
 
     const row = document.createElement("section");
     row.className = "level-row";
-    row.style.contentVisibility="auto";row.style.containIntrinsicSize="auto 480px";
     row.dataset.level = level.id;
 
     const header = document.createElement("div");
@@ -182,8 +186,9 @@ function renderCatalogRows() {
     const track = document.createElement("div");
     track.className = "movie-track";
 
-    for (const movie of levelMovies) {
-      track.appendChild(createMovieCard(movie));
+    const visibleCount=level===LEVELS[0]?Math.ceil(innerWidth/(innerWidth<=760?156:202)):0;
+    for (const [index,movie] of levelMovies.entries()) {
+      track.appendChild(createMovieCard(movie,index<visibleCount));
     }
 
     const moreBtn = document.createElement("button");
@@ -266,11 +271,12 @@ function renderIslandContent(movie) {
   };
 }
 
-function warmMovie(movie){
+function warmMovie(movie,withSubtitles=true){
   if(!canWatch(movie.type))return;
   const season=movie.seasons?.find(s=>s.season_number>0)?.season_number||1;
   const media=movie.type==='tv'?{...movie,season,episode:1}:movie;
-  prepareVideoStreams(media);prepareSubtitleTrack(media);
+  prepareVideoStreams(media);
+  if(withSubtitles)prepareSubtitleTrack(media);
 }
 async function openMovieIsland(movie) {
   if(account.ready&&!account.user){window.dispatchEvent(new Event('lernish-auth-required'));return;}

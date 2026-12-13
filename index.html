@@ -8,6 +8,12 @@
   <meta name="theme-color" content="#111720" />
   <meta property="og:title" content="Lernish — Learn English with movies" />
   <meta property="og:description" content="Watch. Understand. Learn English with your favourite stories." />
+  <link rel="preconnect" href="https://image.tmdb.org" />
+  <link rel="dns-prefetch" href="//image.tmdb.org" />
+  <link rel="preconnect" href="https://lernish-media.vercel.app" crossorigin />
+  <link rel="dns-prefetch" href="//lernish-media.vercel.app" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="dns-prefetch" href="//cdn.jsdelivr.net" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -136,7 +142,7 @@
       </div>
 
       <div id="player-stage" class="player-stage">
-        <video id="video-element" class="video-element" playsinline preload="metadata" referrerpolicy="no-referrer"></video>
+        <video id="video-element" class="video-element" playsinline preload="auto" referrerpolicy="no-referrer"></video>
 
         <!-- Слой интерактивных субтитров -->
         <div id="subtitle-layer" class="subtitle-layer">

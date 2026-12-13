@@ -26,8 +26,8 @@
   width: 38px;
   height: 32px;
   left: -1px;
-  top: -11px;
-  transform: rotate(-3deg);
+  top: -16px;
+  transform: rotate(-11deg);
   transform-origin: 50% 85%;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.72));
   animation: winter-hat-bob 5.2s ease-in-out infinite;
@@ -43,7 +43,7 @@
     width: 32px;
     height: 27px;
     left: 0px;
-    top: -9px;
+    top: -13px;
   }
 }
 
@@ -88,8 +88,8 @@ header + main {
 }
 
 @keyframes winter-hat-bob {
-  0%, 100% { transform: rotate(-3deg) translateY(0); }
-  50% { transform: rotate(-1deg) translateY(-1px); }
+  0%, 100% { transform: rotate(-11deg) translateY(0); }
+  50% { transform: rotate(-10deg) translateY(-1px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .winter-hat { animation: none; }

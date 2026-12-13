@@ -5,10 +5,56 @@ import { readCache, writeCache, dropCache, fetchTimed } from './cache.js';
 let manifest;
 const warming = new Map();
 const cacheKey = movie => `stream:v12:${account.user?.uid||'guest'}:${PROXY_WORKER_URL}:${streamKey(movie)}`;
+// Proxy manifests use no-store. Hand a fresh master playlist to hls.js once.
+const masters=new Map();
+async function warmManifest(source){
+  if(source?.type!=='hls'||!source.url)return;
+  const url=source.url,existing=masters.get(url);
+  if(existing&&(!existing.response||existing.until>Date.now()))return;
+  const entry={};
+  masters.set(url,entry);
+  if(masters.size>3)masters.delete(masters.keys().next().value);
+  try{
+    const response=await fetch(url,{signal:AbortSignal.timeout(5000)});
+    if(!response.ok)throw Error('Manifest unavailable');
+    const data=await response.text();
+    if(!data.trimStart().startsWith('#EXTM3U')||!data.includes('#EXT-X-STREAM-INF'))throw Error('Not a master playlist');
+    entry.response={url:response.url||url,data};
+    entry.until=Date.now()+30000;
+  }catch{if(masters.get(url)===entry)masters.delete(url);}
+}
+export function preparedPlaylistConfig(Hls,url){
+  const entry=masters.get(url);
+  if(!entry?.response||!Hls.DefaultConfig?.loader)return {};
+  masters.delete(url);
+  if(entry.until<=Date.now())return {};
+  let master=entry.response;
+  return {pLoader:class extends Hls.DefaultConfig.loader{
+    load(context,config,callbacks){
+      if(!master||context.type!=='manifest'||context.url!==url)return super.load(context,config,callbacks);
+      const response=master;master=null;
+      this.context=context;
+      const stats=this.stats;
+      stats.loading.start=performance.now();
+      stats.loaded=stats.total=new TextEncoder().encode(response.data).length;
+      queueMicrotask(()=>{
+        if(stats.aborted||this.context!==context)return;
+        stats.loading.first=stats.loading.end=performance.now();
+        callbacks.onSuccess(response,stats,context,null);
+      });
+    }
+  }};
+}
 export function prepareVideoStreams(movie) {
   const key=cacheKey(movie);
-  if(readCache(key)?.length||warming.has(key))return;
-  const pending=resolveVideoStreams(movie).finally(()=>warming.delete(key));
+  if(warming.has(key))return;
+  const cached=readCache(key);
+  if(cached?.length){void warmManifest(cached[0]);return;}
+  if(warming.size>=2)return;
+  const pending=resolveVideoStreams(movie).then(result=>{
+    void warmManifest(result.sources?.[0]);
+    return result;
+  }).finally(()=>warming.delete(key));
   warming.set(key,pending);
 }
 export const streamKey = m => `${m.type || 'movie'}:${m.tmdbId}:${m.season || 0}:${m.episode || 0}`;

@@ -235,7 +235,9 @@ body.no-scroll {
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
-  padding: 6px 28px 16px;
+  align-items: flex-start;
+  padding: 14px 28px;
+  margin-block: -14px;
   scrollbar-width: none;
 }
 
@@ -301,12 +303,6 @@ body.no-scroll {
   box-shadow: var(--shadow-card);
 }
 
-.movie-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--border-strong);
-  background: var(--bg-card-hover);
-}
-
 .movie-poster-box {
   position: relative;
   width: 100%;
@@ -323,9 +319,7 @@ body.no-scroll {
   transition: transform 320ms cubic-bezier(.22,1,.36,1);
 }
 
-.movie-card:hover .movie-poster {
-  transform: scale(1.04);
-}
+
 
 .movie-rating-pill {
   position: absolute;
@@ -349,7 +343,7 @@ body.no-scroll {
 }
 
 .movie-card-body {
-  padding: 11px 12px 13px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -377,6 +371,7 @@ body.no-scroll {
 
 /* Кнопка «Ещё» в конце ряда */
 .more-card {
+  align-self: stretch;
   flex: 0 0 148px;
   scroll-snap-align: start;
   display: flex;
@@ -465,6 +460,7 @@ body.no-scroll {
 }
 
 .level-grid .movie-card {
+  align-self: start;
   flex: initial;
   width: 100%;
 }
@@ -1077,7 +1073,7 @@ body.no-scroll {
   }
 
   .movie-track {
-    padding: 6px 16px 12px;
+    padding-inline: 16px;
     gap: 12px;
     scroll-padding-left: 16px;
   }
@@ -1197,8 +1193,35 @@ body::before { background:radial-gradient(ellipse at 10% -8%,rgba(69,115,183,.12
 body::after { opacity:0; background:radial-gradient(ellipse at 8% -8%,rgba(111,153,213,.19),transparent 58%),radial-gradient(ellipse at 96% 32%,rgba(130,164,209,.13),transparent 52%),linear-gradient(145deg,#f3eee4 0%,#eee9df 56%,#e5e5e2 100%); }
 [data-theme="light"] body::after { opacity:1; }
 .app-shell { background:transparent; }
-.movie-card { background:var(--bg-card); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); box-shadow:var(--shadow-card); transition:transform .38s var(--ease-cinema),box-shadow .38s var(--ease-cinema),background .38s var(--ease-cinema); }
-.movie-card:hover { transform:translateY(-7px); }
+.movie-card {
+  position:relative;
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  transition:transform .32s var(--ease-cinema);
+}
+.movie-card::after {
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 0 16px #80aaff35,inset 0 0 0 1px #80aaff75;
+  opacity:0;transition:opacity .28s var(--ease-cinema);
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .movie-card:hover {z-index:5;transform:translateY(-7px)}
+  .movie-card:hover::after {opacity:1}
+  .movie-card:hover .movie-poster {transform:scale(1.04)}
+  .movie-card:hover .movie-poster-box::after {transform:translateX(120%)}
+}
+@media (any-pointer:coarse) and (prefers-reduced-motion:no-preference) {
+  .movie-card:active {transform:scale(.97);transition-duration:.1s}
+}
+@media (prefers-reduced-motion:no-preference) {
+  #player-overlay:not(.hidden) {animation:fadeIn .25s var(--ease-cinema)}
+}
+.level-row:not(:first-child) .carousel-wrap {
+    content-visibility:auto;
+    contain-intrinsic-size:auto 350px;
+    padding-block:14px;
+    margin-block:-14px;
+}
 .movie-card-meta { white-space:normal; font-size:.8rem; }
 .header-actions { display:flex; align-items:center; gap:16px; }
 .catalog-tabs { display:flex; padding:4px; gap:3px; border:1px solid var(--border-subtle); border-radius:14px; background:var(--bg-surface); }
@@ -1371,7 +1394,7 @@ button:focus-visible,select:focus-visible,[role="slider"]:focus-visible { outlin
  .profile-nav button.active::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 25%,var(--accent-soft) 50%,transparent 75%);animation:tabGleam .65s cubic-bezier(.22,1,.36,1) both}
  .movie-poster-box{isolation:isolate}
  .movie-poster-box::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 20%,#ffffff16 45%,transparent 70%);transform:translateX(-120%);transition:transform .65s cubic-bezier(.22,1,.36,1)}
- .movie-card:hover .movie-poster-box::after{transform:translateX(120%)}
+
 }
 
 
