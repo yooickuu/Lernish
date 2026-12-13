@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#111720" />
   <meta property="og:title" content="Lernish — Learn English with movies" />
   <meta property="og:description" content="Watch. Understand. Learn English with your favourite stories." />
+  <link rel="preload" href="./src/data/movies.json" as="fetch" crossorigin fetchpriority="high" />
   <link rel="preconnect" href="https://image.tmdb.org" />
   <link rel="dns-prefetch" href="//image.tmdb.org" />
   <link rel="preconnect" href="https://lernish-media.vercel.app" crossorigin />
@@ -16,9 +17,9 @@
   <link rel="dns-prefetch" href="//cdn.jsdelivr.net" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="./src/styles/main.css" />
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js" defer></script>
+  <link rel="preload" href="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js" as="script" id="hls-library" fetchpriority="low" />
 </head>
 <body>
   <div id="app" class="app-shell">

@@ -17,13 +17,29 @@ export function initProfile(openMovie){
  function show(){if(!account.user){auth();return}tab='favorites';location.hash='profile';route();window.scrollTo(0,0)}
  function auth(nextMode='login'){
   mode=nextMode;dialog.replaceChildren();dialog.append(button('Close',dismissDialog,'auth-close profile-link'));
-  const tabs=el('nav',null,'auth-tabs');for(const [key,label] of [['login','Sign in'],['register','Sign up']]){const b=button(label,()=>auth(key));b.classList.toggle('active',mode===key);b.setAttribute('aria-pressed',String(mode===key));tabs.append(b)}dialog.append(tabs);
+  const tabs=el('nav',null,'auth-tabs');for(const [key,label] of [['login','Sign in'],['register','Sign Up']]){const b=button(label,()=>auth(key));b.classList.toggle('active',mode===key);b.setAttribute('aria-pressed',String(mode===key));tabs.append(b)}dialog.append(tabs);
   const form=el('form',null,'auth-form');const input=(type,label,auto)=>{const wrap=el('label',label),n=el('input');n.type=type;n.required=true;n.autocomplete=auto;wrap.append(n);form.append(wrap);return n};
   let nickname,confirm;if(mode==='register'){nickname=input('text','Nickname','nickname');nickname.minLength=2;nickname.maxLength=40;nickname.pattern='.*\\S.*'}
   const email=input('email','Email','email'),password=input('password','Password',mode==='register'?'new-password':'current-password');password.minLength=6;
   if(mode==='register')confirm=input('password','Confirm password','new-password');
   const submit=el('button',mode==='register'?'Create account':'Sign in','btn-watch');submit.type='submit';form.append(submit);
-  form.onsubmit=e=>{e.preventDefault();if(busy)return;if(confirm&&confirm.value!==password.value){notice.textContent='Passwords do not match.';return}submit.disabled=true;run(async()=>{await signIn(email.value,password.value,mode==='register',nickname?.value||'');await initAccount();dialog.close();show()},mode==='register'?'Verify your email using the link we sent you.':'').finally(()=>submit.disabled=false)};
+  form.onsubmit=async event=>{
+   event.preventDefault();
+   if(submit.disabled)return;
+   if(confirm&&confirm.value!==password.value){notice.textContent='Passwords do not match.';return;}
+   submit.disabled=true;
+   const register=mode==='register';
+   let timer;
+   try{
+    await run(async()=>{
+     await Promise.race([
+      signIn(email.value,password.value,register,nickname?.value||''),
+      new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Sign-in timed out. Check your connection and try again.')),20000);})
+     ]);
+     if(dialog.open&&form.isConnected){dialog.close();show();}
+    },register?'Check your inbox for the verification link.':'');
+   }finally{clearTimeout(timer);submit.disabled=false;}
+  };
   const reset=button('Forgot password?',()=>{if(email.reportValidity())run(()=>resetPassword(email.value),'Password reset email sent.')},'profile-link');form.append(reset);dialog.append(form,notice);notice.textContent='';if(!dialog.open)dialog.showModal();
  }
  function settings(){
@@ -67,8 +83,8 @@ export function initProfile(openMovie){
  }
  const sync=()=>{const b=document.getElementById('profile-btn');b.replaceChildren(avatarImage(account.avatar||(!account.ready?account.preview?.avatar:'')));if(account.user&&dialog.open&&['login','register'].includes(mode)&&!busy){dialog.close();show()}if(!account.user&&location.hash==='#profile'){location.hash='home';route()}render()};
  window.addEventListener('lernish-account',sync);window.addEventListener('hashchange',route);
- window.addEventListener('lernish-auth-required',()=>auth());
- window.addEventListener('lernish-access-required',()=>{if(!account.user){auth();return}mode='access';dialog.replaceChildren(button('Close',dismissDialog,'auth-close profile-link'),el('h2','Viewing access required'),el('p','Contact the administrator to request access to movies or series.'));const contact=el('a','Contact on WhatsApp','btn-watch');contact.href='https://wa.me/77029611669';contact.target='_blank';contact.rel='noopener noreferrer';dialog.append(contact,button('My profile',()=>{dialog.close();show()}));if(!dialog.open)dialog.showModal()});
+ window.addEventListener('lernish-auth-required',()=>auth('register'));
+ window.addEventListener('lernish-access-required',()=>{if(!account.user){auth('register');return}mode='access';dialog.replaceChildren(button('Close',dismissDialog,'auth-close profile-link'),el('h2','Viewing access required'),el('p','Contact the administrator to request access to movies or series.'));const contact=el('a','Contact on WhatsApp','btn-watch');contact.href='https://wa.me/77029611669';contact.target='_blank';contact.rel='noopener noreferrer';dialog.append(contact,button('My profile',()=>{dialog.close();show()}));if(!dialog.open)dialog.showModal()});
  const profileButton=document.getElementById('profile-btn');if(account.preview&&!account.ready){profileButton.replaceChildren(avatarImage(account.preview.avatar));profileButton.title=account.preview.displayName||'Profile';}
- document.getElementById('profile-btn').onclick=show;window.addEventListener('lernish-open-profile',show);initAccount().then(()=>{sync();route()});return {show};
+ document.getElementById('profile-btn').onclick=show;window.addEventListener('lernish-open-profile',show);requestAnimationFrame(()=>initAccount().then(()=>{sync();route()}));return {show};
 }

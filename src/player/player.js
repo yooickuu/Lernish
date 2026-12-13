@@ -7,6 +7,19 @@ import { loadSeason } from "../services/tmdb.js";
 import { resolveVideoStreams, providers } from "../services/streams.js";
 import { loadSubtitlesForMovie, cleanSubtitleLine, translateSentence } from "../services/subtitles.js";
 
+let hlsLibrary;
+function loadHls(){
+  if(window.Hls)return Promise.resolve();
+  if(!hlsLibrary)hlsLibrary=new Promise(resolve=>{
+    const script=document.createElement('script');
+    script.src=document.getElementById('hls-library').href;
+    script.onload=resolve;
+    script.onerror=()=>{hlsLibrary=null;resolve();};
+    document.head.append(script);
+  });
+  return hlsLibrary;
+}
+
 const ICONS = {
   play: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
   pause: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`,
@@ -184,6 +197,7 @@ export class LernishPlayer {
       clearTimeout(this.bufferTimer); this.bufferTimer=null;
       clearTimeout(this.stallRecoveryTimer);
       clearTimeout(this.startTimer);
+      this.startDeadline=0;
       this.hideStatus();
     });
 
@@ -191,6 +205,7 @@ export class LernishPlayer {
       if(this.video.readyState<3)return;
       this.restoreRecoveryTime();
       clearTimeout(this.startTimer);
+      this.startDeadline=0;
       if (!this.video.paused) this.hideStatus();
     });
 
@@ -340,7 +355,7 @@ export class LernishPlayer {
     } catch { if(selection === this.selectionToken) this.showStatus("Unable to load episodes. Please try again."); }
   }
 
-  async loadMedia(movie, startTime = 0) {
+  async loadMedia(movie, startTime = 0, refresh = false) {
 
     if(movie.type === "tv") {
       const episode = this.episodes?.find(e=>e.episode_number===movie.episode);
@@ -362,6 +377,13 @@ export class LernishPlayer {
     this.showStatus("Loading...");
     this.usingProviderSubtitles=false;
     this.subCandidates=[];
+    // All resolvers share the same startup window. Retain late results for failover.
+    loadHls();
+    this.startDeadline=performance.now()+28000;
+    const signal=this.loadController.signal;
+    this.pendingProviders=new Map(providers.map(provider=>[
+      provider,resolveVideoStreams(movie,{signal,provider,refresh}).then(sources=>({provider,sources}))
+    ]));
     this.providerIndex=0;
     return this.nextProvider(startTime,token);
   }
@@ -370,9 +392,10 @@ export class LernishPlayer {
     const signal=this.loadController.signal;
     this.showStatus('Loading...');
     while(this.providerIndex<providers.length){
-      const provider=providers[this.providerIndex++];
-      const sources=await resolveVideoStreams(this.playingMovie,{signal,provider});
+      const {provider,sources}=await Promise.race(this.pendingProviders.values());
       if(token!==this.openToken||signal.aborted)return;
+      this.pendingProviders.delete(provider);
+      this.providerIndex++;
       if(!canWatch(this.playingMovie.type)){this.showStatus('Your viewing access has expired.');return;}
       if(!sources.length)continue;
       this.sources=sources;
@@ -451,13 +474,15 @@ export class LernishPlayer {
     this.showStatus("Loading...");
     this.startTimer=setTimeout(()=>{
       if(!signal.aborted)this.failSource('Video source timed out. Please try again.');
-    },18000);
+    },Math.min(12000,this.startDeadline?Math.max(0,this.startDeadline-performance.now()):12000));
 
-    try {
-      this.startSource(stream,startTime,streamToken,signal,english,fallback);
-    } catch {
-      if(!signal.aborted)this.failSource('Unable to open this video source.');
-    }
+    const start=()=>{
+      if(signal.aborted)return;
+      try{this.startSource(stream,startTime,streamToken,signal,english,fallback);}
+      catch{if(!signal.aborted)this.failSource('Unable to open this video source.');}
+    };
+    if(stream.type==='hls'&&!window.Hls&&!this.video.canPlayType('application/vnd.apple.mpegurl'))loadHls().then(start);
+    else start();
   }
 
   startSource(stream,startTime,streamToken,signal,english,fallback) {
@@ -476,12 +501,12 @@ export class LernishPlayer {
         capLevelToPlayerSize: true,
         abrBandWidthFactor: 0.75,
         abrBandWidthUpFactor: 0.6,
-        fragLoadingTimeOut: 17000,
+        fragLoadingTimeOut: 12000,
         fragLoadingMaxRetry: 6,
         fragLoadingRetryDelay: 400,
-        manifestLoadingTimeOut: 17000,
+        manifestLoadingTimeOut: 12000,
         manifestLoadingMaxRetry: 0,
-        levelLoadingTimeOut: 17000,
+        levelLoadingTimeOut: 12000,
         levelLoadingMaxRetry: 3
       });
       this.hls.on(window.Hls.Events.SUBTITLE_TRACKS_UPDATED,(_,data)=>{
@@ -540,8 +565,8 @@ export class LernishPlayer {
         }
         this.failSource("Unable to load the video.");
       });
-      this.hls.attachMedia(this.video);
-      if(!signal.aborted)this.hls.loadSource(stream.url);
+      this.hls.loadSource(stream.url);
+      if(!signal.aborted)this.hls.attachMedia(this.video);
     } else {
       if(stream.type==='hls')this.video.addEventListener('loadedmetadata',()=>{
         const embedded=Array.from(this.video.textTracks||[]).some(t=>['subtitles','captions'].includes(t.kind)&&english(t));
@@ -585,6 +610,10 @@ export class LernishPlayer {
     const resumeAt = this.video.currentTime || this.lastValidTime || 0;
     this.lastValidTime=resumeAt;
     this.detachStream();
+    if(this.startDeadline&&performance.now()>=this.startDeadline){
+      this.showPlaybackError('Video loading timed out. Please try again.');
+      return;
+    }
     if (this.activeSourceIndex + 1 < this.sources.length) {
       this.activeSourceIndex++;
       this.renderSources();
@@ -913,7 +942,7 @@ export class LernishPlayer {
     this.showStatus(text);
     const retry = document.createElement('button');
     retry.type = 'button'; retry.className = 'playback-retry'; retry.textContent = 'Retry';
-    retry.addEventListener('click', () => this.loadMedia(this.playingMovie, this.lastValidTime || 0));
+    retry.addEventListener('click', () => this.loadMedia(this.playingMovie, this.lastValidTime || 0,true));
     this.statusEl.append(retry);
   }
 

@@ -17,8 +17,8 @@ export function initAccount() {
   const base='https://www.gstatic.com/firebasejs/12.6.0/';
   const [app,a,f]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
   sdk={...a,...f};const instance=app.initializeApp(FIREBASE_CONFIG);auth=a.getAuth(instance);db=f.getFirestore(instance);
-  await new Promise(resolve=>a.onAuthStateChanged(auth,async user=>{
-   const version=++revision;unsubscribe?.();account.user=user;account.avatar=account.preview?.uid===user?.uid?account.preview.avatar||'':'';account.admin=false;account.access={};account.error='';account.favorites=[];account.words=[];account.ready=false;account.verified=false;account.libraryReady=!user;emit();
+  await new Promise((resolve,reject)=>a.onAuthStateChanged(auth,async user=>{
+   const version=++revision;unsubscribe?.();account.user=user;account.avatar=user&&account.preview?.uid===user.uid?account.preview.avatar||'':'';account.admin=false;account.access={};account.error='';account.favorites=[];account.words=[];account.ready=false;account.verified=false;account.libraryReady=!user;emit();
    if(user){
     // This metadata write is not a prerequisite for reading the account or playing media.
     syncUserIdentity(user).catch(()=>{if(version===revision){account.error='Unable to sync your profile';emit()}});
@@ -39,7 +39,7 @@ export function initAccount() {
     }catch{account.error='Unable to verify access. Try again.';}
    }else guestRead();
    if(version!==revision)return;account.ready=true;emit();resolve();
-  }));
+  },reject));
  })().catch(()=>{account.error='Sign-in is temporarily unavailable';account.verified=false;account.user=null;account.admin=false;account.access={};account.ready=true;emit()});
  return ready;
 }
@@ -48,7 +48,26 @@ async function syncUserIdentity(user){
  try{await sdk.setDoc(ref,{...base,displayName:(user.displayName||'').slice(0,40)},{merge:true});}
  catch(e){if(e.code!=='permission-denied')throw e;await sdk.setDoc(ref,base,{merge:true});}
 }
-export async function signIn(email,password,register=false,nickname=''){await initAccount();if(!sdk)throw Error('Sign-in unavailable');const result=await (register?sdk.createUserWithEmailAndPassword:sdk.signInWithEmailAndPassword)(auth,email.trim(),password);if(register){await sdk.updateProfile(result.user,{displayName:nickname.trim().slice(0,40)});await syncUserIdentity(result.user);emit();await sdk.sendEmailVerification(result.user);}return result;}
+export async function signIn(email,password,register=false,nickname=''){
+ await initAccount();
+ if(!sdk||!auth)throw Error('Sign-in unavailable');
+ const authenticate=register?sdk.createUserWithEmailAndPassword:sdk.signInWithEmailAndPassword;
+ const result=await authenticate(auth,email.trim(),password);
+ if(register){
+  const user=result.user;
+  const report=message=>{
+   if(auth.currentUser?.uid===user.uid){account.error=message;emit();}
+  };
+  // Creating the account is complete. Offline Firestore writes must not hold the form open.
+  sdk.updateProfile(user,{displayName:nickname.trim().slice(0,40)}).then(()=>{
+   if(auth.currentUser?.uid!==user.uid)return;
+   emit();
+   return syncUserIdentity(user);
+  }).catch(()=>report('Account created. Please update your nickname in Settings.'));
+  sdk.sendEmailVerification(user).catch(()=>report('Account created. Use Send email to retry verification.'));
+ }
+ return result;
+}
 export async function signOut(){await initAccount();return sdk.signOut(auth);}
 export async function verifyEmail(){await initAccount();await sdk.sendEmailVerification(auth.currentUser);}
 export async function refreshAccount(){if(auth?.currentUser){

@@ -111,6 +111,23 @@ export function initWinter() {
     renderGarland(item, 0);
   }
 
+  // Draw the soft edges once per colour, not once per particle per frame.
+  const glows=new Map();
+  function glowSprite(rgb){
+    if(glows.has(rgb))return glows.get(rgb);
+    const sprite=document.createElement('canvas');
+    sprite.width=sprite.height=48;
+    const c=sprite.getContext('2d');
+    const gradient=c.createRadialGradient(24,24,0,24,24,24);
+    gradient.addColorStop(0,'rgb('+rgb+')');
+    gradient.addColorStop(.55,'rgba('+rgb+',.55)');
+    gradient.addColorStop(1,'rgba('+rgb+',0)');
+    c.fillStyle=gradient;
+    c.fillRect(0,0,48,48);
+    glows.set(rgb,sprite);
+    return sprite;
+  }
+
   function renderGarland(item, t) {
     if (!item.baseLayer || !item.ctx) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -122,18 +139,23 @@ export function initWinter() {
     for (const b of item.bulbs) {
       const pulse = 0.55 + 0.45 * Math.sin(t * b.speed + b.phase);
       const rgb = b.warm ? "255, 214, 130" : "165, 222, 255";
-      const glow = c.createRadialGradient(b.x, b.y, 0, b.x, b.y, 11);
-      glow.addColorStop(0, `rgba(${rgb}, ${pulse * 0.85})`);
-      glow.addColorStop(1, `rgba(${rgb}, 0)`);
-      c.fillStyle = glow;
-      c.fillRect(b.x - 11, b.y - 11, 22, 22);
-
+      c.globalAlpha=pulse*.85;
+      c.drawImage(glowSprite(rgb),b.x-11,b.y-11,22,22);
+      c.globalAlpha=1;
       c.fillStyle = `rgba(255, 252, 240, ${0.72 + pulse * 0.28})`;
       c.beginPath();
       c.arc(b.x, b.y, 1.6, 0, Math.PI * 2);
       c.fill();
     }
   }
+
+  const visible=new Set();
+  const observer=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      if(entry.isIntersecting)visible.add(entry.target);
+      else visible.delete(entry.target);
+    }
+  });
 
   function attachGarland(target, type, height) {
     if (!target || target.dataset.winterDecorated) return;
@@ -158,6 +180,7 @@ export function initWinter() {
       baseLayer: null,
       bulbs: [],
     };
+    observer.observe(wrap);
     garlands.push(item);
     buildGarlandCanvas(item);
   }
@@ -165,7 +188,11 @@ export function initWinter() {
   function scanTargets() {
     // Release canvases belonging to the previous catalogue tab.
     for(let i=garlands.length-1;i>=0;i--){
-      if(!garlands[i].el.isConnected)garlands.splice(i,1);
+      if(!garlands[i].el.isConnected){
+        observer.unobserve(garlands[i].el);
+        visible.delete(garlands[i].el);
+        garlands.splice(i,1);
+      }
     }
     const header = document.querySelector(".site-header, header");
     if (header) attachGarland(header, "header", 44);
@@ -265,14 +292,9 @@ export function initWinter() {
   }
 
   function drawSoftFlake(x, y, r, alpha, rgb) {
-    const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
-    grad.addColorStop(0, `rgba(${rgb}, ${alpha})`);
-    grad.addColorStop(0.55, `rgba(${rgb}, ${alpha * 0.55})`);
-    grad.addColorStop(1, `rgba(${rgb}, 0)`);
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.globalAlpha=alpha;
+    ctx.drawImage(glowSprite(rgb),x-r,y-r,r*2,r*2);
+    ctx.globalAlpha=1;
   }
 
   function renderSnow(t, dt) {
@@ -310,16 +332,19 @@ export function initWinter() {
     }
   }
 
+  let lastLights=0;
   function frame(now) {
     rafId = 0;
     if (muted || document.hidden) return;
+    if(lastTs && now-lastTs<32){rafId=requestAnimationFrame(frame);return;}
     const dt = lastTs ? Math.min((now - lastTs) / 1000, 0.05) : 0;
     lastTs = now;
     const t = now / 1000;
 
     renderSnow(t, dt);
-    for (const g of garlands) {
-      if (g.el.offsetParent !== null) renderGarland(g, t);
+    if(now-lastLights>=80){
+      lastLights=now;
+      for(const g of garlands)if(visible.has(g.el))renderGarland(g,t);
     }
     rafId = requestAnimationFrame(frame);
   }
@@ -348,11 +373,8 @@ export function initWinter() {
   const levels=document.getElementById('levels-container');
   if(levels)new MutationObserver(scanTargets).observe(levels,{childList:true});
 
-  let scanTimer;
-  new MutationObserver(() => {
-    clearTimeout(scanTimer);
-    scanTimer = setTimeout(scanTargets, 150);
-  }).observe(document.body, { childList: true, subtree: true });
+  const profile=document.getElementById('profile-page');
+  if(profile)new MutationObserver(scanTargets).observe(profile,{childList:true});
 
   resize();
   scanTargets();

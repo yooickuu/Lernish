@@ -6,7 +6,7 @@ import { initMobilePlayerControls } from './ui/mobile-player-controls.js';
 import { createSearch } from './ui/search.js';
 import { brandAvatar } from './ui/avatar.js';
 import { initProfile } from './ui/profile.js';
-import { initAccount, account, favoriteKey, toggleFavorite, canWatch } from './services/account.js';
+import { account, favoriteKey, toggleFavorite, canWatch } from './services/account.js';
 import { formatDuration } from "./services/format.js";
 import { LEVELS, MEDIA_PROXY_URL } from "./config.js";
 import { createPosterPlaceholder, fetchMovieDetails, tmdbRequest } from "./services/tmdb.js";
@@ -76,10 +76,18 @@ const makeSearch=()=>createSearch(()=>state.movies,openMovieIsland);
 document.querySelector('.brand-mark').replaceChildren(brandAvatar());
 document.querySelector('.header-actions').before(makeSearch());
 initMobileHeader();
-initWinter();
 initProfile(saved => { const movie=state.movies.find(m=>favoriteKey(m)===favoriteKey(saved));if(movie)openMovieIsland(movie); });
 const favoriteBtn=document.getElementById('favorite-btn');
-function syncFavorite(){favoriteBtn.disabled=!account.ready||(Boolean(account.user)&&!account.libraryReady);els.modalWatchBtn.disabled=!account.ready;els.modalWatchBtn.querySelector('span').textContent=account.ready?'Watch':'Checking sign-in…';const saved=Boolean(state.selectedMovie&&account.favorites.some(x=>x.key===favoriteKey(state.selectedMovie)));favoriteBtn.textContent=saved?'Saved to favourites':'Add to favourites';favoriteBtn.classList.toggle('is-saved',saved);favoriteBtn.setAttribute('aria-pressed',String(saved));}
+function syncFavorite(){
+  favoriteBtn.disabled=!account.ready||(Boolean(account.user)&&!account.libraryReady);
+  const checking=Boolean(account.user&&!account.ready);
+  els.modalWatchBtn.disabled=checking;
+  els.modalWatchBtn.querySelector('span').textContent=!account.user?'Sign Up to Watch':checking?'Checking access…':'Watch';
+  const saved=Boolean(state.selectedMovie&&account.favorites.some(x=>x.key===favoriteKey(state.selectedMovie)));
+  favoriteBtn.textContent=saved?'Saved to favourites':'Add to favourites';
+  favoriteBtn.classList.toggle('is-saved',saved);
+  favoriteBtn.setAttribute('aria-pressed',String(saved));
+}
 favoriteBtn.onclick=async()=>{if(!state.selectedMovie)return;try{await toggleFavorite(state.selectedMovie)}catch{syncFavorite();favoriteBtn.title='Unable to save. Please try again.'}};
 window.addEventListener('lernish-account',()=>{syncFavorite();if(account.ready&&player.playingMovie&&!canWatch(player.playingMovie.type)&&!player.overlay.classList.contains('hidden')){player.close();window.dispatchEvent(new Event(account.user?'lernish-access-required':'lernish-auth-required'));}});
 let islandCloseTimer;
@@ -275,7 +283,6 @@ function warmMovie(movie){
   if(canWatch(movie.type))prepareVideoStreams();
 }
 async function openMovieIsland(movie) {
-  if(account.ready&&!account.user){window.dispatchEvent(new Event('lernish-auth-required'));return;}
   clearTimeout(islandCloseTimer);
   els.modalBackdrop.classList.remove("closing");
   state.selectedMovie = movie;
@@ -345,6 +352,7 @@ function bindUI() {
     if (!state.selectedMovie) return;
     const movieToPlay = state.selectedMovie;
     closeMovieIsland();
+    if(!account.user){window.dispatchEvent(new Event('lernish-auth-required'));return;}
     if(!canWatch(movieToPlay.type)){window.dispatchEvent(new Event('lernish-access-required'));return;}
     player.open(movieToPlay);
   });
@@ -356,22 +364,23 @@ function bindUI() {
   });
 }
 
-async function init() {
-  if(MEDIA_PROXY_URL)fetch(`${MEDIA_PROXY_URL.replace(/\/$/,'')}/warm`,{signal:AbortSignal.timeout(13000)}).catch(()=>{});
-  initTheme();
-  bindUI();
-  initAccount();
-  try {
-    const lists = await Promise.all(["movies","series"].map(async name => {
-      const res = await fetch(new URL(`./data/${name}.json`,import.meta.url));
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    }));
-    state.movies = lists.flat();
-    renderCatalogRows();
-  } catch (err) {
-    els.levelsContainer.innerHTML = `<div style="padding: 28px; color: #ef4444;">Unable to load the catalogue (${err.message})</div>`;
+async function loadCatalogue(name,type){
+  try{
+    const response=await fetch(new URL('./data/'+name+'.json',import.meta.url),{priority:type==='movie'?'high':'low'});
+    if(!response.ok)throw Error('HTTP '+response.status);
+    const list=await response.json();
+    state.movies.push(...list);
+    if(state.mediaType===type)renderCatalogRows();
+  }catch{
+    if(state.mediaType===type)els.levelsContainer.textContent='Unable to load the catalogue. Please refresh.';
   }
 }
 
-init();
+initTheme();
+bindUI();
+const moviesReady=loadCatalogue('movies','movie');
+loadCatalogue('series','tv');
+moviesReady.then(()=>requestAnimationFrame(()=>setTimeout(()=>{
+  initWinter();
+  if(MEDIA_PROXY_URL)fetch(MEDIA_PROXY_URL.replace(/\/$/,'')+'/warm',{signal:AbortSignal.timeout(13000)}).catch(()=>{});
+},0)));

@@ -29,7 +29,7 @@ export function normalizeStream(stream) {
 }
 export const providers = REQUIRE_ACCESS ? ['hexa','vidlink'] : ['direct','hexa','vidlink'];
 
-export async function resolveVideoStreams(movie, { signal, provider = 'hexa' } = {}) {
+export async function resolveVideoStreams(movie, { signal, provider = 'hexa', refresh = false } = {}) {
   const controller = new AbortController();
   const abort = () => controller.abort();
   const timer = setTimeout(abort, 18000);
@@ -44,7 +44,8 @@ export async function resolveVideoStreams(movie, { signal, provider = 'hexa' } =
         .map(s => ({...s,url:proxyUrl(s.url,s.headers || {})}));
     }
     if (!PROXY_WORKER_URL) return [];
-    const params = new URLSearchParams({tmdbId:movie.tmdbId,type:movie.type || 'movie',provider,refresh:'1'});
+    const params = new URLSearchParams({tmdbId:movie.tmdbId,type:movie.type || 'movie',provider});
+    if (refresh) params.set('refresh','1');
     if (movie.type === 'tv') {params.set('season',movie.season);params.set('episode',movie.episode);}
     // Token refresh can outlive the request budget too.
     options.headers = await Promise.race([authHeaders(), new Promise((_,reject) =>

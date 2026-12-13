@@ -284,6 +284,16 @@ body.no-scroll {
   right: 12px;
 }
 
+/* Keep button sizing independent of the tallest item and browser form defaults. */
+.movie-track > .movie-card {
+  align-self: flex-start;
+  height: fit-content;
+  min-height: 0;
+  appearance: none;
+}
+.movie-track .movie-card-body { flex: none; padding-block: 8px; }
+.movie-track .movie-card-meta { margin: 0; }
+
 /* Карточка фильма */
 .movie-card {
   min-width: 0;

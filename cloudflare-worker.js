@@ -254,11 +254,24 @@ export default {
           if (cloned.sources) for (const s of cloned.sources) { s.url = await protectLink(s.url, access, env); for (const t of s.subtitles||[]) t.url = await protectLink(t.url, access, env); }
           return reply(cloned, 200);
         }
-        const attempt = resolver => resolver(url,AbortSignal.any([request.signal,AbortSignal.timeout(17000)]))
-          .catch(()=>({status:502,error:'Video provider unavailable'}));
-        let resolved=await attempt(requested==='vidlink'?resolveVidlink:resolveHexa);
-        if(requested==='auto'&&!resolved.sources?.length&&resolved.status!==400&&!request.signal.aborted)
-          resolved=await attempt(resolveVidlink);
+        const controller=new AbortController();
+        const budget=AbortSignal.any([request.signal,controller.signal,AbortSignal.timeout(17000)]);
+        const attempt=resolver=>resolver(url,budget).catch(()=>({status:502,error:'Video provider unavailable'}));
+        let resolved;
+        if(requested==='auto'){
+          // Legacy clients also get a single bounded wait, even if one provider stalls.
+          try{
+            resolved=await Promise.any([resolveHexa,resolveVidlink].map(async resolver=>{
+              const response=await attempt(resolver);
+              if(!response.sources?.length)throw response;
+              return response;
+            }));
+          }catch(error){
+            resolved=error.errors.find(r=>r.status===400)||error.errors.find(r=>r.status===404)||error.errors[0];
+          }finally{controller.abort();}
+        }else{
+          resolved=await attempt(requested==='vidlink'?resolveVidlink:resolveHexa);
+        }
         const {status,...result}=resolved;
         if(status>=200&&status<300&&result.sources?.length){
           rememberStreamReference(url.searchParams,result.sources);
