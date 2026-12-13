@@ -34,11 +34,13 @@ test('Persistent cache expiration and unavailable storage',()=>{
 });
 test('Episode stream identities and provider output',()=>{
  assert.notEqual(streamKey({type:'tv',tmdbId:1668,season:1,episode:1}),streamKey({type:'tv',tmdbId:1668,season:1,episode:2}));
- assert.deepEqual(normalizeStream({type:'file',qualities:{720:{type:'mp4',url:'https://media.example.org/a.mp4'}}}),{type:'mp4',url:'https://media.example.org/a.mp4'});
+ const stream=normalizeStream({type:'file',qualities:{720:{type:'mp4',url:'https://media.example.org/a.mp4'}}});
+ assert.equal(stream.type,'mp4');
+ assert.equal(new URL(stream.url).searchParams.get('url'),'https://media.example.org/a.mp4');
 });
 test('Worker rewrites nested HLS, keys, maps and segments',()=>{
  const result=rewritePlaylist('#EXTM3U\n#EXT-X-KEY:URI="key"\n#EXT-X-MAP:URI="init.mp4"\nchild.m3u8\nhttps://cdn.example.org/a.ts','https://media.example.org/path/main.m3u8','https://worker.example.org',{Referer:'https://media.example.org/'});
- assert.equal((result.match(/https:\/\/worker.example.org\/proxy\?/g)||[]).length,4);
+ assert.equal((result.match(/https:\/\/worker.example.org\/api\/proxy\?/g)||[]).length,4);
  assert.match(result,/path%2Fkey/);assert.match(result,/Referer/);
  for(const bad of ['http://media.example.org/a','https://127.0.0.1/a','https://localhost/a','https://user:pass@example.org/a']) assert.throws(()=>validTarget(bad));
 });
@@ -95,11 +97,11 @@ test('Player clock: hours, minutes, seconds; catalog stays human-readable',()=>{
  for(const name of ['movies','series']){const items=JSON.parse(fs.readFileSync(new URL(`../src/data/${name}.json`,import.meta.url)));for(const item of items){assert.ok(item.titleEn);assert.ok(item.description);assert.ok(!/[А-Яа-я]/.test(item.titleEn+item.description),String(item.tmdbId));}}
 });
 
-test('Playback failover preserves position and bounds automatic refresh',()=>{
+test('Playback failover preserves position and stops after the last provider',()=>{
  const p=Object.create(LernishPlayer.prototype),calls=[];
- Object.assign(p,{video:{currentTime:42},sources:[{url:'a'},{url:'b'}],activeSourceIndex:0,refreshAttempted:false,playingMovie:{tmdbId:862},detachStream(){},renderSources(){},attachStream(s,t){calls.push(['attach',s.url,t])},loadMedia(m,r,t){calls.push(['refresh',r,t])},showPlaybackError(t){calls.push(['error',t])}});
- p.failSource('failed');p.failSource('failed');p.refreshAttempted=true;p.failSource('failed');
- assert.deepEqual(calls,[['attach','b',42],['refresh',true,42],['error','failed']]);
+ Object.assign(p,{video:{currentTime:42},sources:[{url:'a'},{url:'b'}],activeSourceIndex:0,providerIndex:1,playingMovie:{tmdbId:862},detachStream(){},renderSources(){},attachStream(s,t){calls.push(['attach',s.url,t])},nextProvider(t){calls.push(['next',t])},showPlaybackError(t){calls.push(['error',t])}});
+ p.failSource('failed');p.failSource('failed');p.providerIndex=99;p.failSource('failed');
+ assert.deepEqual(calls,[['attach','b',42],['next',42],['error','failed']]);
 });
 
 test('Access periods extend from the later date and clamp calendar months',async()=>{

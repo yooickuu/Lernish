@@ -24,4 +24,24 @@ async function fetchTimedNow(url, options = {}, timeout = 12000) {
 
 const requests=[];let activeRequests=0;
 function drainRequests(){while(activeRequests<4&&requests.length){const job=requests.shift();if(job.options.signal?.aborted){job.reject(new DOMException('Aborted','AbortError'));continue;}activeRequests++;fetchTimedNow(job.url,job.options,job.timeout).then(job.resolve,job.reject).finally(()=>{activeRequests--;drainRequests();});}}
-export function fetchTimed(url,options={},timeout=12000){return new Promise((resolve,reject)=>{requests.push({url,options,timeout,resolve,reject});drainRequests();});}
+function enqueue(url,options,timeout){return new Promise((resolve,reject)=>{requests.push({url,options,timeout,resolve,reject});drainRequests();});}
+
+// Share identical GTX responses between the dictionary and sentence lanes.
+// Each consumer can leave without cancelling an in-flight request for another.
+const translating=new Map();
+export function fetchTimed(url,options={},timeout=12000){
+  if(!String(url).startsWith('https://translate.googleapis.com/translate_a/single?'))return enqueue(url,options,timeout);
+  const {signal}=options;
+  if(signal?.aborted)return Promise.reject(signal.reason);
+  let task=translating.get(url);
+  if(!task){
+    task=enqueue(url,{...options,signal:undefined},timeout).finally(()=>translating.delete(url));
+    translating.set(url,task);
+  }
+  if(!signal)return task;
+  return new Promise((resolve,reject)=>{
+    const abort=()=>reject(signal.reason);
+    signal.addEventListener('abort',abort,{once:true});
+    task.then(resolve,reject).finally(()=>signal.removeEventListener('abort',abort));
+  });
+}

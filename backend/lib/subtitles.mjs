@@ -51,14 +51,27 @@ export async function searchSubtitles(params,env,safeTarget){
   keep(searches,key,{list,until:Date.now()+DAY},300);return list;
  })().finally(()=>searchJobs.delete(key));searchJobs.set(key,job);return job;
 }
-export function parseTrack(text){
- const time=s=>{const p=s.replace(',','.').split(':').map(Number);return p.every(Number.isFinite)?p.reduce((n,x)=>n*60+x,0):NaN;};
- return String(text).replace(/^\uFEFF/,'').replace(/\r/g,'').split(/\n\s*\n/).flatMap(block=>{
+export function parseTrack(text,fps){
+ const rate=Number(String(fps).replace(',','.'));
+ const time=s=>{
+  const parts=s.replace(',','.').split(':');
+  if(parts.length<2||parts.length>4||parts.some(x=>!/^\d+(?:\.\d+)?$/.test(x)))return NaN;
+  const p=parts.map(Number);
+  let fraction=0;
+  if(p.length===4){
+   const frame=p.pop();
+   if(!(rate>=1&&rate<=120)||!Number.isInteger(frame)||frame>=Math.ceil(rate))return NaN;
+   fraction=frame/rate;
+  }
+  if(p.at(-1)>=60||p.length===3&&p[1]>=60)return NaN;
+  return p.reduce((n,x)=>n*60+x,0)+fraction;
+ };
+ return String(text).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split(/\n\s*\n/).flatMap(block=>{
   const lines=block.split('\n'),i=lines.findIndex(l=>l.includes('-->'));
   if(i<0)return [];
   const [a,b]=lines[i].split('-->'),start=time(a.trim()),end=time(b.trim().split(/\s/)[0]);
   const text=lines.slice(i+1).join(' ').replace(/<[^>]*>|\{\\[^}]*\}/g,'').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
-  return Number.isFinite(start)&&start>=0&&end>start&&text?[{start,end,text}]:[];
+  return Number.isFinite(start)&&Number.isFinite(end)&&start>=0&&end>start&&text?[{start,end,text}]:[];
  }).sort((a,b)=>a.start-b.start);
 }
 export function dialogue(track){
@@ -114,11 +127,12 @@ export function toVtt(cues){
 async function buildSynchronizedSubs(params,env,safeTarget,signal){
  const id=params.get('id'),season=params.get('season')||'0',episode=params.get('episode')||'0';
  if(!/^tt\d+$/.test(id||'')||!/^\d{1,4}$/.test(season)||!/^\d{1,4}$/.test(episode))throw Error('Invalid subtitle identity');
- const reference=streamReferences.get(streamKey(params));
+ const runtime=Number(params.get('runtimeSec'))||0;
+ const reference=params.get('externalOnly')==='1'?null:streamReferences.get(streamKey(params));
  const embedded=reference?.until>Date.now()?reference.tracks:[];
  const video=(params.get('video')||'')+JSON.stringify([embedded.map(t=>t.url),reference?.playlist||'']);
  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(video)))).slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('');
- const key=`${id}-S${season}E${episode}-${digest}-english-v4`;
+ const key=`${id}-S${season}E${episode}-${digest}-english-v5-${runtime}`;
  const store=env.SUBTITLE_CACHE||env.SUBS_CACHE;
  let cached=memory.get(key);
  if(!cached&&store)try{cached=JSON.parse(await store.get(key)||'null');}catch{}
@@ -135,13 +149,29 @@ async function buildSynchronizedSubs(params,env,safeTarget,signal){
   const release=[c.release,c.fileName,...(c.releases||[])].join(' ');
   return ![...release.matchAll(/\bS(\d+)E(\d+)\b|\b(\d+)x(\d+)\b/gi)].some(m=>Number(m[1]||m[3])!==Number(season)||Number(m[2]||m[4])!==Number(episode));
  });
- const score=c=>Number(c.match?.score||0)+Number(c.quality?.score||0)+(/WEB[ ._-]?(DL|Rip)/i.test(JSON.stringify(c))?30:0)-(c.isHearingImpaired?20:0);
+ const score=c=>{
+  const fps=Number(String(c.fps||'').replace(',','.'));
+  const length=Number(c.durationSeconds||c.durationSec);
+  const penalty=runtime&&length?Math.min(100,Math.abs(length-runtime)/4):0;
+  return Number(c.match?.score||0)+Number(c.quality?.score||0)+(/WEB[ ._-]?(DL|Rip)/i.test(JSON.stringify(c))?30:0)
+    -(c.isHearingImpaired?20:0)-(fps===25?20:0)-penalty;
+ };
  list.sort((a,b)=>score(b)-score(a));
  }
- async function tracks(langs){await loadList();const out=[];for(const c of list.filter(c=>langs.includes(String(c.language||c.lang).toLowerCase().split('-')[0])).slice(0,1)){
-  try{const parsed=parseTrack(await get(c.url));if(parsed.length&&(langs[0]!=='ru'||russianRatio(parsed)>.6))out.push(parsed);}catch{if(budget.aborted)break;}
-
- }return out;}
+ async function externalEnglish(){
+  await loadList();
+  // Try an alternative only for invalid files or materially different cuts.
+  for(const c of list.filter(c=>/^(en|eng|english)(-|$)/i.test(c.language||c.lang)).slice(0,3)){
+   try{
+    const parsed=parseTrack(await get(c.url),c.fps);
+    if(!parsed.length)continue;
+    const end=parsed.at(-1).end;
+    if(runtime>=60&&(end>runtime+Math.max(35,runtime*.02)||end<runtime-Math.max(180,runtime*.22)))continue;
+    return parsed;
+   }catch{if(budget.aborted)break;}
+  }
+  return [];
+ }
  const unwrap=link=>{let url=new URL(link),headers={};if(url.searchParams.has('url')){headers=JSON.parse(url.searchParams.get('headers')||'{}');url=new URL(url.searchParams.get('url'));}return {url:url.href,headers};};
  const loadEmbedded=async()=>{
   const candidates=[...embedded];
@@ -176,8 +206,7 @@ async function buildSynchronizedSubs(params,env,safeTarget,signal){
   return [];
  };
  const embeddedCues=await loadEmbedded();
- const ens=embeddedCues.length?[embeddedCues]:await tracks(['en','eng']);
- const en=ens[0]||[];
+ const en=embeddedCues.length?embeddedCues:await externalEnglish();
  const value={version:2,imdbId:id,season:Number(season),episode:Number(episode),en,ru:[],sync:{applied:false,reason:'english-only',reference:embeddedCues.length?'stream':(list.some(c=>c.provider==='stremio')?'stremio':'wyzie')},vtt:toVtt(en),until:Date.now()+DAY};
  if(value.en.length){
   if(memory.size>=60)memory.delete(memory.keys().next().value);memory.set(key,value);
@@ -191,7 +220,7 @@ async function buildSynchronizedSubs(params,env,safeTarget,signal){
 const preparing=new Map();
 export async function synchronizedSubs(params,env,safeTarget,signal){
  signal?.throwIfAborted();
- const key=[params.get('id'),streamKey(params),params.get('video')||'',JSON.stringify(streamReferences.get(streamKey(params))||{})].join('|');
+ const key=[params.get('id'),streamKey(params),params.get('externalOnly'),params.get('runtimeSec'),params.get('video')||'',JSON.stringify(streamReferences.get(streamKey(params))||{})].join('|');
  let job=preparing.get(key);
  if(!job){job=buildSynchronizedSubs(params,env,safeTarget,AbortSignal.timeout(20000)).finally(()=>{if(preparing.get(key)===job)preparing.delete(key);});preparing.set(key,job);}
  return new Promise((resolve,reject)=>{

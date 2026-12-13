@@ -1,5 +1,4 @@
 import { similarTitles } from './services/similar.js';
-import { prepareSubtitleTrack } from './services/subtitles.js';
 import { initWinter } from './seasonal/winter.js';
 import { prepareVideoStreams } from './services/streams.js';
 import { initMobileHeader } from './ui/mobile-header.js';
@@ -272,12 +271,8 @@ function renderIslandContent(movie) {
   };
 }
 
-function warmMovie(movie,withSubtitles=true){
-  if(!canWatch(movie.type))return;
-  const season=movie.seasons?.find(s=>s.season_number>0)?.season_number||1;
-  const media=movie.type==='tv'?{...movie,season,episode:1}:movie;
-  prepareVideoStreams(media);
-  if(withSubtitles)prepareSubtitleTrack(media);
+function warmMovie(movie){
+  if(canWatch(movie.type))prepareVideoStreams();
 }
 async function openMovieIsland(movie) {
   if(account.ready&&!account.user){window.dispatchEvent(new Event('lernish-auth-required'));return;}

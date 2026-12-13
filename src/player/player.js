@@ -1,12 +1,11 @@
-import { loadBakedSubtitles } from '../services/baked-subtitles.js';
 import { translateWord, cachedWord } from '../services/dictionary.js';
 import { cueTranslation, prepareCueTranslations, storeCueTranslation } from '../services/cue-translations.js';
 import { saveWord, canWatch } from '../services/account.js';
 import { SelectMenu } from "../ui/select-menu.js";
 import { formatPlaybackTime } from "../services/format.js";
 import { loadSeason } from "../services/tmdb.js";
-import { resolveVideoStreams, invalidateStreams, preparedPlaylistConfig } from "../services/streams.js";
-import { loadSubtitlesForMovie, loadStreamSubtitles, pairDualSubtitles, translateSentence } from "../services/subtitles.js";
+import { resolveVideoStreams, providers } from "../services/streams.js";
+import { loadSubtitlesForMovie, cleanSubtitleLine, loadStreamSubtitles, translateSentence } from "../services/subtitles.js";
 
 const ICONS = {
   play: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
@@ -180,6 +179,7 @@ export class LernishPlayer {
     });
 
     this.video.addEventListener("playing", () => {
+      if(this.video.paused||this.video.readyState<2)return;
       this.syncSubtitleAt(this.video.currentTime);
       clearTimeout(this.bufferTimer); this.bufferTimer=null;
       clearTimeout(this.stallRecoveryTimer);
@@ -188,6 +188,7 @@ export class LernishPlayer {
     });
 
     this.video.addEventListener("canplay", () => {
+      if(this.video.readyState<3)return;
       this.restoreRecoveryTime();
       clearTimeout(this.startTimer);
       if (!this.video.paused) this.hideStatus();
@@ -196,7 +197,6 @@ export class LernishPlayer {
     this.video.addEventListener("loadedmetadata", () => {
       this.restoreRecoveryTime();
       this.syncTimeUI();
-      if(this.usingProviderSubtitles && this.cues.at(-1)?.end>this.video.duration+15)this.usingProviderSubtitles=false;
       if (this.subCandidates?.length && !this.usingProviderSubtitles) {
         this.cues = this.pickBestSubTrack(this.subCandidates, this.video.duration);
         this.syncSubtitleAt(this.video.currentTime);
@@ -211,7 +211,8 @@ export class LernishPlayer {
     });
 
     this.video.addEventListener("seeking", () => {
-      if(this.hls){this.hls.stopLoad();this.hls.startLoad(this.video.currentTime);}
+      this.lastValidTime=this.video.currentTime;
+      if(this.hls&&this.hls.levels.length){this.hls.stopLoad();this.hls.startLoad(this.video.currentTime);}
       this.syncSubtitleAt(this.video.currentTime);
     });
     this.video.addEventListener("seeked", () => {this.lastValidTime=this.video.currentTime;this.translationIndex=null;this.syncSubtitleAt(this.video.currentTime)});
@@ -224,7 +225,7 @@ export class LernishPlayer {
     });
 
     this.video.addEventListener("error", () => {
-      if (this.video.getAttribute("src") || this.hls) this.failSource("Unable to load the video.");
+      if (this.video.error && this.currentStream && (this.video.getAttribute("src") || this.hls)) this.failSource("Unable to load the video.");
     });
 
     const keepPopover=()=>clearTimeout(this.popoverLeaveTimer);
@@ -330,18 +331,15 @@ export class LernishPlayer {
     } catch { if(selection === this.selectionToken) this.showStatus("Unable to load episodes. Please try again."); }
   }
 
-  async loadMedia(movie, refresh = false, startTime = 0) {
-    this.refreshAttempted = refresh;
+  async loadMedia(movie, startTime = 0) {
+
     if(movie.type === "tv") {
       const episode = this.episodes?.find(e=>e.episode_number===movie.episode);
-      movie = {...movie,episodeTmdbId:episode?.id,seasonTmdbId:episode?.seasonTmdbId};
+      movie = {...movie,runtimeMinutes:episode?.runtime||movie.runtimeMinutes,episodeTmdbId:episode?.id,seasonTmdbId:episode?.seasonTmdbId};
     }
     const token = ++this.openToken;
     this.loadController?.abort();
     this.loadController = new AbortController();
-    const signal = this.loadController.signal;
-    const sameMedia=this.playingMovie && this.playingMovie.tmdbId===movie.tmdbId && this.playingMovie.type===movie.type && this.playingMovie.season===movie.season && this.playingMovie.episode===movie.episode;
-    const retainedCues=refresh&&sameMedia?this.cues:[];
     this.lastValidTime = startTime;
     this.playingMovie = movie;
     this.restoreSubtitleOffset(movie);
@@ -355,28 +353,53 @@ export class LernishPlayer {
     this.showStatus("Loading...");
     this.usingProviderSubtitles=false;
     this.subCandidates=[];
-    this.synchronizedTrack=null;
-    if(retainedCues.length)this.cues=retainedCues;
-    else loadSubtitlesForMovie(movie,{signal,onSynchronized:data=>{
-      if(token!==this.openToken||signal.aborted)return;
-      this.synchronizedTrack=data;
-      const en=this.usingProviderSubtitles?this.cues.map(c=>({start:c.start,end:c.end,text:c.en})):data.en;
-      this.cues=pairDualSubtitles(en,data.ru);this.subCandidates=[this.cues];this.syncSubtitleAt(this.video.currentTime);
-    },onEnglish:cues=>{if(token===this.openToken&&(cues[0]?.baked||(!this.usingProviderSubtitles&&!this.synchronizedTrack))){this.cues=cues;this.syncSubtitleAt(this.video.currentTime)}}}).then(result=>{
-      if(token !== this.openToken||(!result.baked&&this.synchronizedTrack)) return;
-      this.subCandidates = result.candidates || (result.cues?.length ? [result.cues] : []);
-      if(this.usingProviderSubtitles&&!result.baked)return;
-      this.cues = this.pickBestSubTrack(this.subCandidates, this.video.duration);
-      this.subsToggleBtn.title = result.source || "Subtitles";
-      this.syncSubtitleAt(this.video.currentTime);
-    });
-    const result = await resolveVideoStreams(movie,{signal,refresh});
-    if(token !== this.openToken) return;
-    this.sources = result.sources || [];
-    this.usedCachedSources = Boolean(result.cached) && !refresh;
-    if(!this.sources.length) {this.showPlaybackError(result.error || "Video is currently unavailable"); return;}
-    this.attachStream(this.sources[0], startTime);
+    this.providerIndex=0;
+    return this.nextProvider(startTime,token);
+  }
 
+  async nextProvider(startTime,token=this.openToken) {
+    const signal=this.loadController.signal;
+    this.showStatus('Loading...');
+    while(this.providerIndex<providers.length){
+      const provider=providers[this.providerIndex++];
+      const sources=await resolveVideoStreams(this.playingMovie,{signal,provider});
+      if(token!==this.openToken||signal.aborted)return;
+      if(!canWatch(this.playingMovie.type)){this.showStatus('Your viewing access has expired.');return;}
+      if(!sources.length)continue;
+      this.sources=sources;
+      this.activeSourceIndex=0;
+      this.attachStream(sources[0],startTime);
+      return;
+    }
+    this.showPlaybackError('No video source responded. Please try again.');
+  }
+
+  async loadCaptions(stream,signal) {
+    const movie=this.playingMovie;
+    const provider=await loadStreamSubtitles(stream.subtitles,{signal,runtime:movie.runtimeMinutes*60});
+    if(signal.aborted||this.embeddedTrack)return;
+    const result=provider.length?{cues:provider}:await loadSubtitlesForMovie(movie,{signal,preferStream:true});
+    if(signal.aborted||this.embeddedTrack||!result.cues?.length)return;
+    this.subCandidates=[result.cues];
+    this.cues=this.pickBestSubTrack(this.subCandidates,this.video.duration);
+    this.syncSubtitleAt(this.video.currentTime);
+  }
+
+  useEmbedded(track) {
+    if(this.embeddedTrack&&this.embeddedTrack!==track)return;
+    const cues=Array.from(track.cues||[],c=>({
+      start:c.startTime,end:c.endTime,en:cleanSubtitleLine(c.text||''),ru:''
+    })).filter(c=>c.en&&c.end>c.start);
+    if(!cues.length)return;
+    if(this.embeddedTrack===track){
+      this.cues.splice(0,this.cues.length,...cues);
+      this.translationIndex=null;
+    }else{
+      this.embeddedTrack=track;
+      this.usingProviderSubtitles=true;
+      this.cues=cues;
+    }
+    this.syncSubtitleAt(this.video.currentTime);
   }
 
   attachStream(stream, startTime = 0) {
@@ -385,34 +408,56 @@ export class LernishPlayer {
     this.lastValidTime=startTime;
     this.recoveryTime=0;
     this.usingProviderSubtitles=false;
-    if(this.subCandidates?.length)this.cues=this.pickBestSubTrack(this.subCandidates,this.video.duration);
-    const captionToken=this.streamToken;
-    loadBakedSubtitles(this.playingMovie,{signal:this.loadController?.signal}).then(baked=>{
-      if(captionToken!==this.streamToken)return;
-      if(baked){this.usingProviderSubtitles=false;this.subCandidates=[baked.cues];this.cues=baked.cues;this.syncSubtitleAt(this.video.currentTime);return;}
-    if(stream.subtitles?.length)loadSubtitlesForMovie(this.playingMovie,{signal:this.loadController?.signal,preferStream:true,onSynchronized:data=>{
-      if(captionToken!==this.streamToken)return;this.synchronizedTrack=data;
-      const en=this.usingProviderSubtitles?this.cues.map(c=>({start:c.start,end:c.end,text:c.en})):data.en;
-      this.cues=pairDualSubtitles(en,data.ru);this.syncSubtitleAt(this.video.currentTime);
-    }}).catch(()=>{});
-
-    loadStreamSubtitles(stream.subtitles,{signal:this.loadController?.signal}).then(cues=>{
-      if(captionToken!==this.streamToken||!cues.length)return;
-      if(Number.isFinite(this.video.duration)&&cues.at(-1).end>this.video.duration+15)return;
-      this.usingProviderSubtitles=true;this.cues=this.synchronizedTrack?pairDualSubtitles(cues.map(c=>({start:c.start,end:c.end,text:c.en})),this.synchronizedTrack.ru):cues;this.syncSubtitleAt(this.video.currentTime);
-    });
-    });
+    this.embeddedTrack=null;
+    this.selectedTextTrack=null;
+    this.subCandidates=[];
+    this.resetSubtitles();
+    this.sourceController=new AbortController();
+    const {signal}=this.sourceController;
+    // Give the manifest a chance to advertise English before fetching an external track.
+    let captionsStarted=false;
+    const fallback=()=>{
+      if(captionsStarted||signal.aborted||this.embeddedTrack)return;
+      captionsStarted=true;
+      this.loadCaptions(stream,signal).catch(()=>{});
+    };
+    const captionTimer=setTimeout(fallback,stream.type==='hls'?1200:0);
+    signal.addEventListener('abort',()=>clearTimeout(captionTimer),{once:true});
+    const english=t=>/^(en|eng|english)([- (]|$)/i.test(t.language||t.lang||t.label||t.name||'');
+    // Hidden native tracks retain the browser's HLS timestamp mapping.
+    this.video.textTracks?.addEventListener('addtrack',({track})=>{
+      if(!['subtitles','captions'].includes(track.kind))return;
+      if(!english(track)||this.selectedTextTrack){track.mode='disabled';return;}
+      this.selectedTextTrack=track;
+      track.mode='hidden';
+      const update=()=>{
+        if(!signal.aborted&&track.cues?.length&&
+          (track!==this.embeddedTrack||this.lastEmbeddedCue!==track.cues[track.cues.length-1])){
+          this.lastEmbeddedCue=track.cues[track.cues.length-1];
+          this.useEmbedded(track);
+        }
+      };
+      track.addEventListener('cuechange',update,{signal});
+      update();
+    },{signal});
     this.setQualities([]);
-    this.activeCue = null;
-    this.subtitleBox.classList.add("hidden");
-    this.hidePopover();
     const streamToken = this.streamToken;
     this.showStatus("Loading...");
-    this.startTimer = setTimeout(() => this.failSource("Video is taking too long to load. Please try again later."), 35000);
+    this.startTimer=setTimeout(()=>{
+      if(!signal.aborted)this.failSource('Video source timed out. Please try again.');
+    },6700);
 
+    try {
+      this.startSource(stream,startTime,streamToken,signal,english,captionTimer,fallback);
+    } catch {
+      if(!signal.aborted)this.failSource('Unable to open this video source.');
+    }
+  }
+
+  startSource(stream,startTime,streamToken,signal,english,captionTimer,fallback) {
     if (stream.type === "hls" && window.Hls && window.Hls.isSupported()) {
       this.hls = new window.Hls({
-        ...preparedPlaylistConfig(window.Hls,stream.url),
+        renderTextTracksNatively: false,
         enableWorker: true,
         startLevel: -1,
         abrEwmaDefaultEstimate: 350000,
@@ -428,16 +473,36 @@ export class LernishPlayer {
         fragLoadingTimeOut: 12000,
         fragLoadingMaxRetry: 6,
         fragLoadingRetryDelay: 400,
-        manifestLoadingTimeOut: 12000,
-        manifestLoadingMaxRetry: 3,
-        levelLoadingTimeOut: 12000,
+        manifestLoadingTimeOut: 6000,
+        manifestLoadingMaxRetry: 0,
+        levelLoadingTimeOut: 6000,
         levelLoadingMaxRetry: 3
       });
-      this.hls.loadSource(stream.url);
-      this.hls.attachMedia(this.video);
+      this.hls.on(window.Hls.Events.SUBTITLE_TRACKS_UPDATED,(_,data)=>{
+        if(signal.aborted)return;
+        const index=(data.subtitleTracks||this.hls.subtitleTracks||[]).findIndex(english);
+        this.hls.subtitleDisplay=false;
+        this.hls.subtitleTrack=index;
+      });
+      // hls.js has already applied MPEGTS and discontinuity offsets to these cues.
+      const parsed={cues:[]},seen=new Set();
+      this.hls.on(window.Hls.Events.CUES_PARSED,(_,data)=>{
+        if(signal.aborted||data.type!=='subtitles'||!english(this.hls.subtitleTracks[this.hls.subtitleTrack]||{}))return;
+        const before=parsed.cues.length;
+        for(const cue of data.cues){
+          const key=[cue.startTime,cue.endTime,cue.text].join('|');
+          if(!seen.has(key)){seen.add(key);parsed.cues.push(cue);}
+        }
+        if(parsed.cues.length===before)return;
+        parsed.cues.sort((a,b)=>a.startTime-b.startTime);
+        this.useEmbedded(parsed);
+      });
       this.video.playbackRate = Number(this.speedSelect.value);
       this.hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
         if(streamToken !== this.streamToken)return;
+        const englishIndex=this.hls.subtitleTracks?.findIndex(english)??-1;
+        if(englishIndex<0){clearTimeout(captionTimer);fallback();}
+        else {this.hls.subtitleDisplay=false;this.hls.subtitleTrack=englishIndex;}
         this.setQualities(this.hls.levels.map(l=>l.height));
         if(this.qualityPreference!=="auto")this.hls.currentLevel=this.hls.levels.findIndex(l=>String(l.height)===this.qualityPreference);
         if (startTime > 0) this.video.currentTime = startTime;
@@ -446,16 +511,20 @@ export class LernishPlayer {
       let networkRetries = 0;
       this.hls.on(window.Hls.Events.ERROR, (_, data) => {
         if (streamToken !== this.streamToken || !data) return;
-        if(data.type===window.Hls.ErrorTypes.NETWORK_ERROR&&this.qualityPreference!=='auto'){
-          this.qualityPreference='auto';this.hls.currentLevel=-1;this.setQualities(this.hls.levels.map(l=>l.height));
-          this.hls.startLoad(this.video.currentTime||this.lastValidTime||-1);return;
-        }
-        if(!data.fatal)return;
-        if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR && networkRetries < 2) {
-          networkRetries++;
-          this.hls.startLoad(this.lastValidTime || -1);
+        if(data.frag?.type==='subtitle'||/^subtitle/i.test(data.details||'')){
+          if(!this.embeddedTrack)fallback();
           return;
         }
+        const status=data.response?.code||data.networkDetails?.status;
+        if(!data.fatal&&data.type===window.Hls.ErrorTypes.NETWORK_ERROR&&this.qualityPreference!=='auto'&&/^(frag|level)/i.test(data.details)){
+          this.qualityPreference='auto';this.hls.currentLevel=-1;this.setQualities(this.hls.levels.map(l=>l.height));
+          if(!status||status<400){this.hls.startLoad(this.video.currentTime||this.lastValidTime||-1);return;}
+        }
+        if(status===403||status===404||status>=500||/^manifest/i.test(data.details)){
+          this.failSource('Video source unavailable. Please try again.');
+          return;
+        }
+        if(!data.fatal)return;
         if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR && networkRetries < 2) {
           networkRetries++;
           this.recoveryTime=this.lastValidTime || 0;
@@ -465,6 +534,8 @@ export class LernishPlayer {
         }
         this.failSource("Unable to load the video.");
       });
+      this.hls.attachMedia(this.video);
+      if(!signal.aborted)this.hls.loadSource(stream.url);
     } else {
       if (startTime > 0) {
         this.pendingSeek = () => { this.video.currentTime = startTime; this.pendingSeek = null; };
@@ -472,7 +543,7 @@ export class LernishPlayer {
       }
       if(stream.type==='hls' && ['/proxy','/api/proxy'].includes(new URL(stream.url,location.href).pathname)) {
         const master=new URL(stream.url,location.href);master.searchParams.delete('quality');
-        fetch(master,{signal:this.loadController?.signal}).then(r=>r.text()).then(t=>{if(streamToken===this.streamToken)this.setQualities([...t.matchAll(/RESOLUTION=\d+x(\d+)/g)].map(m=>Number(m[1])))}).catch(()=>{});
+        fetch(master,{signal,cache:'no-store'}).then(r=>r.text()).then(t=>{if(streamToken===this.streamToken)this.setQualities([...t.matchAll(/RESOLUTION=\d+x(\d+)/g)].map(m=>Number(m[1])))}).catch(()=>{});
       }
       this.video.src = stream.url;
       this.video.playbackRate = Number(this.speedSelect.value);
@@ -502,15 +573,14 @@ export class LernishPlayer {
 
   failSource(message) {
     const resumeAt = this.video.currentTime || this.lastValidTime || 0;
+    this.lastValidTime=resumeAt;
     this.detachStream();
     if (this.activeSourceIndex + 1 < this.sources.length) {
       this.activeSourceIndex++;
       this.renderSources();
       this.attachStream(this.sources[this.activeSourceIndex], resumeAt);
-    } else if(!this.refreshAttempted) {
-      this.usedCachedSources = false;
-      invalidateStreams(this.playingMovie);
-      this.loadMedia(this.playingMovie,true,resumeAt);
+    } else if(this.providerIndex<providers.length) {
+      void this.nextProvider(resumeAt);
     } else {
       this.showPlaybackError(message);
     }
@@ -533,6 +603,9 @@ export class LernishPlayer {
 
   detachStream() {
     ++this.streamToken;
+    this.sourceController?.abort();
+    this.translationController?.abort();
+    this.currentStream=null;
     this.scrubbing=false;this.seekPreview=null;
     clearTimeout(this.bufferTimer); this.bufferTimer=null;
       clearTimeout(this.stallRecoveryTimer);
@@ -606,14 +679,10 @@ export class LernishPlayer {
 
   restoreSubtitleOffset(movie){
     this.offsetKey=`lernish:offset:${movie.type||'movie'}:${movie.tmdbId}`;
+    if(movie.type==="tv")this.offsetKey+=":"+movie.season+":"+movie.episode;
     this.subtitleOffset=0;
     try{
-      let stored=localStorage.getItem(this.offsetKey);
-      if(stored===null){
-        const legacy=`${this.offsetKey}:${movie.season||0}:${movie.episode||0}`;
-        stored=localStorage.getItem(legacy);
-        if(stored!==null)localStorage.setItem(this.offsetKey,stored);
-      }
+      const stored=localStorage.getItem(this.offsetKey);
       const value=Number(stored);
       this.subtitleOffset=Number.isFinite(value)?Math.max(-120,Math.min(120,value)):0;
     }catch{}
@@ -647,6 +716,8 @@ export class LernishPlayer {
   }
 
   resetSubtitles() {
+    this.translationController?.abort();
+    this.translationIndex=null;
     this.cues = [];
     this.activeCue = null;
     this.isTouchLocked = false;
@@ -657,14 +728,14 @@ export class LernishPlayer {
 
   syncSubtitleAt(videoTime) {
     const translationIndex=this.cues.findIndex(c=>c.end>=videoTime-this.subtitleOffset);
-    if(!this.video.seeking&&this.cues.length&&(this.translationTrack!==this.cues||this.translationIndex==null)){
+    if(!this.sourceController?.signal.aborted&&!this.video.seeking&&this.cues.length&&(this.translationTrack!==this.cues||this.translationIndex!==translationIndex)){
       const reset=this.translationTrack!==this.cues||this.translationIndex==null||Math.abs(translationIndex-this.translationIndex)>10;
       this.translationIndex=translationIndex;
       this.translationTrack=this.cues;if(reset){this.translationController?.abort();this.translationController=new AbortController();}
       const track=this.cues;
       prepareCueTranslations(track,{mediaKey:`${this.playingMovie?.type||'movie'}:${this.playingMovie?.tmdbId}:${this.playingMovie?.season||0}:${this.playingMovie?.episode||0}`,getCurrentTime:()=>this.video.currentTime-this.subtitleOffset,type:this.playingMovie?.type||'movie',signal:AbortSignal.any([this.translationController.signal,...(this.loadController?[this.loadController.signal]:[])]),onUpdate:()=>{
         if(this.cues!==track)return;
-        for(const cue of track){if(cue.baked)continue;const pack=cueTranslation(cue.en);if(pack)cue.ru=pack.ru;}
+        for(const cue of track.slice(translationIndex,translationIndex+21)){if(cue.baked)continue;const pack=cueTranslation(cue.en);if(pack)cue.ru=pack.ru;}
         if(this.activeWordEl&&this.activeCue)this.showPreparedTranslation(this.popoverWordEn.textContent,this.activeCue);
       }}).catch(()=>{});
     }
@@ -779,7 +850,7 @@ export class LernishPlayer {
     const normalized=word.toLowerCase().replace(/[’‘]/g,"'");
     if(pack?.words[normalized]&&pack.ru)return;
     const [wordResult,sentenceResult]=await Promise.allSettled([
-      pack?.words[normalized]||translateWord(word,{sentence:cue.en,signal}),
+      pack?.words[normalized]||translateWord(word,{signal}),
       pack?.ru||translateSentence(cue.en,{signal})
     ]);
     if(signal.aborted||token!==this.lookupToken||this.activeCue!==cue)return;
@@ -832,7 +903,7 @@ export class LernishPlayer {
     this.showStatus(text);
     const retry = document.createElement('button');
     retry.type = 'button'; retry.className = 'playback-retry'; retry.textContent = 'Retry';
-    retry.addEventListener('click', () => this.loadMedia(this.playingMovie, true, this.lastValidTime || 0));
+    retry.addEventListener('click', () => this.loadMedia(this.playingMovie, this.lastValidTime || 0));
     this.statusEl.append(retry);
   }
 

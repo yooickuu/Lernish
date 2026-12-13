@@ -11,10 +11,17 @@ const pendingSentences = new Map();
 /**
  * Точно переводит таймкоды WebVTT и SRT (HH:MM:SS.mmm, HH:MM:SS,mmm, MM:SS.mmm) в секунды.
  */
-export function parseTimestamp(ts) {
+export function parseTimestamp(ts, fps) {
   if (!ts || typeof ts !== "string") return NaN;
   const clean = ts.trim().replace(",", ".");
   const parts = clean.split(":");
+  if(parts.some(x=>!/^\d+(?:\.\d+)?$/.test(x)))return NaN;
+  if(parts.length===4){
+    const frame=Number(parts.pop());
+    const rate=Number(String(fps).replace(',','.'));
+    if(!(rate>=1&&rate<=120)||!Number.isInteger(frame)||frame<0||frame>=Math.ceil(rate))return NaN;
+    return parseTimestamp(parts.join(':'))+frame/rate;
+  }
   if (parts.length === 3) {
     const hours = Number(parts[0]);
     const minutes = Number(parts[1]);
@@ -52,7 +59,7 @@ export function cleanSubtitleLine(raw) {
 /**
  * Парсит WebVTT или SRT в массив реплик { start, end, text }.
  */
-export function parseSubtitleText(rawText) {
+export function parseSubtitleText(rawText,fps) {
   if (!rawText || typeof rawText !== "string") return [];
 
   const normalized = rawText.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
@@ -72,8 +79,8 @@ export function parseSubtitleText(rawText) {
 
     const startRaw = leftPart.trim().split(/\s+/)[0];
     const endRaw = rightPart.trim().split(/\s+/)[0];
-    const start = parseTimestamp(startRaw);
-    const end = parseTimestamp(endRaw);
+    const start = parseTimestamp(startRaw,fps);
+    const end = parseTimestamp(endRaw,fps);
 
     const text = cleanSubtitleLine(lines.slice(timeLineIdx + 1).join(" "));
 
@@ -94,7 +101,7 @@ export function pairDualSubtitles(enCues) {
 }
 
 /**
- * Загружает очищенные и закэшированные EN+RU субтитры напрямую из Wyzie по IMDb ID и номеру эпизода.
+ * Rank external English releases for this movie or episode.
  */
 export function rankReleases(list) {
   const score = s => {
@@ -113,12 +120,15 @@ async function loadSubtitlesNow(movie, { signal, onEnglish, onSynchronized, pref
     if(signal?.aborted)return {cues:[]};
     if(baked){onEnglish?.(baked.cues);return baked;}
     const imdbId = await resolveImdb(movie, { signal });
+    const runtime=Math.round(Number(movie.runtimeMinutes)*60)||0;
     if(PROXY_WORKER_URL){
-      const syncKey=`subs:english:v5:${imdbId}:${movie.season||0}:${movie.episode||0}:${movie.videoFileName||''}:${preferStream?'stream':'wyzie'}`;
+      const syncKey=`subs:english:v7:${runtime}:${imdbId}:${movie.season||0}:${movie.episode||0}:${movie.videoFileName||''}:${preferStream?'stream':'wyzie'}`;
       let data=readCache(syncKey);
       if(!data?.en?.length){
         const q=new URLSearchParams({tmdbId:movie.tmdbId,id:imdbId,type:movie.type||'movie',sync:'1'});
         if(movie.type==='tv'){q.set('season',movie.season);q.set('episode',movie.episode);}
+        if(runtime>0)q.set('runtimeSec',runtime);
+        q.set('externalOnly','1');
         if(movie.videoFileName)q.set('video',movie.videoFileName);
         const r=await fetchTimed(`${PROXY_WORKER_URL.replace(/\/$/,'')}/subs?${q}`,{signal,headers:await authHeaders()},23000);
         data=JSON.parse(r.body);
@@ -128,7 +138,7 @@ async function loadSubtitlesNow(movie, { signal, onEnglish, onSynchronized, pref
       if(!signal?.aborted){onEnglish?.(cues);if(data.sync?.applied)onSynchronized?.({...data,ru:[]});}
       return {cues,candidates:cues.length?[cues]:[],source:'Subtitles'};
     }
-    const key = `subs:english:v6:${imdbId}:${movie.season || 0}:${movie.episode || 0}`;
+    const key = `subs:english:v7:direct:${runtime}:${imdbId}:${movie.season || 0}:${movie.episode || 0}`;
     const cached = readCache(key);
     if (cached) { onEnglish?.(cached.cues); return cached; }
     const params = new URLSearchParams({ type:movie.type||"movie", id: imdbId, format: "srt,vtt", encoding: "utf-8", language: "en", machine: "exclude" });
@@ -148,8 +158,8 @@ async function loadSubtitlesNow(movie, { signal, onEnglish, onSynchronized, pref
           const url=candidate.url.includes('/proxy?') && PROXY_WORKER_URL && new URL(candidate.url).origin===new URL(PROXY_WORKER_URL).origin
             ? candidate.url : PROXY_WORKER_URL ? `${PROXY_WORKER_URL.replace(/\/$/,'')}/proxy?url=${encodeURIComponent(candidate.url)}` : candidate.url;
           const r=await fetchTimed(url,{signal},6000);
-          const parsed=parseSubtitleText(r.body);
-          if(!parsed.length)return null;
+          const parsed=parseSubtitleText(r.body,candidate.fps);
+          if(!parsed.length||!fitsRuntime(parsed,runtime))return null;
           const cues=pairDualSubtitles(parsed,[]);
           if(!signal?.aborted && !loadAll.delivered){loadAll.delivered=true;onEnglish?.(cues);}
           return cues;
@@ -169,11 +179,17 @@ async function loadSubtitlesNow(movie, { signal, onEnglish, onSynchronized, pref
 }
 
 /**
- * Резервный перевод целого предложения, если русская дорожка отсутствует.
+ * Allow for credits and rounding of TMDB runtimes. Do not stretch dialogue to the final frame.
  */
-export async function loadStreamSubtitles(tracks,{signal}={}) {
-  for(const track of (tracks||[]).filter(t=>!(t.language||t.lang)||/^(en|eng|english)([- (]|$)/i.test(t.language||t.lang)).slice(0,1)){
-    try{const r=await fetchTimed(track.url,{signal},6000);const cues=parseSubtitleText(r.body);if(cues.length)return pairDualSubtitles(cues,[]);}catch{if(signal?.aborted)break;}
+export function fitsRuntime(track,seconds){
+  if(!track.length)return false;
+  if(!Number.isFinite(seconds)||seconds<60)return true;
+  const end=track.at(-1).end;
+  return end<=seconds+Math.max(35,seconds*.02)&&end>=seconds-Math.max(180,seconds*.22);
+}
+export async function loadStreamSubtitles(tracks,{signal,runtime=0}={}) {
+  for(const track of (tracks||[]).filter(t=>/^(en|eng|english)([- (]|$)/i.test(t.language||t.lang||t.label)).slice(0,1)){
+    try{const r=await fetchTimed(track.url,{signal},6000);const cues=parseSubtitleText(r.body,track.fps);if(fitsRuntime(cues,runtime))return pairDualSubtitles(cues,[]);}catch{if(signal?.aborted)break;}
   }
   return [];
 }
@@ -205,7 +221,7 @@ export function translateSentence(sentence,{background=false,signal}={}) {
   const key=cleanTranslationInput(sentence),cached=cachedSentence(key);
   if(!key||cached)return Promise.resolve(cached);
   const existing=pendingSentences.get(key);
-  if(existing){
+  if(existing&&!existing.signal?.aborted){
     if(!background){existing.background=false;const i=translationQueue.indexOf(existing);if(i>=0){translationQueue.splice(i,1);translationQueue.unshift(existing);}}
     return existing.promise;
   }

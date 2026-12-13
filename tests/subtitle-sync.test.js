@@ -53,7 +53,7 @@ test('Small shifts from 0.6s are aligned using ten robust opening anchors',()=>{
  assert.equal(alignTracks(en,ru).sync.offset,0);
 });
 
-test('Manual offset survives episodes, reset and legacy-key migration',async()=>{
+test('Manual offsets are stored independently per episode and movie',async()=>{
  const {LernishPlayer}=await import('../src/player/player.js');
  const previous=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
  const store=new Map([['lernish:offset:tv:42:1:1','1.5']]);
@@ -61,13 +61,13 @@ test('Manual offset survives episodes, reset and legacy-key migration',async()=>
  try{
   const p=Object.create(LernishPlayer.prototype);p.updateOffsetUI=()=>{};
   p.restoreSubtitleOffset({type:'tv',tmdbId:42,season:1,episode:1});assert.equal(p.subtitleOffset,1.5);
-  p.restoreSubtitleOffset({type:'tv',tmdbId:42,season:2,episode:8});assert.equal(p.subtitleOffset,1.5);
-  store.set(p.offsetKey,'0');p.restoreSubtitleOffset({type:'tv',tmdbId:42,season:1,episode:1});assert.equal(p.subtitleOffset,0);
+  p.restoreSubtitleOffset({type:'tv',tmdbId:42,season:2,episode:8});assert.equal(p.subtitleOffset,0);
+  store.set(p.offsetKey,'-1');p.restoreSubtitleOffset({type:'tv',tmdbId:42,season:1,episode:1});assert.equal(p.subtitleOffset,1.5);
   p.restoreSubtitleOffset({type:'movie',tmdbId:42});assert.equal(p.subtitleOffset,0);
  }finally{if(previous)Object.defineProperty(globalThis,'localStorage',previous);else delete globalThis.localStorage;}
 });
 
-test('Subtitle preparation shares one search and one file per language across references',async()=>{
+test('Subtitle preparation shares one search and one English file across references',async()=>{
  const original=fetch,calls=[];
  const track=lang=>'WEBVTT\n\n'+Array.from({length:12},(_,i)=>`00:00:${String(i*3).padStart(2,'0')}.000 --> 00:00:${String(i*3+2).padStart(2,'0')}.000\n${lang==='en'?'Hello friend':'Привет друг'}\n`).join('\n');
  globalThis.fetch=async url=>{
@@ -80,7 +80,7 @@ test('Subtitle preparation shares one search and one file per language across re
   const a=await synchronizedSubs(params,{},u=>new URL(u),signal);
   params.set('video','alternate-reference');
   const b=await synchronizedSubs(params,{},u=>new URL(u),signal);
-  assert.ok(a.en.length&&b.en.length);assert.equal(calls.length,3);assert.equal(calls.filter(u=>u.includes('/search?')).length,1);
+  assert.ok(a.en.length&&b.en.length);assert.equal(calls.length,2);assert.equal(calls.filter(u=>u.includes('/search?')).length,1);
  }finally{globalThis.fetch=original;}
 });
 test('Wyzie quota failure uses Stremio without a key and caches English-only result',async()=>{

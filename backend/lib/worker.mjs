@@ -55,7 +55,7 @@ async function getHexaToken(signal, forceNew = false, reserve = true) {
   if (!hexaToken.value || hexaToken.uses >= 8 || hexaToken.until <= Date.now()) {
     if (!hexaPending) {
       if(Date.now()<hexaRetryAt)throw Error("Token warming unavailable");
-      hexaPending=solveHexaToken(AbortSignal.timeout(12000)).catch(e=>{hexaRetryAt=Date.now()+10000;throw e}).finally(()=>{hexaPending=null});
+      hexaPending=solveHexaToken(AbortSignal.timeout(5500)).catch(e=>{hexaRetryAt=Date.now()+10000;throw e}).finally(()=>{hexaPending=null});
     }
     await hexaPending;
   }
@@ -243,7 +243,9 @@ export default {
       }
       if(url.pathname==='/resolve') {
         globalThis.__resolveCache ||= new Map();
-        const rKey = `${url.searchParams.get("type")||"movie"}:${url.searchParams.get("tmdbId")}:${url.searchParams.get("season")||0}:${url.searchParams.get("episode")||0}`;
+        const requested=url.searchParams.get('provider')||'auto';
+        if(!['auto','hexa','vidlink'].includes(requested))return reply({error:'Invalid provider'},400);
+        const rKey = `${requested}:${url.searchParams.get("type")||"movie"}:${url.searchParams.get("tmdbId")}:${url.searchParams.get("season")||0}:${url.searchParams.get("episode")||0}`;
         const hit = globalThis.__resolveCache.get(rKey);
         if (hit && hit.until > Date.now() && url.searchParams.get("refresh")!=="1") {
           const cloned = structuredClone(hit.result);
@@ -251,20 +253,11 @@ export default {
           if (cloned.sources) for (const s of cloned.sources) { s.url = await protectLink(s.url, access, env); for (const t of s.subtitles||[]) t.url = await protectLink(t.url, access, env); }
           return reply(cloned, 200);
         }
-        // Return Hexa immediately; only invoke the fallback if Hexa has no playable source.
-        const budget=AbortSignal.any([request.signal,AbortSignal.timeout(25000)]);
-        const streamTask=(async()=>{
-          let resolved=await resolveHexa(url,budget).catch(()=>({status:502,error:'Hexa unavailable'}));
-          if(!resolved.sources?.length&&resolved.status!==400&&!budget.aborted)
-            resolved=await resolveVidlink(url,budget).catch(()=>({status:502,error:'Video provider unavailable'}));
-          return resolved;
-        })();
-        if(/^tt\d+$/.test(url.searchParams.get('id')||'')){
-          const subsTask=synchronizedSubs(url.searchParams,env,validTarget,AbortSignal.timeout(20000));
-          const preparation=Promise.allSettled([streamTask,subsTask]);
-          context.waitUntil?.(preparation);
-        }
-        const resolved=await streamTask; // Never await subtitle completion before returning video.
+        const attempt = resolver => resolver(url,AbortSignal.any([request.signal,AbortSignal.timeout(6000)]))
+          .catch(()=>({status:502,error:'Video provider unavailable'}));
+        let resolved=await attempt(requested==='vidlink'?resolveVidlink:resolveHexa);
+        if(requested==='auto'&&!resolved.sources?.length&&resolved.status!==400&&!request.signal.aborted)
+          resolved=await attempt(resolveVidlink);
         const {status,...result}=resolved;
         if(status>=200&&status<300&&result.sources?.length){
           rememberStreamReference(url.searchParams,result.sources);
@@ -314,6 +307,7 @@ export default {
       const safeTarget=new URL(target);safeTarget.searchParams.delete('key');
       if(!access)out.set('X-Final-Url',safeTarget.href);
       if(access){out.set('Cache-Control',/\.m3u8$/i.test(target.pathname)?'private, no-store':'private, max-age=3600');out.set('Referrer-Policy','no-referrer');}
+      if(!upstream.ok)out.set('Cache-Control','no-store');
       if(request.method==='HEAD') return new Response(null,{status:upstream.status,headers:out});
       if(url.pathname==='/subs' && upstream.ok) {
         const data=await upstream.json();

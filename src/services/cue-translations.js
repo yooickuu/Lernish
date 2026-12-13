@@ -1,17 +1,16 @@
 import {translateSentence} from './subtitles.js';
-import {fetchTimed} from './cache.js';
+import {cachedWord, lookupLocalWord, translateWord} from './dictionary.js';
 // One active track in memory; durable packs are isolated by media ID and cue hash.
 const memory=new Map(),hashes=new WeakMap();
 let activeKey='',database,persistTimer;
-const googleCache=new Map();
-const googleEndpoint='https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t';
-async function googleTranslate(text,signal){
- if(googleCache.has(text))return googleCache.get(text);
- const response=await fetchTimed(`${googleEndpoint}&q=${encodeURIComponent(text)}`,{signal},6000);
- const data=JSON.parse(response.body),ru=(data?.[0]||[]).map(p=>typeof p?.[0]==='string'?p[0]:'').join('').trim();
- if(!ru)throw Error('Empty translation');
- googleCache.set(text,ru);if(googleCache.size>12000)googleCache.delete(googleCache.keys().next().value);return ru;
+let lastPruned, generation=0, activeTrack, hydration;
+function flush(){
+ if(!persistTimer)return;
+ clearTimeout(persistTimer);
+ persistTimer=null;
+ void writeTrack(activeKey,[...memory.values()]);
 }
+globalThis.addEventListener?.('pagehide',flush);
 function openDatabase(){
  if(database)return database;
  database=new Promise(resolve=>{
@@ -38,6 +37,8 @@ async function writeTrack(key,rows){
   try{
    const tx=db.transaction('tracks','readwrite');tx.oncomplete=resolve;tx.onerror=resolve;tx.onabort=resolve;
    const store=tx.objectStore('tracks');store.put({key,rows,until:Date.now()+30*86400000,updated:Date.now()});
+   if(lastPruned===key)return;
+   lastPruned=key;
    const all=store.getAll();all.onsuccess=()=>{
     const records=all.result.sort((a,b)=>b.updated-a.updated);
     for(let i=0;i<records.length;i++)if(i>=12||records[i].until<Date.now())store.delete(records[i].key);
@@ -57,66 +58,73 @@ export function storeCueTranslation(row){
  const previous=memory.get(row.en);
  const value={...previous,complete:row.complete??previous?.complete??false,en:row.en,ru:row.t||row.ru||previous?.ru||'',words:{...previous?.words,...(row.w||row.words)}};
  memory.set(row.en,value);
- if(activeKey&&!activeKey.startsWith('baked:')){
-  clearTimeout(persistTimer);const key=activeKey,rows=[...memory.values()];
-  persistTimer=setTimeout(()=>{writeTrack(key,rows).catch(()=>{});},500);
- }
+ if(activeKey&&!activeKey.startsWith('baked:')&&!persistTimer)persistTimer=setTimeout(flush,750);
  return value;
 }
-export async function prepareCueTranslations(cues,{signal,type='movie',mediaKey='unknown',onUpdate=()=>{},getCurrentTime=()=>0}={}){
- if(cues.length&&cues.every(c=>c.baked)){
-  memory.clear();activeKey=`baked:${mediaKey}`;
+
+async function hydrate(cues,mediaKey){
+ if(cues[0]?.baked){
+  activeKey='baked:'+mediaKey;
   for(const cue of cues)storeCueTranslation({en:cue.en,ru:cue.ru,words:Object.fromEntries(Object.entries(cue.words).map(([w,v])=>[w,v.ru])),complete:true});
-  onUpdate();return;
+  return;
  }
- const key=await trackIdentity(cues,mediaKey);if(signal?.aborted)return;
- if(activeKey!==key){memory.clear();activeKey=key;}
- const saved=await readTrack(key);if(signal?.aborted||activeKey!==key)return;
- for(const row of saved?.rows||[])storeCueTranslation(row);
+ const key=await trackIdentity(cues,mediaKey);
+ const saved=await readTrack(key);
+ if(activeTrack!==cues)return;
+ activeKey=key;
+ for(const row of saved?.rows||[]){
+  const current=memory.get(row.en);
+  memory.set(row.en,current?{...row,ru:current.ru||row.ru,words:{...row.words,...current.words}}:row);
+ }
+}
+
+export async function prepareCueTranslations(cues,{signal,mediaKey='unknown',onUpdate=()=>{},getCurrentTime=()=>0}={}){
+ if(signal?.aborted||!cues.length)return;
+ const ticket=++generation;
+ const stale=()=>signal?.aborted||ticket!==generation;
+ if(activeTrack!==cues){
+  flush();
+  activeTrack=cues;activeKey='';memory.clear();
+  hydration=hydrate(cues,mediaKey).catch(()=>{});
+ }
+ await hydration;
+ if(stale())return;
  onUpdate();
- const start=cues.findIndex(c=>c.end>=getCurrentTime());if(start<0)return;
- const urgent=[...new Set(cues.slice(Math.max(0,start-2),start+26).map(c=>c.en).filter(Boolean))];
- const remaining=[...new Set(cues.map(c=>c.en).filter(en=>en&&!urgent.includes(en)))];
- const missing=lines=>lines.filter(en=>!memory.get(en)?.complete);
- let unavailable=false,persist=Promise.resolve();
- const save=()=>{const rows=[...memory.values()];persist=persist.then(()=>writeTrack(key,rows));};
- async function fallback(lines){
-  // Only the visible window uses network fallback, not thousands of background words.
-  for(const en of lines.slice(0,28)){
-   if(signal?.aborted||activeKey!==key)return;
-   const ru=await translateSentence(en,{signal,background:true});
-   if(signal?.aborted)return;
-   if(ru){storeCueTranslation({en,ru,words:{}});onUpdate();}
+ if(cues[0].baked)return;
+ const start=cues.findIndex(c=>c.end>=getCurrentTime());
+ if(start<0)return;
+ const lines=[...new Set(cues.slice(start,start+21).map(c=>c.en).filter(Boolean))];
+ const targets=new Map();
+ for(const {en} of cues.slice(start,start+11)){
+  for(const word of en.toLowerCase().replace(/[’‘]/g,"'").match(/[a-z]+(?:'[a-z]+)*/g)||[]){
+   if(memory.get(en)?.words?.[word])continue;
+   const local=cachedWord(word,en)||lookupLocalWord(word);
+   if(local){storeCueTranslation({en,words:{[word]:local}});continue;}
+   if(!targets.has(word))targets.set(word,new Set());
+   targets.get(word).add(en);
   }
  }
- async function batch(lines,priority){
-  const wanted=missing(lines);if(!wanted.length||signal?.aborted||activeKey!==key)return;
-  if(unavailable){if(priority==='urgent')await fallback(wanted);return;}
-  try{
-   for(const en of wanted){
-    if(signal?.aborted||activeKey!==key)return;
-    const current=memory.get(en),ru=current?.ru||await googleTranslate(en,signal);
-    if(signal?.aborted||activeKey!==key)return;
-    storeCueTranslation({en,ru,words:{}});onUpdate();
-    const words={...current?.words};
-    for(const word of [...new Set((en.toLowerCase().replace(/[’‘]/g,"'").match(/[a-z]+(?:'[a-z]+)*/g)||[]))]){
-     if(signal?.aborted||activeKey!==key)return;
-     if(!words[word])words[word]=await googleTranslate(word,signal);
-     if(signal?.aborted||activeKey!==key)return;
-     storeCueTranslation({en,ru,words:{[word]:words[word]}});onUpdate();
-    }
-    storeCueTranslation({en,ru,words,complete:true});
-   }
-   onUpdate();save();
-  }catch{
-   if(signal?.aborted)return;
-   unavailable=true;
-   if(priority==='urgent'){await fallback(wanted);if(!signal?.aborted)save();}
+ onUpdate();
+ // Only feed two jobs per lane. A seek replaces the window without a backlog.
+ async function sentences(){
+  while(!stale()&&lines.length){
+   const en=lines.shift();
+   if(memory.get(en)?.ru)continue;
+   const ru=await translateSentence(en,{signal,background:en!==cues[start].en});
+   if(!stale()&&ru){storeCueTranslation({en,ru});onUpdate();}
   }
  }
- let next=0;
- const chunks=[];for(let i=0;i<remaining.length;i+=50)chunks.push(remaining.slice(i,i+50));
- const background=async()=>{while(next<chunks.length&&!signal?.aborted&&!unavailable)await batch(chunks[next++],'background');};
- await Promise.allSettled([batch(urgent,'urgent'),...Array.from({length:3},background)]);
- await persist;
+ const words=targets.entries();
+ async function dictionary(){
+  while(!stale()){
+   const job=words.next();
+   if(job.done)return;
+   const [word,owners]=job.value;
+   const ru=await translateWord(word,{signal,background:true});
+   if(stale()||!ru)continue;
+   for(const en of owners)storeCueTranslation({en,words:{[word]:ru}});
+   onUpdate();
+  }
+ }
+ await Promise.all([sentences(),sentences(),dictionary(),dictionary()]);
 }
