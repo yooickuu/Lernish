@@ -1,6 +1,6 @@
 import { translateWord, cachedWord } from '../services/dictionary.js';
 import { cueTranslation, prepareCueTranslations, storeCueTranslation } from '../services/cue-translations.js';
-import { saveWord, canWatch } from '../services/account.js';
+import { saveWord, canWatch, recordViewing } from '../services/account.js';
 import { SelectMenu } from "../ui/select-menu.js";
 import { formatPlaybackTime } from "../services/format.js";
 import { loadSeason } from "../services/tmdb.js";
@@ -174,7 +174,7 @@ export class LernishPlayer {
       this.syncSubtitleAt(this.video.currentTime);
     });
 
-    this.video.addEventListener("waiting", () => {
+    const watchStall=()=>{
       if (!this.video.getAttribute("src") && !this.hls) return;
       this.showStatus("Loading...");
       if(this.bufferTimer)return;
@@ -189,10 +189,15 @@ export class LernishPlayer {
       if (!this.video.paused) this.bufferTimer = setTimeout(() => {
         if(token === this.streamToken && !this.video.paused) this.failSource("Unable to resume playback. Please try again.");
       }, 35000);
-    });
+    };
+    this.video.addEventListener("waiting",watchStall);
 
     this.video.addEventListener("playing", () => {
       if(this.video.paused||this.video.readyState<2)return;
+      if(this.recordedMovie!==this.playingMovie){
+        this.recordedMovie=this.playingMovie;
+        recordViewing(this.playingMovie);
+      }
       this.syncSubtitleAt(this.video.currentTime);
       clearTimeout(this.bufferTimer); this.bufferTimer=null;
       clearTimeout(this.stallRecoveryTimer);
@@ -203,6 +208,8 @@ export class LernishPlayer {
 
     this.video.addEventListener("canplay", () => {
       if(this.video.readyState<3)return;
+      clearTimeout(this.bufferTimer);this.bufferTimer=null;
+      clearTimeout(this.stallRecoveryTimer);
       this.restoreRecoveryTime();
       clearTimeout(this.startTimer);
       this.startDeadline=0;
@@ -226,6 +233,10 @@ export class LernishPlayer {
     });
 
     this.video.addEventListener("seeking", () => {
+      // Old recovery callbacks must not restart a previous seek or fail the new source.
+      clearTimeout(this.bufferTimer);this.bufferTimer=null;
+      clearTimeout(this.stallRecoveryTimer);
+      this.recoveryTime=0;
       this.lastValidTime=this.video.currentTime;
       // Keep the current request alive on buffered seeks.
       const {buffered,currentTime}=this.video;
@@ -234,8 +245,11 @@ export class LernishPlayer {
         if(buffered.start(i)<=currentTime && currentTime<buffered.end(i)){ready=true;break;}
       }
       if(!ready&&this.hls?.levels.length){
-        this.hls.stopLoad();
-        this.hls.startLoad(currentTime);
+        const hls=this.hls;
+        hls.stopLoad();
+        if(this.hls!==hls)return;
+        hls.startLoad(currentTime);
+        if(!this.video.paused&&this.video.readyState<3)watchStall();
       }
       this.syncSubtitleAt(this.video.currentTime);
     });
@@ -392,7 +406,15 @@ export class LernishPlayer {
     const signal=this.loadController.signal;
     this.showStatus('Loading...');
     while(this.providerIndex<providers.length){
-      const {provider,sources}=await Promise.race(this.pendingProviders.values());
+      const pending=this.pendingProviders;
+      let result=await Promise.race(pending.values());
+      // Both requests are already running. Prefer the measured leader only on close finishes.
+      const leader=pending.get(providers[0]);
+      if(result.sources.length&&leader&&result.provider!==providers[0]){
+        const preferred=await Promise.race([leader,new Promise(resolve=>setTimeout(resolve,120))]);
+        if(preferred?.sources.length)result=preferred;
+      }
+      const {provider,sources}=result;
       if(token!==this.openToken||signal.aborted)return;
       this.pendingProviders.delete(provider);
       this.providerIndex++;
@@ -494,8 +516,8 @@ export class LernishPlayer {
         abrEwmaDefaultEstimate: 350000,
         startFragPrefetch: true,
         startPosition: startTime,
-        maxBufferLength: 12,
-        maxMaxBufferLength: 24,
+        maxBufferLength: 25,
+        maxMaxBufferLength: 45,
         maxBufferSize: 80 * 1000 * 1000,
         backBufferLength: 15,
         capLevelToPlayerSize: true,

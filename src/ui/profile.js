@@ -12,9 +12,21 @@ export function initProfile(openMovie){
  const notice=el('p',null,'profile-message');notice.setAttribute('role','status');
  const button=(text,action,cls='btn-surface')=>{const b=el('button',text,cls);b.type='button';b.onclick=action;return b};
  const run=async(fn,success='')=>{busy++;notice.textContent='';try{await fn();notice.textContent=success}catch(e){notice.textContent=({'auth/invalid-credential':'Incorrect email or password.','auth/email-already-in-use':'This email is already registered.','auth/weak-password':'Your password must contain at least 6 characters.','auth/too-many-requests':'Too many attempts. Please try again later.'})[e.code]||e.message||'Unable to complete the action.'}finally{busy--}};
+ let rendered=[],lastAvatar;
+ const preview=()=>!account.ready&&!account.user?account.preview:null;
  function cleanup(){++adminVersion;page.querySelector('.admin-host')?.cleanup?.()}
- function route(){const active=location.hash==='#profile';page.classList.toggle('hidden',!active);document.body.classList.toggle('profile-active',active);if(active){if(!account.user){auth();return}render()}else cleanup()}
- function show(){if(!account.user){auth();return}tab='favorites';location.hash='profile';route();window.scrollTo(0,0)}
+ function route(){
+  const active=location.hash==='#profile';
+  page.classList.toggle('hidden',!active);
+  document.body.classList.toggle('profile-active',active);
+  if(!active){cleanup();rendered=[];return;}
+  if(!account.user&&!preview()){auth();return;}
+  render();
+ }
+ function show(){
+  if(!account.user&&!preview()){auth();return;}
+  tab='favorites';location.hash='profile';route();window.scrollTo(0,0);
+ }
  function auth(nextMode='login'){
   mode=nextMode;dialog.replaceChildren();dialog.append(button('Close',dismissDialog,'auth-close profile-link'));
   const tabs=el('nav',null,'auth-tabs');for(const [key,label] of [['login','Sign in'],['register','Sign Up']]){const b=button(label,()=>auth(key));b.classList.toggle('active',mode===key);b.setAttribute('aria-pressed',String(mode===key));tabs.append(b)}dialog.append(tabs);
@@ -57,18 +69,36 @@ export function initProfile(openMovie){
   dialog.append(preview,avatarActions,form,feedback);if(!dialog.open)dialog.showModal();
  }
  function render(){
-  if(page.classList.contains('hidden')||!account.user)return;cleanup();page.replaceChildren();
-  const hero=el('header',null,'profile-hero'),identity=el('div',null,'profile-identity'),avatar=el('div',null,'profile-avatar');avatar.append(avatarImage(account.avatar));
-  const details=el('div',null,'profile-details'),top=el('div',null,'profile-name-row');top.append(el('h1',account.user.displayName||account.user.email.split('@')[0]));top.append(button('Settings',settings,'btn-surface profile-settings-button'));details.append(top,el('p',account.user.email,'profile-note'));
+  if(page.classList.contains('hidden'))return;
+  const user=account.user||preview();
+  if(!user)return;
+  if(tab==='admin'&&!account.admin)tab='favorites';
+  const photo=account.avatar||preview()?.avatar||'';
+  const label=type=>account.admin?'Administrator':remaining(preview()?.access?.[type+'Until']||accessUntil(type));
+  const movies=label('movie'),series=label('tv');
+  const available=account.libraryReady||account.libraryCached;
+  const next=[user.uid,user.displayName,user.email,user.emailVerified,Boolean(account.user),photo,
+   account.admin,movies,series,account.error,available,tab,wordFilter,practice,account[tab]];
+  if(next.every((value,i)=>value===rendered[i]))return;
+  rendered=next;
+  cleanup();page.replaceChildren();
+  const hero=el('header',null,'profile-hero'),identity=el('div',null,'profile-identity'),avatar=el('div',null,'profile-avatar');avatar.append(avatarImage(photo));
+  const details=el('div',null,'profile-details'),top=el('div',null,'profile-name-row');top.append(el('h1',user.displayName||user.email?.split('@')[0]||'Profile'));top.append(button('Settings',settings,'btn-surface profile-settings-button'));details.append(top,el('p',user.email,'profile-note'));
   const avatarColumn=el('div',null,'avatar-column');avatarColumn.append(avatar,button('Sign out',()=>run(async()=>{await signOut();location.hash='home';route()}),'profile-link profile-logout'));
-  const access=el('div',null,'profile-access-summary');access.append(el('span',`Movies: ${account.admin?'Administrator':remaining(accessUntil('movie'))}`),el('span',`Series: ${account.admin?'Administrator':remaining(accessUntil('tv'))}`));details.append(access);
+  const access=el('div',null,'profile-access-summary');access.append(el('span',`Movies: ${movies}`),el('span',`Series: ${series}`));details.append(access);
   identity.append(avatarColumn,details);hero.append(identity);page.append(hero,notice);
+  // During Auth restoration only render the existing identity preview, never private lists or admin actions.
+  if(!account.user){
+   top.querySelector('button')?.remove();
+   avatarColumn.querySelector('button')?.remove();
+   return;
+  }
   if(!account.user.emailVerified){const verify=el('div',null,'verify-banner');verify.append(el('span','Verify your email to watch videos.'),button('Send email',()=>run(verifyEmail,'Email sent.')),button('I have verified',()=>run(refreshAccount)));page.append(verify)}
   if(account.error)page.append(el('p',account.error,'profile-message'));
   const layout=el('div',null,'profile-layout'),nav=el('nav',null,'profile-nav'),content=el('section',null,'profile-content');nav.setAttribute('aria-label','Profile sections');
   for(const [key,label] of [['favorites','Favourites'],['words','Words'],...(account.admin?[['admin','Admin panel']]:[])]){const b=button(label,()=>{tab=key;render()});b.classList.toggle('active',tab===key);b.setAttribute('aria-current',tab===key?'page':'false');nav.append(b)}
   layout.append(nav,content);page.append(layout);
-  if(tab!=='admin'&&!account.libraryReady){content.append(el('p','Loading your library…','profile-note'));return;}
+  if(tab!=='admin'&&!available)return;
   if(tab==='admin'&&account.admin){const host=el('div',null,'admin-host');content.append(host);const version=adminVersion;import('./admin.js').then(async({mountAdmin})=>{if(version===adminVersion&&host.isConnected)await mountAdmin(host)}).catch(()=>{host.textContent='Unable to load the admin panel.'});return}
   if(tab==='words'){renderWords(content);return}
   content.append(el('h2','Favourites'));const grid=el('div',null,'favorites-grid');
@@ -81,10 +111,24 @@ export function initProfile(openMovie){
   for(const word of words){const row=el('article',null,'study-word'),pair=el('div',null,'study-pair');pair.append(el('strong',word.word));const translation=button(practice?'Show translation':word.translation||'Translation unavailable',()=>{translation.textContent=word.translation||'Translation unavailable'},'word-translation');pair.append(translation);row.append(pair);if(word.sentence)row.append(el('p',word.sentence,'word-example'));const actions=el('div',null,'word-actions');const learned=button(word.learned?'Review':'Learned',()=>run(()=>changeWord(word.key)));const remove=button('',()=>run(()=>changeWord(word.key,true)),'word-trash profile-link danger');remove.innerHTML=trash;remove.setAttribute('aria-label',`Remove word ${word.word}`);actions.append(learned,remove);row.append(actions);wordList.append(row)}
   if(!words.length)content.append(el('p','Save words from subtitles or select another tab.','profile-note'));
  }
- const sync=()=>{const b=document.getElementById('profile-btn');b.replaceChildren(avatarImage(account.avatar||(!account.ready?account.preview?.avatar:'')));if(account.user&&dialog.open&&['login','register'].includes(mode)&&!busy){dialog.close();show()}if(!account.user&&location.hash==='#profile'){location.hash='home';route()}render()};
+ const sync=()=>{
+  const button=document.getElementById('profile-btn');
+  const photo=account.avatar||preview()?.avatar||'';
+  if(lastAvatar!==photo){button.replaceChildren(avatarImage(photo));lastAvatar=photo;}
+  const title=account.user?.displayName||preview()?.displayName||'Profile';
+  if(button.title!==title)button.title=title;
+  if(account.user&&dialog.open&&['login','register'].includes(mode)&&!busy){dialog.close();show();}
+  if(!account.user&&!preview()&&location.hash==='#profile'){
+   location.hash='home';route();page.replaceChildren();return;
+  }
+  render();
+ };
  window.addEventListener('lernish-account',sync);window.addEventListener('hashchange',route);
  window.addEventListener('lernish-auth-required',()=>auth('register'));
  window.addEventListener('lernish-access-required',()=>{if(!account.user){auth('register');return}mode='access';dialog.replaceChildren(button('Close',dismissDialog,'auth-close profile-link'),el('h2','Viewing access required'),el('p','Contact the administrator to request access to movies or series.'));const contact=el('a','Contact on WhatsApp','btn-watch');contact.href='https://wa.me/77029611669';contact.target='_blank';contact.rel='noopener noreferrer';dialog.append(contact,button('My profile',()=>{dialog.close();show()}));if(!dialog.open)dialog.showModal()});
- const profileButton=document.getElementById('profile-btn');if(account.preview&&!account.ready){profileButton.replaceChildren(avatarImage(account.preview.avatar));profileButton.title=account.preview.displayName||'Profile';}
- document.getElementById('profile-btn').onclick=show;window.addEventListener('lernish-open-profile',show);requestAnimationFrame(()=>initAccount().then(()=>{sync();route()}));return {show};
+ document.getElementById('profile-btn').onclick=show;
+ window.addEventListener('lernish-open-profile',show);
+ if(preview()){sync();if(location.hash==='#profile')route();}
+ requestAnimationFrame(()=>initAccount().then(()=>{sync();route()}));
+ return {show};
 }

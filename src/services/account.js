@@ -1,12 +1,74 @@
 import { FIREBASE_CONFIG, REQUIRE_ACCESS } from '../firebase-config.js';
-export const account={user:null,admin:false,access:{},favorites:[],words:[],avatar:'',error:'',ready:false,libraryReady:false,verified:false,preview:null};
+export const account={user:null,admin:false,access:{},favorites:[],words:[],history:[],avatar:'',libraryCached:false,error:'',ready:false,libraryReady:false,verified:false,preview:null};
 let sdk,auth,db,ready,unsubscribe,revision=0;
+// Cached data is presentation only. Permissions always come from Firebase.
+const profiles=new Map(), histories=new Map();
 const SESSION_CACHE='lernish:session-preview:v1';
-function savePreview(){try{
- if(account.verified&&account.user){account.preview={uid:account.user.uid,email:account.user.email,displayName:account.user.displayName,avatar:account.avatar,access:{movieUntil:accessUntil('movie'),tvUntil:accessUntil('tv')},until:Date.now()+86400000};localStorage.setItem(SESSION_CACHE,JSON.stringify(account.preview));}
- else if(account.ready&&!account.user){account.preview=null;localStorage.removeItem(SESSION_CACHE);}
-}catch{}}
-try{const value=JSON.parse(localStorage.getItem(SESSION_CACHE)||'null');if(value?.until>Date.now())account.preview=value;}catch{}
+const profileKey=uid=>'lernish:profile:v2:'+uid;
+const historyKey=uid=>'lernish:history:v1:'+uid;
+const readLocal=key=>{try{return JSON.parse(localStorage.getItem(key));}catch{return null;}};
+const writeLocal=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{/* Storage may be disabled. */}};
+function cachedProfile(uid){
+ if(!uid)return null;
+ const value=profiles.get(uid)||readLocal(profileKey(uid));
+ if(value?.uid!==uid||!(value.until>Date.now()))return null;
+ profiles.set(uid,value);
+ return value;
+}
+let session=readLocal(SESSION_CACHE);
+if(session?.uid&&session.until>Date.now()){
+ const cached=cachedProfile(session.uid);
+ account.preview=cached||(session.email?session:null);
+}
+function savePreview(){
+ const user=account.user;
+ if(!user){
+  if(account.ready){
+   account.preview=null;session=null;
+   try{localStorage.removeItem(SESSION_CACHE);}catch{}
+  }
+  return;
+ }
+ const uid=user.uid,previous=profiles.get(uid);
+ if(!account.verified&&!account.libraryReady)return;
+ const access=account.verified?{movieUntil:accessUntil('movie'),tvUntil:accessUntil('tv')}:(!account.ready?account.preview?.access:null);
+ const snapshot={uid,email:user.email,displayName:user.displayName,avatar:account.avatar,access,
+  favorites:account.favorites,words:account.words,hasLibrary:account.libraryReady||account.libraryCached,
+  until:Date.now()+86400000};
+ account.preview=snapshot;
+ if(previous&&session?.uid===uid&&previous.until>Date.now()+43200000&&previous.email===snapshot.email&&
+    previous.displayName===snapshot.displayName&&previous.avatar===snapshot.avatar&&
+    previous.hasLibrary===snapshot.hasLibrary&&previous.words===snapshot.words&&previous.favorites===snapshot.favorites&&
+    previous.access?.movieUntil===access?.movieUntil&&previous.access?.tvUntil===access?.tvUntil)return;
+ profiles.set(uid,snapshot);
+ session={uid,until:snapshot.until};
+ writeLocal(SESSION_CACHE,session);
+ writeLocal(profileKey(uid),snapshot);
+}
+function restoreProfile(user){
+ const uid=user?.uid;
+ const cached=cachedProfile(uid);
+ const preview=cached||(uid&&account.preview?.uid===uid?account.preview:null);
+ account.preview=preview;
+ account.avatar=preview?.avatar||'';
+ account.libraryCached=Boolean(cached?.hasLibrary&&Array.isArray(cached.favorites)&&Array.isArray(cached.words));
+ account.favorites=account.libraryCached?cached.favorites:[];
+ account.words=account.libraryCached?cached.words:[];
+ const history=uid&&(histories.get(uid)||readLocal(historyKey(uid)));
+ account.history=Array.isArray(history)?history.filter(row=>row?.key).slice(0,50):[];
+ if(uid)histories.set(uid,account.history);
+}
+export function recordViewing(movie){
+ const uid=account.user?.uid;
+ if(!uid||!movie||!canWatch(movie.type))return;
+ const {type='movie',tmdbId,season=0,episode=0}=movie;
+ const key=[type,tmdbId,season,episode].join(':');
+ if(account.history[0]?.key===key&&Date.now()-account.history[0].at<60000)return;
+ const entry={key,type,tmdbId,season,episode,at:Date.now()};
+ account.history=[entry,...account.history.filter(row=>row.key!==key)].slice(0,50);
+ histories.set(uid,account.history);
+ writeLocal(historyKey(uid),account.history);
+}
 const emit=()=>{savePreview();globalThis.dispatchEvent?.(new Event('lernish-account'));};
 function guestRead(){try{const v=JSON.parse(localStorage.getItem('lernish:guest-library')||'{}');account.favorites=v.favorites||[];account.words=v.words||[];}catch{account.favorites=[];account.words=[];}}
 function guestWrite(){localStorage.setItem('lernish:guest-library',JSON.stringify({favorites:account.favorites,words:account.words}));}
@@ -18,25 +80,55 @@ export function initAccount() {
   const [app,a,f]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
   sdk={...a,...f};const instance=app.initializeApp(FIREBASE_CONFIG);auth=a.getAuth(instance);db=f.getFirestore(instance);
   await new Promise((resolve,reject)=>a.onAuthStateChanged(auth,async user=>{
-   const version=++revision;unsubscribe?.();account.user=user;account.avatar=user&&account.preview?.uid===user.uid?account.preview.avatar||'':'';account.admin=false;account.access={};account.error='';account.favorites=[];account.words=[];account.ready=false;account.verified=false;account.libraryReady=!user;emit();
+   const version=++revision;
+   unsubscribe?.();
+   unsubscribe=null;
+   Object.assign(account,{user,admin:false,access:{},error:'',ready:false,verified:false,libraryReady:!user});
+   restoreProfile(user);
    if(user){
+    emit();
     // This metadata write is not a prerequisite for reading the account or playing media.
     syncUserIdentity(user).catch(()=>{if(version===revision){account.error='Unable to sync your profile';emit()}});
-    const library=Promise.all([f.getDocs(f.collection(db,'users',user.uid,'favorites')),f.getDocs(f.collection(db,'users',user.uid,'words')),f.getDoc(f.doc(db,'users',user.uid,'profile','main'))]);
+    // Start both groups in the same turn. Slow library reads never gate access.
+    const initial={words:account.words,favorites:account.favorites,avatar:account.avatar};
+    const library=Promise.all([
+     f.getDocs(f.collection(db,'users',user.uid,'favorites')),
+     f.getDocs(f.collection(db,'users',user.uid,'words')),
+     f.getDoc(f.doc(db,'users',user.uid,'profile','main'))
+    ]);
     library.then(([favorites,words,profile])=>{
      if(version!==revision)return;
-     account.favorites=favorites.docs.map(d=>d.data());account.words=words.docs.map(d=>d.data());account.avatar=profile.data()?.avatar||'';account.libraryReady=true;emit();
+     for(const [name,documents] of [['favorites',favorites],['words',words]]){
+      const rows=documents.docs.map(d=>d.data());
+      if(account[name]===initial[name]&&JSON.stringify(rows)!==JSON.stringify(initial[name]))account[name]=rows;
+     }
+     if(account.avatar===initial.avatar)account.avatar=profile.data()?.avatar||'';
+     account.libraryReady=true;
+     emit();
     }).catch(()=>{if(version===revision){account.libraryReady=true;account.error='Unable to load your library';emit()}});
     try{
-     const [role,access]=await Promise.all([f.getDocFromServer(f.doc(db,'admins',user.email.toLowerCase())),f.getDocFromServer(f.doc(db,'access',user.uid))]);
+     const [role,access]=await Promise.all([
+      f.getDocFromServer(f.doc(db,'admins',user.email.toLowerCase())),
+      f.getDocFromServer(f.doc(db,'access',user.uid))
+     ]);
      if(version!==revision)return;
      account.admin=user.emailVerified&&role.exists()&&role.data().enabled===true;account.access=access.data()||{};account.verified=true;
      const deny=()=>{if(version!==revision)return;account.access={};account.admin=false;account.verified=false;account.error='Unable to verify access';emit();};
-     const accessListener=f.onSnapshot(f.doc(db,'access',user.uid),{includeMetadataChanges:true},snapshot=>{if(version!==revision||snapshot.metadata.fromCache)return;account.access=snapshot.data()||{};emit()},deny);
-     const roleListener=f.onSnapshot(f.doc(db,'admins',user.email.toLowerCase()),{includeMetadataChanges:true},snapshot=>{if(version!==revision||snapshot.metadata.fromCache)return;account.admin=user.emailVerified&&snapshot.exists()&&snapshot.data().enabled===true;emit()},deny);
+     const accessListener=f.onSnapshot(f.doc(db,'access',user.uid),{includeMetadataChanges:true},snapshot=>{
+      if(version!==revision||snapshot.metadata.fromCache)return;
+      const next=snapshot.data()||{};
+      if(['movieUntil','tvUntil'].every(k=>account.access[k]?.toMillis?.()===next[k]?.toMillis?.()))return;
+      account.access=next;emit();
+     },deny);
+     const roleListener=f.onSnapshot(f.doc(db,'admins',user.email.toLowerCase()),{includeMetadataChanges:true},snapshot=>{
+      if(version!==revision||snapshot.metadata.fromCache)return;
+      const next=user.emailVerified&&snapshot.exists()&&snapshot.data().enabled===true;
+      if(next===account.admin)return;
+      account.admin=next;emit();
+     },deny);
      unsubscribe=()=>{accessListener();roleListener();};
 
-    }catch{account.error='Unable to verify access. Try again.';}
+    }catch{if(version!==revision)return;account.error='Unable to verify access. Try again.';}
    }else guestRead();
    if(version!==revision)return;account.ready=true;emit();resolve();
   },reject));
