@@ -294,6 +294,7 @@ async function openMovieIsland(movie) {
 
   clearTimeout(state.streamWarmTimer);
   warmMovie(movie);
+  if(account.user && canWatch(movie.type))player.prepare(movie);
   const enriched = await fetchMovieDetails(movie);
   if (state.selectedMovie && state.selectedMovie.id === movie.id) {
     state.selectedMovie = enriched;

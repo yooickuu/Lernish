@@ -17,6 +17,7 @@ const LOCAL_DICT = {
   me: "мне / меня", him: "его / ему", her: "её / ей", us: "нас / нам", them: "их / им",
   my: "мой", your: "твой / ваш", his: "его", our: "наш", their: "их",
   this: "это", that: "то / что", these: "эти", those: "те",
+  "stick-up": "вооружённое ограбление", "stickup": "вооружённое ограбление",
   the: "определённый артикль", a: "неопределённый артикль", an: "неопределённый артикль",
   and: "и", or: "или", but: "но", if: "если", because: "потому что", when: "когда",
   where: "где / куда", why: "почему", how: "как", who: "кто", what: "что / какой",
@@ -198,13 +199,20 @@ function getWordCandidates(rawWord) {
 /**
  * Мгновенный поиск в локальном словаре (0 мс).
  */
-export function lookupLocalWord(rawWord) {
+// One tokenization rule for display, prefetch and contextual selection.
+export const wordPattern = /[a-z]+(?:['’‘‐‑-][a-z]+)*/gi;
+export const wordKey = word => word.toLowerCase().replace(/[’‘]/g,"'").replace(/[‐‑]/g,'-');
+
+const ambiguous=new Set('bank light right left run set get take turn like fine watch play mean back fair kind stick can book work hard way look just still well matter'.split(' '));
+export function lookupLocalWord(rawWord,{contextual=false}={}) {
   const candidates = getWordCandidates(rawWord);
+  if(contextual&&candidates.some(c=>ambiguous.has(c)))return null;
   for (const candidate of candidates) {
-    if (LOCAL_DICT[candidate]) {
+    if (Object.hasOwn(LOCAL_DICT,candidate)) {
       return LOCAL_DICT[candidate];
     }
   }
+  if(contextual)return null;
   const cached=apiCache.get(String(rawWord).toLowerCase())||readCache(`word:v3:${String(rawWord).toLowerCase()}`);return validTranslation(cached,String(rawWord))?cached:null;
 }
 
@@ -226,10 +234,11 @@ function drainWords(){
  }
 }
 export function translateWord(rawWord,{sentence='',signal,background=false}={}){
- const word=String(rawWord).toLowerCase().replace(/[’‘]/g,"'").replace(/^[^a-z']+|[^a-z']+$/g,'');
+ const word=wordKey(String(rawWord)).replace(/^[^a-z']+|[^a-z']+$/g,'');
  if(!word||signal?.aborted)return Promise.resolve('');
  const hit=cachedWord(word,sentence);if(hit)return Promise.resolve(hit);
- if(!sentence&&lookupLocalWord(word))return Promise.resolve(lookupLocalWord(word));
+ const local=lookupLocalWord(word,{contextual:Boolean(sentence)});
+ if(local)return Promise.resolve(local);
  const key=contextKey(word,sentence);
  let job=pendingWords.get(key);
  if(!job||job.controller.signal.aborted){
@@ -249,10 +258,9 @@ async function translateRemote(word,sentence,signal){
  if(sentence){
   // Mark the target inside the complete scene line; never treat a whole translated
   // sentence as a word translation when the provider removes the delimiters.
-  const words=sentence.match(/[a-z]+(?:['’][a-z]+)?/gi)||[];
-  const target=words.find(w=>w.toLowerCase().replace(/’/g,"'")===word);
-  if(target)try{
-   const at=sentence.toLowerCase().indexOf(target.toLowerCase());
+  const match=Array.from(sentence.matchAll(wordPattern)).find(m=>wordKey(m[0])===word);
+  if(match)try{
+   const at=match.index,target=match[0];
    const marked=sentence.slice(0,at)+'⟦'+target+'⟧'+sentence.slice(at+target.length);
    const r=await fetchTimed(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&dt=bd&q=${encodeURIComponent(marked)}`,{signal},3000);
    const text=(JSON.parse(r.body)?.[0]||[]).map(x=>x?.[0]||'').join('');

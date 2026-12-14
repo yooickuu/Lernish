@@ -1,5 +1,6 @@
+import { readCache } from './cache.js';
 import {translateSentence} from './subtitles.js';
-import {cachedWord, lookupLocalWord, translateWord} from './dictionary.js';
+import {wordPattern, wordKey, cachedWord, lookupLocalWord, translateWord} from './dictionary.js';
 // One active track in memory; durable packs are isolated by media ID and cue hash.
 const memory=new Map(),hashes=new WeakMap();
 let activeKey='',database,persistTimer;
@@ -49,11 +50,20 @@ async function writeTrack(key,rows){
 async function trackIdentity(cues,mediaKey){
  let hash=hashes.get(cues);
  if(!hash){hash=crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(cues.map(c=>[c.start,c.end,c.en])))).then(buffer=>[...new Uint8Array(buffer)].map(b=>b.toString(16).padStart(2,'0')).join(''));hashes.set(cues,hash);}
- return `ai-v2:${mediaKey}:${await hash}`;
+ return `context-v3:${mediaKey}:${await hash}`;
 }
 export const cueTranslation=text=>memory.get(text)||null;
 // Retained API: IndexedDB hydration happens once per complete track below.
-export function hydrateCueTranslations(){}
+export function hydrateCueTranslations(cues){
+ for(const {en} of cues){
+  if(memory.has(en))continue;
+  const saved=readCache('cue:context:v1:'+en);
+  if(saved?.en===en && /[а-яё]/i.test(saved.ru) && saved.words){
+   const words=Object.fromEntries(Object.entries(saved.words).filter(([,ru])=>typeof ru==='string'&&/[а-яё]/i.test(ru)));
+   storeCueTranslation({en,ru:saved.ru,words});
+  }
+ }
+}
 export function storeCueTranslation(row){
  const previous=memory.get(row.en);
  const value={...previous,complete:row.complete??previous?.complete??false,en:row.en,ru:row.t||row.ru||previous?.ru||'',words:{...previous?.words,...(row.w||row.words)}};
@@ -94,14 +104,14 @@ export async function prepareCueTranslations(cues,{signal,mediaKey='unknown',onU
  const start=cues.findIndex(c=>c.end>=getCurrentTime());
  if(start<0)return;
  const lines=[...new Set(cues.slice(start,start+21).map(c=>c.en).filter(Boolean))];
- const targets=new Map();
- for(const {en} of cues.slice(start,start+11)){
-  for(const word of en.toLowerCase().replace(/[’‘]/g,"'").match(/[a-z]+(?:'[a-z]+)*/g)||[]){
+ hydrateCueTranslations(cues.slice(start,start+11));
+ const targets=[];
+ for(const en of lines.slice(0,11)){
+  for(const word of new Set((en.match(wordPattern)||[]).map(wordKey))){
    if(memory.get(en)?.words?.[word])continue;
-   const local=cachedWord(word,en)||lookupLocalWord(word);
-   if(local){storeCueTranslation({en,words:{[word]:local}});continue;}
-   if(!targets.has(word))targets.set(word,new Set());
-   targets.get(word).add(en);
+   const local=cachedWord(word,en)||lookupLocalWord(word,{contextual:true});
+   if(local)storeCueTranslation({en,words:{[word]:local}});
+   else targets.push({word,en});
   }
  }
  onUpdate();
@@ -114,15 +124,15 @@ export async function prepareCueTranslations(cues,{signal,mediaKey='unknown',onU
    if(!stale()&&ru){storeCueTranslation({en,ru});onUpdate();}
   }
  }
- const words=targets.entries();
+ const words=targets.values();
  async function dictionary(){
   while(!stale()){
    const job=words.next();
    if(job.done)return;
-   const [word,owners]=job.value;
-   const ru=await translateWord(word,{signal,background:true});
+   const {word,en}=job.value;
+   const ru=await translateWord(word,{sentence:en,signal,background:true});
    if(stale()||!ru)continue;
-   for(const en of owners)storeCueTranslation({en,words:{[word]:ru}});
+   storeCueTranslation({en,words:{[word]:ru}});
    onUpdate();
   }
  }
