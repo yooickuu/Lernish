@@ -4,11 +4,12 @@ export function estimateShift(samples, cues) {
   const starts = cues.filter((c,i) => c.end-c.start >= .6 &&
     (!i || c.start-cues[i-1].end >= .6) && /[a-z]/i.test(c.en) && !/[♪\[]/.test(c.en))
     .map(c => Math.round(c.start*10))
-    .filter(t => samples.has(t-36) && samples.has(t+36));
+    .filter(t => samples.has(t-86) && samples.has(t+86));
   if (starts.length < 12) return null;
   function best(group) {
     let score = 0, shift = 0;
-    for (let d=-30; d<=30; d++) {
+    const scores=[];
+    for (let d=-80; d<=80; d++) {
       const changes=[];
       for (const t of group) {
         let change=0;
@@ -17,8 +18,11 @@ export function estimateShift(samples, cues) {
       }
       if(changes.length<group.length*.8)continue;
       const mean=changes.reduce((a,b)=>a+b,0)/changes.length;
+      scores.push({d,mean});
       if(mean>score){score=mean;shift=d;}
     }
+    // Reject broad or competing peaks (music, effects and repeated beats).
+    if(scores.some(x=>Math.abs(x.d-shift)>5&&x.mean>score-1))return null;
     return score>=4 ? shift : null;
   }
   const a=best(starts.filter((_,i)=>i%2===0)),b=best(starts.filter((_,i)=>i%2===1));
@@ -28,8 +32,8 @@ export function estimateShift(samples, cues) {
 
 export function monitorDialogue(player,signal) {
   const {video,playingMovie:movie}=player;
-  if(!movie||movie.type==='tv'||![12,8587,420818,872585].includes(Number(movie.tmdbId))||
-      player.subtitleOffset||!video.captureStream||!window.AudioContext)return;
+  const capture=video.captureStream||video.mozCaptureStream;
+  if(!movie||player.manualSync||player.subtitleOffset||!capture||!window.AudioContext)return;
   let context,stream,timer;
   function stop(){
     clearInterval(timer);
@@ -38,7 +42,7 @@ export function monitorDialogue(player,signal) {
     signal.removeEventListener('abort',stop);
   }
   try{
-    stream=video.captureStream();
+    stream=capture.call(video);
     if(!stream.getAudioTracks().length)return stop();
     stream.getVideoTracks().forEach(t=>t.stop());
     context=new AudioContext();
@@ -49,20 +53,29 @@ export function monitorDialogue(player,signal) {
     const bins=new Float32Array(analyser.frequencyBinCount);
     const samples=new Map();
     const step=context.sampleRate/analyser.fftSize;
-    let nextCheck=300;
+    let nextCheck=400,track=null,previousTime=null;
+    const started=performance.now();
     timer=setInterval(()=>{
-      if(player.manualSync||player.subtitleOffset||video.ended||samples.size>=1800||context.state!=='running')return stop();
+      if(player.manualSync||player.subtitleOffset||video.ended||performance.now()-started>300000||context.state!=='running')return stop();
       if(video.seeking||video.paused||video.readyState<3||!player.cues.length)return;
       const t=Math.round(video.currentTime*10);
+      if(track!==player.cues||Math.abs(t-(previousTime??t))>15){
+        samples.clear();
+        nextCheck=400;
+        track=player.cues;
+      }
+      previousTime=t;
       if(samples.has(t))return;
       analyser.getFloatFrequencyData(bins);
       let peak=-100;
       for(let i=Math.ceil(300/step);i<Math.min(bins.length,3400/step);i++)peak=Math.max(peak,bins[i]);
       samples.set(t,peak);
+      if(samples.size>1800){samples.delete(samples.keys().next().value);nextCheck--;}
       if(samples.size<nextCheck)return;
-      nextCheck+=100;
+      nextCheck+=150;
       const shift=estimateShift(samples,player.cues);
       if(shift===null)return;
+      if(player.embeddedTrack && Math.abs(shift)<.7)return stop();
       player.dialogueShift=shift;
       stop();
     },50);

@@ -1,3 +1,4 @@
+import { serverTranslation } from './subtitles.js';
 import { readCache, writeCache, fetchTimed } from "./cache.js";
 import { MYMEMORY_API_URL } from "../config.js";
 
@@ -230,7 +231,14 @@ function drainWords(){
  while(wordActive<2&&wordQueue.length){const job=wordQueue.shift();
   if(job.controller.signal.aborted){job.resolve('');continue;}
   wordActive++;
-  translateRemote(job.word,job.sentence,job.controller.signal).catch(()=>'').then(job.resolve).finally(()=>{wordActive--;drainWords();});
+  translateRemote(job.word,job.sentence,job.controller.signal).catch(()=>'').then(async ru=>{
+    if(ru||job.background||job.controller.signal.aborted)return ru;
+    const result=await serverTranslation(job.word,job.controller.signal);
+    if(!validTranslation(result,job.word))return '';
+    const key=contextKey(job.word,job.sentence);
+    apiCache.set(key,result);writeCache(key,result,30*86400000);
+    return result;
+  }).then(job.resolve).finally(()=>{wordActive--;drainWords();});
  }
 }
 export function translateWord(rawWord,{sentence='',signal,background=false}={}){
@@ -242,9 +250,13 @@ export function translateWord(rawWord,{sentence='',signal,background=false}={}){
  const key=contextKey(word,sentence);
  let job=pendingWords.get(key);
  if(!job||job.controller.signal.aborted){
-  job={word,sentence,controller:new AbortController(),users:new Set()};
+  job={word,sentence,background,controller:new AbortController(),users:new Set()};
   job.promise=new Promise(resolve=>job.resolve=resolve).finally(()=>{if(pendingWords.get(key)===job)pendingWords.delete(key);});
   pendingWords.set(key,job);if(background)wordQueue.push(job);else wordQueue.unshift(job);
+ }else if(!background){
+  job.background=false;
+  const i=wordQueue.indexOf(job);
+  if(i>0){wordQueue.splice(i,1);wordQueue.unshift(job);}
  }
  return new Promise(resolve=>{
   const user={};job.users.add(user);let done=false;

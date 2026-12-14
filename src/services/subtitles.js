@@ -1,5 +1,5 @@
 import { loadBakedSubtitles } from './baked-subtitles.js';
-import { authHeaders } from './account.js';
+import { account, authHeaders } from './account.js';
 import { readCache, writeCache, fetchTimed } from "./cache.js";
 import { resolveImdb } from "./tmdb.js";
 import { MEDIA_PROXY_URL as PROXY_WORKER_URL, MYMEMORY_API_URL } from "../config.js";
@@ -191,11 +191,12 @@ export async function loadStreamSubtitles(tracks,{signal,runtime=0}={}) {
   return [];
 }
 export function cleanTranslationInput(sentence) {
-  return cleanSubtitleLine(sentence)
+  const text=cleanSubtitleLine(sentence);
+  return text
     .replace(/\[[^\]]*\]/g,' ')
     .replace(/\((?:sighs?|music|laughs?|laughing|gasps?|panting|screaming|whispers?|chuckles?|inaudible|sobbing|crying)[^)]*\)/gi,' ')
     .replace(/(?:^|\s)[A-Z][A-Z .'-]{1,30}:\s*/g,' ')
-    .replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/\s+/g,' ').trim();
+    .replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/\s+/g,' ').trim() || text;
 }
 export function cachedSentence(sentence) {
   const key=cleanTranslationInput(sentence);
@@ -243,9 +244,52 @@ export function preTranslateCues(cues,index,signal){
     translateSentence(cue.en,{background:true,signal}).then(text=>{if(text&&!signal?.aborted)cue.ru=text;});
   }
 }
+const serverPending=new Map();
+export async function serverTranslation(text,signal){
+  if(!account.user||!PROXY_WORKER_URL||signal?.aborted)return '';
+  if(serverPending.has(text))return serverPending.get(text);
+  const task=(async()=>{
+    const headers=await authHeaders();
+    if(!headers.Authorization||signal?.aborted)return '';
+    const res=await fetchTimed(PROXY_WORKER_URL.replace(/\/$/,'')+'/api/translations',{
+      method:'POST',headers:{...headers,'Content-Type':'application/json'},
+      body:JSON.stringify({lines:[text],priority:'urgent'})
+    },5500);
+    const row=JSON.parse(res.body)?.lines?.[0];
+    const ru=row?.ru||row?.t;
+    return row?.en===text&&/[а-яё]/i.test(ru)?ru:'';
+  })().catch(()=>'').finally(()=>serverPending.delete(text));
+  serverPending.set(text,task);
+  return task;
+}
+
+function rememberSentence(key,ru){
+  sentenceCache.set(key,ru);
+  writeCache('sentence:v4:'+key,ru,30*86400000);
+  return ru;
+}
+
+// Number every line. If the translator merges, skips or reorders them, discard
+// the batch instead of pairing a sentence with its neighbour.
+export async function prefetchSentences(lines,signal){
+  const keys=[...new Set(lines.map(cleanTranslationInput))].filter(k=>k&&!pendingSentences.has(k)&&!cachedSentence(k));
+  if(keys.length<3||signal?.aborted)return;
+  const query=keys.map((key,i)=>'['+(i+1)+'] '+key).join('\n');
+  try{
+    const res=await fetchTimed('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q='+encodeURIComponent(query),{signal},3200);
+    const text=JSON.parse(res.body)[0].map(x=>x?.[0]||'').join('').trim();
+    const rows=text.split(/\r?\n/).map(line=>line.trim().match(/^\[(\d+)\]\s*(.+)$/));
+    if(rows.length!==keys.length||rows.some((m,i)=>!m||Number(m[1])!==i+1))return;
+    rows.forEach((m,i)=>{
+      if(/[а-яё]/i.test(m[2])&&!sentenceCache.has(keys[i]))rememberSentence(keys[i],m[2]);
+    });
+  }catch{/* Individual requests still handle each missing line. */}
+}
+
 async function translateSentenceOnce(sentence,signal) {
   const clean = (sentence || "").trim();
   if (!clean) return "";
+  if (/^(?:this is )?a stick[- ]?up[!.]*$/i.test(clean))return rememberSentence(clean,'Это ограбление!');
   if (sentenceCache.has(clean)) return sentenceCache.get(clean);
   const stored = readCache(`sentence:v4:${clean}`);
   if(stored) return stored;
@@ -268,10 +312,11 @@ async function translateSentenceOnce(sentence,signal) {
     const data = JSON.parse(res.body);
     const text = data?.responseData?.translatedText?.trim() || "";
     if (data.responseStatus===200 && text && /[а-яё]/i.test(text) && !/MYMEMORY|QUOTA|LIMIT EXCEEDED/i.test(text) && text.toLowerCase()!==clean.toLowerCase()) { sentenceCache.set(clean, text); writeCache(`sentence:v4:${clean}`,text,30*86400000); }
-    return sentenceCache.get(clean)||"";
-  } catch {
-    return "";
-  }
+    if(sentenceCache.has(clean))return sentenceCache.get(clean);
+  } catch {}
+  if(signal?.aborted)return '';
+  const fallback=await serverTranslation(clean,signal);
+  return fallback?rememberSentence(clean,fallback):'';
 }
 
 export async function loadSubtitlesForMovie(movie,options={}){

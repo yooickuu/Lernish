@@ -1,5 +1,5 @@
 import { readCache } from './cache.js';
-import {translateSentence} from './subtitles.js';
+import {translateSentence,prefetchSentences,cachedSentence} from './subtitles.js';
 import {wordPattern, wordKey, cachedWord, lookupLocalWord, translateWord} from './dictionary.js';
 // One active track in memory; durable packs are isolated by media ID and cue hash.
 const memory=new Map(),hashes=new WeakMap();
@@ -115,7 +115,20 @@ export async function prepareCueTranslations(cues,{signal,mediaKey='unknown',onU
   }
  }
  onUpdate();
- // Only feed two jobs per lane. A seek replaces the window without a backlog.
+ // Prioritize the current sentence; batch only upcoming, uncached lines.
+ const upcoming=lines.slice(1).filter(en=>!memory.get(en)?.ru&&!cachedSentence(en));
+ const warm=async()=>{
+  for(let i=0;i<upcoming.length&&!stale();i+=10){
+   const batch=upcoming.slice(i,i+10);
+   await prefetchSentences(batch,signal);
+   if(stale())return;
+   for(const en of batch){
+    const ru=cachedSentence(en);
+    if(ru)storeCueTranslation({en,ru});
+   }
+   onUpdate();
+  }
+ };
  async function sentences(){
   while(!stale()&&lines.length){
    const en=lines.shift();
@@ -136,5 +149,5 @@ export async function prepareCueTranslations(cues,{signal,mediaKey='unknown',onU
    onUpdate();
   }
  }
- await Promise.all([sentences(),sentences(),dictionary(),dictionary()]);
+ await Promise.all([sentences(),warm(),dictionary(),dictionary()]);
 }

@@ -40,6 +40,7 @@ export class LernishPlayer {
     this.statusEl = document.getElementById("player-status");
 
     this.subtitleBox = document.getElementById("subtitle-box");
+    this.subtitleRuLine = document.getElementById("subtitle-ru-line");
     this.subtitleEnLine = document.getElementById("subtitle-en-line");
     this.popover = document.getElementById("word-popover");
     this.popoverWordEn = document.getElementById("popover-word-en");
@@ -467,7 +468,10 @@ export class LernishPlayer {
 
   async loadCaptions(stream,signal) {
     const movie=this.playingMovie;
-    const result=await loadSubtitlesForMovie(movie,{signal,tracks:stream.subtitles});
+    // Prefer the actual cut's runtime when metadata is already available.
+    const duration=this.video.duration;
+    const source=Number.isFinite(duration)&&duration>60?{...movie,runtimeMinutes:duration/60}:movie;
+    const result=await loadSubtitlesForMovie(source,{signal,tracks:stream.subtitles});
     if(signal.aborted||this.embeddedTrack||!result.cues?.length)return;
     this.subCandidates=[result.cues];
     this.cues=this.pickBestSubTrack(this.subCandidates,this.video.duration);
@@ -837,6 +841,13 @@ export class LernishPlayer {
     this.hidePopover();
   }
 
+  paintSentence() {
+    if(!this.subtitleRuLine)return;
+    const cue=this.activeCue;
+    const ru=cue?(cueTranslation(cue.en)?.ru||cue.ru||cachedSentence(cue.en)):'';
+    if(this.subtitleRuLine.textContent!==ru)this.subtitleRuLine.textContent=ru;
+  }
+
   syncSubtitleAt(videoTime) {
     const offset=this.subtitleOffset || this.dialogueShift || 0;
     const translationIndex=this.cues.findIndex(c=>c.end>=videoTime-offset);
@@ -849,6 +860,7 @@ export class LernishPlayer {
       prepareCueTranslations(track,{mediaKey:`${this.playingMovie?.type||'movie'}:${this.playingMovie?.tmdbId}:${this.playingMovie?.season||0}:${this.playingMovie?.episode||0}`,getCurrentTime:()=>this.video.currentTime-offset,type:this.playingMovie?.type||'movie',signal:AbortSignal.any([this.translationController.signal,...(this.loadController?[this.loadController.signal]:[])]),onUpdate:()=>{
         if(this.cues!==track)return;
         for(const cue of track.slice(translationIndex,translationIndex+21)){if(cue.baked)continue;const pack=cueTranslation(cue.en);if(pack)cue.ru=pack.ru;}
+        this.paintSentence();
         if(this.activeWordEl&&this.activeCue)this.showPreparedTranslation(this.popoverWordEn.textContent,this.activeCue);
       }}).catch(()=>{});
     }
@@ -874,6 +886,7 @@ export class LernishPlayer {
 
     this.wordPrefetchController?.abort();
     this.activeCue = cue;
+    this.paintSentence();
     this.hidePopover();
 
     // Во время немых начальных титров или пауз между репликами блок полностью скрыт
@@ -884,6 +897,18 @@ export class LernishPlayer {
     }
 
     this.renderCueWords(cue);
+    // Do not wait for IndexedDB or the background window. A pointer leaving
+    // a word must not cancel the translation of the visible sentence.
+    if(!cue.ru&&!cueTranslation(cue.en)?.ru){
+      const signal=this.sourceController?.signal;
+      translateSentence(cue.en,{signal}).then(ru=>{
+        if(!ru||signal?.aborted||this.activeCue!==cue)return;
+        cue.ru=ru;
+        storeCueTranslation({en:cue.en,ru});
+        this.paintSentence();
+        if(this.activeWordEl)this.popoverSentenceRu.textContent=ru;
+      });
+    }
     this.subtitleBox.classList.remove("hidden");
 
   }
@@ -956,7 +981,7 @@ export class LernishPlayer {
     });
     const sentenceJob=!sentence&&translateSentence(cue.en,{signal}).then(ru=>{
       if(!current())return;
-      if(ru)storeCueTranslation({en:cue.en,ru});
+      if(ru){storeCueTranslation({en:cue.en,ru});this.paintSentence();}
       this.popoverSentenceRu.textContent=ru||cueTranslation(cue.en)?.ru||'Translation unavailable. Try again.';
     });
     return Promise.allSettled([wordJob,sentenceJob]);
