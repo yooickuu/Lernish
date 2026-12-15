@@ -63,16 +63,16 @@
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
 }
 .winter-garland-wrap.is-header {
-  top: calc(100% - 7px);
-  height: 44px;
+  top: calc(100% - 6px);
+  height: 42px;
 }
 .winter-garland-wrap.is-row {
-  top: -44px;
-  height: 36px;
+  top: -43px;
+  height: 34px;
 }
 .winter-garland-wrap.is-profile {
   bottom: -22px;
-  height: 46px;
+  height: 44px;
 }
 
 .winter-garland-wrap canvas {

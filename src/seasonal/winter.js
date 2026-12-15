@@ -8,7 +8,7 @@ export function initWinter() {
   document.head.append(sheet);
 
   const hatUrl = new URL("./santa-hat.png", import.meta.url).href;
-  const garlandUrl = new URL("./pine-garland.png", import.meta.url).href;
+  const garlandUrl = new URL("./pine-garland.png?v=wave", import.meta.url).href;
 
   const brand = document.querySelector(".brand-mark");
   if (brand && !brand.querySelector(".winter-hat")) {
@@ -33,8 +33,8 @@ export function initWinter() {
   };
 
   // Coordinates of the lights on one half of the supplied 1344px repeat.
-  const lamps = [[74,356],[102,411],[192,414],[258,370],[414,419],
-    [496,420],[518,376],[551,350],[610,346]];
+  const lamps = [[75,355],[101,411],[192,419],[258,372],[415,419],
+    [496,425],[518,380],[551,353],[610,347]];
 
   function hangStockings(hero) {
     let rail = hero.querySelector('.winter-stockings');
@@ -77,16 +77,18 @@ export function initWinter() {
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     // Trim transparent margins only. Both ends join at the holly berries.
-    const top = 278, height = 208;
+    const top = 267, height = 222;
     const step = Math.round(1344*h/height);
     item.bulbs = [];
-    for (let i=0; i*step<w; i++) {
-      const x = i*step;
+    // Centre the holly crest and crop equal amounts at the two edges.
+    const start = Math.round((w - Math.ceil(w/step)*step)/2);
+    for (let i=0; start+i*step<w; i++) {
+      const x = start + i*step;
       c.drawImage(garlandImg,0,top,1344,height,x,0,step,h);
       for (let b=0; b<lamps.length*2; b++) {
         const [lx,ly] = lamps[b%lamps.length];
         const bx = x + (lx + (b>=lamps.length ? 672 : 0))*step/1344;
-        if (bx>w) continue;
+        if (bx<0 || bx>w) continue;
         const by = (ly-top)*h/height;
         item.bulbs.push({
           x: bx,
@@ -189,17 +191,17 @@ export function initWinter() {
       }
     }
     const header = document.querySelector(".site-header, header");
-    if (header) attachGarland(header, "header", 44);
+    if (header) attachGarland(header, "header", 42);
 
     const profileHero = document.querySelector(".profile-hero");
     if (profileHero) {
       hangStockings(profileHero);
-      attachGarland(profileHero, "profile", 46);
+      attachGarland(profileHero, "profile", 44);
     }
 
     const rows = document.querySelectorAll("#levels-container > .level-row");
     for (let i = 1; i < rows.length; i++) {
-      attachGarland(rows[i], "row", 36);
+      attachGarland(rows[i], "row", 34);
     }
   }
 
