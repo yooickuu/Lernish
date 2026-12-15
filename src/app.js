@@ -21,8 +21,10 @@ const SVG_ICONS = {
   arrowRight: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`
 };
 
+const preview=document.getElementById('catalog-preview');
+const catalogStatus=new Map();
 const state = {
-  movies: [],
+  movies: preview ? JSON.parse(preview.textContent) : [],
   mediaType: "movie",
   selectedMovie: null
 };
@@ -123,8 +125,13 @@ function createMovieCard(movie, eager=false, inRow=false) {
   img.alt = movie.titleEn;
   img.loading = inRow ? "eager" : "lazy";
   img.decoding="async";img.fetchPriority=eager?"auto":"low";
-  img.src = movie.poster;
+  img.src = inRow ? movie.poster.replace('/w500/','/w342/') : movie.poster;
   img.addEventListener("error", () => {
+    if(img.src!==movie.poster){
+      img.onerror=()=>{img.onerror=null;img.src=createPosterPlaceholder(movie.titleEn);};
+      img.src=movie.poster;
+      return;
+    }
     img.src = createPosterPlaceholder(movie.titleEn);
   }, { once: true });
 
@@ -161,8 +168,25 @@ function createMovieCard(movie, eager=false, inRow=false) {
   return card;
 }
 
+function catalogNotice(host,type){
+  const failed=catalogStatus.get(type)==='error';
+  const notice=document.createElement(failed?'button':'p');
+  notice.className='catalog-notice';
+  notice.setAttribute('role',failed?'button':'status');
+  notice.textContent=failed?'Could not load the full catalogue. Retry':'Loading…';
+  if(failed){
+    notice.classList.add('btn-surface');
+    notice.onclick=()=>loadCatalogue(type==='movie'?'movies':'series',type);
+  }
+  host.append(notice);
+}
+
 function renderCatalogRows() {
-  els.levelsContainer.innerHTML = "";
+  els.levelsContainer.replaceChildren();
+  if(!state.movies.some(m=>(m.type||'movie')===state.mediaType)){
+    catalogNotice(els.levelsContainer,state.mediaType);
+    return;
+  }
 
   for (const level of LEVELS) {
     const levelMovies = state.movies.filter((m) => m.level === level.id && (m.type || "movie") === state.mediaType).slice(0, 10);
@@ -233,7 +257,8 @@ function renderCatalogRows() {
   }
 }
 
-function openLevelView(levelId) {
+function openLevelView(levelId,refresh=false) {
+  state.openLevel=levelId;
   const level = getLevelMeta(levelId);
   const levelMovies = state.movies.filter((m) => m.level === level.id && (m.type || "movie") === state.mediaType);
 
@@ -246,6 +271,8 @@ function openLevelView(levelId) {
     els.levelGrid.appendChild(createMovieCard(movie));
   }
 
+  if(catalogStatus.get(state.mediaType)!=='ready')catalogNotice(els.levelGrid,state.mediaType);
+  if(refresh)return;
   els.catalogView.classList.add("hidden");
   els.levelView.classList.remove("hidden");
   els.levelView.setAttribute("aria-hidden", "false");
@@ -253,6 +280,7 @@ function openLevelView(levelId) {
 }
 
 function closeLevelView() {
+  state.openLevel=null;
   els.levelView.classList.add("hidden");
   els.levelView.setAttribute("aria-hidden", "true");
   els.catalogView.classList.remove("hidden");
@@ -366,19 +394,39 @@ function bindUI() {
 }
 
 async function loadCatalogue(name,type){
-  try{
-    const response=await fetch(new URL('./data/'+name+'.json',import.meta.url),{priority:type==='movie'?'high':'low'});
-    if(!response.ok)throw Error('HTTP '+response.status);
-    const list=await response.json();
-    state.movies.push(...list);
-    if(state.mediaType===type)renderCatalogRows();
-  }catch{
-    if(state.mediaType===type)els.levelsContainer.textContent='Unable to load the catalogue. Please refresh.';
+  if(catalogStatus.get(type)==='loading')return;
+  const hasPreview=state.movies.some(m=>(m.type||'movie')===type);
+  const update=()=>{
+    if(state.mediaType!==type)return;
+    if(!hasPreview)renderCatalogRows();
+    if(state.openLevel)openLevelView(state.openLevel,true);
+  };
+  const retry=catalogStatus.get(type)==='error';
+  catalogStatus.set(type,'loading');
+  if(retry)update();
+  for(let attempt=0;attempt<2;attempt++){
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),15000);
+    try{
+      const response=await fetch(new URL('./data/'+name+'.json',import.meta.url),{
+        signal:controller.signal,cache:attempt||retry?'reload':'default'
+      });
+      if(!response.ok)throw Error('HTTP '+response.status);
+      const list=await response.json();
+      if(!Array.isArray(list)||!LEVELS.every(level=>list.some(m=>m.level===level.id&&(m.type||'movie')===type)))throw Error('Incomplete catalogue');
+      state.movies=state.movies.filter(m=>(m.type||'movie')!==type).concat(list);
+      catalogStatus.set(type,'ready');
+      break;
+    }catch{
+      if(attempt)catalogStatus.set(type,'error');
+    }finally{clearTimeout(timer);}
   }
+  update();
 }
 
 initTheme();
 bindUI();
+renderCatalogRows();
 requestAnimationFrame(initWinter);
 const moviesReady=loadCatalogue('movies','movie');
 loadCatalogue('series','tv');

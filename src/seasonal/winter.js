@@ -1,6 +1,15 @@
 // Crisp aspect-locked feathered pine garlands + fitted hat + layered snow
 export function initWinter() {
   if (document.getElementById("winter-snow")) return;
+  // An older cached page may not include the seasonal stylesheet.
+  if (!getComputedStyle(document.documentElement).getPropertyValue('--winter-ready')) {
+    const sheet=document.createElement('link');
+    sheet.rel='stylesheet';
+    sheet.href=new URL('./winter.css?v=2',import.meta.url).href;
+    sheet.onload=()=>{if(getComputedStyle(document.documentElement).getPropertyValue('--winter-ready'))initWinter();};
+    document.head.append(sheet);
+    return;
+  }
 
   const hatUrl = new URL("./santa-hat.png", import.meta.url).href;
   const garlandUrl = new URL("./pine-garland.webp", import.meta.url).href;
@@ -10,7 +19,7 @@ export function initWinter() {
     const hat = document.createElement("span");
     hat.className = "winter-hat";
     hat.setAttribute("aria-hidden", "true");
-    hat.innerHTML = `<img src="${hatUrl}" alt="">`;
+    hat.innerHTML = `<img src="${hatUrl}" width="38" height="32" alt="">`;
     brand.append(hat);
   }
 
