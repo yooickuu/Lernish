@@ -47,8 +47,8 @@
   }
 }
 
-.winter-garland-host {
-  position: relative !important;
+.winter-garland-host:not(.site-header) {
+  position: relative;
 }
 
 /* Anchored without pushing vertical layout */
@@ -67,7 +67,7 @@
   height: 44px;
 }
 .winter-garland-wrap.is-row {
-  top: -31px;
+  top: -44px;
   height: 36px;
 }
 .winter-garland-wrap.is-profile {
@@ -104,10 +104,73 @@ main .winter-garland-host {
 }
 main .winter-garland-wrap { z-index: 32; }
 
-main .winter-garland-wrap.is-row {
-  left: 50%;
+main .winter-garland-wrap.is-row,
+main .winter-garland-wrap.is-profile,
+.winter-stockings,
+.level-view .level-view-header {
+  width: var(--winter-width, 100vw);
+  margin-left: calc(50% - var(--winter-width, 100vw) / 2);
+  margin-right: 0;
   right: auto;
-  width: 100vw;
-  max-width: 100vw;
-  margin-left: -50vw;
+  left: 0;
+}
+.levels-container { gap: 52px; }
+#catalog-view { padding-top: 34px; }
+.level-view .level-view-header {
+  top: var(--winter-header, 76px);
+  padding: 48px max(28px, calc((var(--winter-width, 100vw) - 1440px) / 2 + 28px)) 18px;
+}
+
+.profile-active .winter-garland-wrap.is-header { display:none; }
+.profile-page {
+  --sock-size: clamp(54px, 7vw, 84px);
+  padding-top: var(--sock-size);
+}
+.profile-page .profile-hero { padding-bottom: 40px; border-bottom: none; }
+.winter-stockings {
+  position: absolute;
+  top: calc(-1 * var(--sock-size));
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  user-select: none;
+  height: var(--sock-size);
+  background: linear-gradient(90deg,#926633,#f1d396,#ad733c,#efd09a,#926633) top / 100% 2px no-repeat;
+}
+.winter-stockings span {
+  position: relative;
+  width: var(--sock-size);
+  flex: none;
+}
+/* The loop centre is (432,116) in the 1024px source. */
+.winter-stockings img {
+  position: absolute;
+  width: 100%;
+  left: 7.8%;
+  top: -9%;
+  transform-origin: 42.2% 11.3%;
+  animation: stocking-sway ease-in-out infinite alternate;
+  filter: drop-shadow(0 3px 3px #0004);
+}
+.winter-stockings span::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 6%;
+  border-radius: 4px;
+  background: linear-gradient(90deg,#986333,#ffeaad,#986333);
+}
+@keyframes stocking-sway {
+  from { transform: rotate(calc(2deg - var(--swing))); }
+  to { transform: rotate(calc(2deg + var(--swing))); }
+}
+@media (max-width: 768px) {
+  .level-view .level-view-header { padding: 45px 16px 14px; }
+  .profile-page .profile-layout { margin-top: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winter-stockings img { animation: none; }
 }

@@ -8,7 +8,7 @@ export function initWinter() {
   document.head.append(sheet);
 
   const hatUrl = new URL("./santa-hat.png", import.meta.url).href;
-  const garlandUrl = new URL("./profile-garland.png", import.meta.url).href;
+  const garlandUrl = new URL("./pine-garland.png", import.meta.url).href;
 
   const brand = document.querySelector(".brand-mark");
   if (brand && !brand.querySelector(".winter-hat")) {
@@ -32,35 +32,34 @@ export function initWinter() {
     return x - Math.floor(x);
   };
 
-  // Build a crisp, aspect-ratio-preserved garland segment with soft feathered ends so overlaps blend invisibly
-  function createFeatheredSegment(targetH) {
-    const iw = garlandImg.naturalWidth;
-    const ih = garlandImg.naturalHeight;
-    // Crop the balanced horizontal body (0%..84%), trimming the steep drooping tail on the far right
-    const srcW = Math.floor(iw * 0.84);
-    const scale = targetH / ih;
-    const dstW = Math.max(80, Math.round(srcW * scale));
-    const dstH = Math.round(targetH);
+  // Coordinates of the lights on one half of the supplied 1344px repeat.
+  const lamps = [[74,356],[102,411],[192,414],[258,370],[414,419],
+    [496,420],[518,376],[551,350],[610,346]];
 
-    const seg = document.createElement("canvas");
-    seg.width = dstW;
-    seg.height = dstH;
-    const sc = seg.getContext("2d");
-    sc.drawImage(garlandImg, 0, 0, srcW, ih, 0, 0, dstW, dstH);
-
-    // Feather left & right 18px edges so overlapping segments merge smoothly
-    const fade = Math.min(22, Math.floor(dstW * 0.14));
-    sc.globalCompositeOperation = "destination-in";
-    const mask = sc.createLinearGradient(0, 0, dstW, 0);
-    mask.addColorStop(0, "rgba(0,0,0,0)");
-    mask.addColorStop(fade / dstW, "rgba(0,0,0,1)");
-    mask.addColorStop(1 - fade / dstW, "rgba(0,0,0,1)");
-    mask.addColorStop(1, "rgba(0,0,0,0)");
-    sc.fillStyle = mask;
-    sc.fillRect(0, 0, dstW, dstH);
-    sc.globalCompositeOperation = "source-over";
-
-    return seg;
+  function hangStockings(hero) {
+    let rail = hero.querySelector('.winter-stockings');
+    if (!rail) {
+      rail = document.createElement('div');
+      rail.className = 'winter-stockings';
+      rail.setAttribute('aria-hidden','true');
+      hero.append(rail);
+    }
+    const width = document.documentElement.clientWidth;
+    const count = Math.max(3, Math.round(width / (width < 600 ? 74 : 108)));
+    if (rail.childElementCount === count) return;
+    rail.replaceChildren();
+    for (let i=0; i<count; i++) {
+      const hook = document.createElement('span');
+      const sock = new Image();
+      sock.src = new URL('./stocking.png',import.meta.url).href;
+      sock.alt = '';
+      sock.decoding = 'async';
+      sock.style.setProperty('--swing', (3 + seeded(i+1)*4)+'deg');
+      sock.style.animationDuration = (3.2 + seeded(i+31)*2.3)+'s';
+      sock.style.animationDelay = (-seeded(i+67)*6)+'s';
+      hook.append(sock);
+      rail.append(hook);
+    }
   }
 
   function buildGarlandCanvas(item) {
@@ -77,23 +76,18 @@ export function initWinter() {
     const c = off.getContext("2d");
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const seg = createFeatheredSegment(h);
-    const segW = seg.width;
-    const overlap = Math.round(segW * 0.16);
-    const step = Math.max(60, segW - overlap);
-    const count = Math.ceil(w / step) + 2;
-
+    // Trim transparent margins only. Both ends join at the holly berries.
+    const top = 278, height = 208;
+    const step = Math.round(1344*h/height);
     item.bulbs = [];
-    for (let i = -1; i < count; i++) {
-      const x = i * step - 8;
-      const yOffset = (seeded(item.seed + i * 19) - 0.5) * 2;
-      c.drawImage(seg, x, yOffset, segW, h);
-
-      // Place 4 warm/ice fairy lights naturally along each crisp garland segment
-      for (let b = 0; b < 4; b++) {
-        const bx = x + segW * (0.16 + b * 0.22 + (seeded(item.seed + i * 7 + b) - 0.5) * 0.05);
-        if (bx < 10 || bx > w - 10) continue;
-        const by = h * (0.34 + seeded(item.seed + i * 13 + b) * 0.32);
+    for (let i=0; i*step<w; i++) {
+      const x = i*step;
+      c.drawImage(garlandImg,0,top,1344,height,x,0,step,h);
+      for (let b=0; b<lamps.length*2; b++) {
+        const [lx,ly] = lamps[b%lamps.length];
+        const bx = x + (lx + (b>=lamps.length ? 672 : 0))*step/1344;
+        if (bx>w) continue;
+        const by = (ly-top)*h/height;
         item.bulbs.push({
           x: bx,
           y: by,
@@ -198,7 +192,10 @@ export function initWinter() {
     if (header) attachGarland(header, "header", 44);
 
     const profileHero = document.querySelector(".profile-hero");
-    if (profileHero) attachGarland(profileHero, "profile", 46);
+    if (profileHero) {
+      hangStockings(profileHero);
+      attachGarland(profileHero, "profile", 46);
+    }
 
     const rows = document.querySelectorAll("#levels-container > .level-row");
     for (let i = 1; i < rows.length; i++) {
@@ -250,6 +247,10 @@ export function initWinter() {
   }
 
   function resize() {
+    const root = document.documentElement;
+    root.style.setProperty('--winter-width',root.clientWidth+'px');
+    const hero = document.querySelector('.profile-hero');
+    if(hero)hangStockings(hero);
     w = window.innerWidth;
     h = window.innerHeight;
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -369,6 +370,11 @@ export function initWinter() {
   document.addEventListener("visibilitychange", syncState);
   excluded.forEach((el) => new MutationObserver(syncState).observe(el, { attributes: true, attributeFilter: ["class"] }));
   new MutationObserver(() => { light = document.documentElement.dataset.theme === "light"; }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  const header = document.querySelector('.site-header');
+  if(header)new ResizeObserver(()=>{
+    document.documentElement.style.setProperty('--winter-header',header.offsetHeight+'px');
+  }).observe(header);
 
   const levels=document.getElementById('levels-container');
   if(levels)new MutationObserver(scanTargets).observe(levels,{childList:true});
