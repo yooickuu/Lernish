@@ -135,7 +135,14 @@ main .winter-garland-wrap.is-profile,
   pointer-events: none;
   user-select: none;
   height: var(--sock-size);
-  background: linear-gradient(90deg,#926633,#f1d396,#ad733c,#efd09a,#926633) top / 100% 2px no-repeat;
+  --rail-height: clamp(13px, 1.25vw, 17px);
+}
+.winter-stockings::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--rail-height);
+  background: url("./stocking-garland.png") center / auto 360% repeat-x;
 }
 .winter-stockings span {
   position: relative;
@@ -147,18 +154,18 @@ main .winter-garland-wrap.is-profile,
   position: absolute;
   width: 100%;
   left: 7.8%;
-  top: -9%;
+  top: calc(var(--rail-height) / 2 - 11.3%);
   transform-origin: 42.2% 11.3%;
   animation: stocking-sway ease-in-out infinite alternate;
-  filter: drop-shadow(0 3px 3px #0004);
+  filter: drop-shadow(0 2px 2px #0003) drop-shadow(0 0 4px #ffcf8070);
 }
 .winter-stockings span::after {
   content: "";
   position: absolute;
-  top: 0;
+  top: calc(var(--rail-height) / 2 - 3%);
   left: 50%;
   transform: translateX(-50%);
-  width: 4px;
+  width: 3px;
   height: 6%;
   border-radius: 4px;
   background: linear-gradient(90deg,#986333,#ffeaad,#986333);
