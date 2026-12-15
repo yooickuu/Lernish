@@ -140,10 +140,11 @@ main .winter-garland-wrap.is-profile,
 .winter-stockings::before {
   content: "";
   position: absolute;
-  inset: -2px 0 auto;
-  height: calc(var(--rail-height) + 1px);
-  background: url("./stocking-garland.png") center / auto 360% repeat-x;
+  inset: -10px 0 auto;
+  height: calc(var(--rail-height) + 12px);
+  background: url("./stocking-garland.webp") center / auto 360% repeat-x;
 }
+.winter-at-top .winter-stockings { z-index: 41; }
 .winter-stockings span {
   position: relative;
   width: var(--sock-size);

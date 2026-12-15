@@ -2,13 +2,8 @@
 export function initWinter() {
   if (document.getElementById("winter-snow")) return;
 
-  const sheet = document.createElement("link");
-  sheet.rel = "stylesheet";
-  sheet.href = new URL("./winter.css", import.meta.url).href;
-  document.head.append(sheet);
-
   const hatUrl = new URL("./santa-hat.png", import.meta.url).href;
-  const garlandUrl = new URL("./pine-garland.png?v=wave", import.meta.url).href;
+  const garlandUrl = new URL("./pine-garland.webp", import.meta.url).href;
 
   const brand = document.querySelector(".brand-mark");
   if (brand && !brand.querySelector(".winter-hat")) {
@@ -51,7 +46,7 @@ export function initWinter() {
     for (let i=0; i<count; i++) {
       const hook = document.createElement('span');
       const sock = new Image();
-      sock.src = new URL('./stocking.png',import.meta.url).href;
+      sock.src = new URL('./stocking.webp',import.meta.url).href;
       sock.alt = '';
       sock.decoding = 'async';
       sock.style.setProperty('--swing', (3 + seeded(i+1)*4)+'deg');
@@ -381,6 +376,12 @@ export function initWinter() {
   const levels=document.getElementById('levels-container');
   if(levels)new MutationObserver(scanTargets).observe(levels,{childList:true});
 
+  // Let the top needles overlap the header edge only while the profile is at the top.
+  function syncRail() {
+    document.documentElement.classList.toggle('winter-at-top', window.scrollY <= 10);
+  }
+  syncRail();
+  window.addEventListener('scroll', syncRail, {passive:true});
   const profile=document.getElementById('profile-page');
   if(profile)new MutationObserver(scanTargets).observe(profile,{childList:true});
 

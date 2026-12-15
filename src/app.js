@@ -379,9 +379,9 @@ async function loadCatalogue(name,type){
 
 initTheme();
 bindUI();
+requestAnimationFrame(initWinter);
 const moviesReady=loadCatalogue('movies','movie');
 loadCatalogue('series','tv');
 moviesReady.then(()=>requestAnimationFrame(()=>setTimeout(()=>{
-  initWinter();
   if(MEDIA_PROXY_URL)fetch(MEDIA_PROXY_URL.replace(/\/$/,'')+'/warm',{signal:AbortSignal.timeout(13000)}).catch(()=>{});
 },0)));
