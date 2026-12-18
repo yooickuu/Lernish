@@ -1,6 +1,12 @@
 import { FIREBASE_CONFIG, REQUIRE_ACCESS } from '../firebase-config.js';
 export const account={user:null,admin:false,access:{},favorites:[],words:[],history:[],avatar:'',libraryCached:false,error:'',ready:false,libraryReady:false,verified:false,preview:null};
-let sdk,auth,db,ready,unsubscribe,revision=0;
+let sdk,auth,db,ready,unsubscribe,revision=0,refreshJob,lastRefresh=0,restartSubscriptions;
+let accessRetryTimer,accessRetryDelay=5000;
+function retryAccess(){
+ if(accessRetryTimer||!auth?.currentUser)return;
+ accessRetryTimer=setTimeout(()=>{accessRetryTimer=null;refreshAccount().catch(()=>{});},accessRetryDelay);
+ accessRetryTimer.unref?.();accessRetryDelay=Math.min(accessRetryDelay*2,60000);
+}
 // Cached data is presentation only. Permissions always come from Firebase.
 const profiles=new Map(), histories=new Map();
 const SESSION_CACHE='lernish:session-preview:v1';
@@ -83,6 +89,8 @@ export function initAccount() {
    const version=++revision;
    unsubscribe?.();
    unsubscribe=null;
+   restartSubscriptions=null;
+   clearTimeout(accessRetryTimer);accessRetryTimer=null;accessRetryDelay=5000;
    Object.assign(account,{user,admin:false,access:{},error:'',ready:false,verified:false,libraryReady:!user});
    restoreProfile(user);
    if(user){
@@ -113,22 +121,32 @@ export function initAccount() {
      ]);
      if(version!==revision)return;
      account.admin=user.emailVerified&&role.exists()&&role.data().enabled===true;account.access=access.data()||{};account.verified=true;
-     const deny=()=>{if(version!==revision)return;account.access={};account.admin=false;account.verified=false;account.error='Unable to verify access';emit();};
+    }catch{if(version!==revision)return;account.error='Unable to verify access. Try again.';}
+     // Subscribe even if the initial read failed; both server snapshots must arrive
+     // before permissions can recover. Cached snapshots never grant access.
+     restartSubscriptions=()=>{
+     unsubscribe?.();
+     let accessConfirmed=account.verified,roleConfirmed=account.verified;
+     const deny=()=>{if(version!==revision)return;accessConfirmed=false;roleConfirmed=false;account.access={};account.admin=false;account.verified=false;account.error='Unable to verify access';emit();retryAccess();};
      const accessListener=f.onSnapshot(f.doc(db,'access',user.uid),{includeMetadataChanges:true},snapshot=>{
       if(version!==revision||snapshot.metadata.fromCache)return;
       const next=snapshot.data()||{};
-      if(['movieUntil','tvUntil'].every(k=>account.access[k]?.toMillis?.()===next[k]?.toMillis?.()))return;
-      account.access=next;emit();
+      accessConfirmed=true;
+      account.access=next;account.verified=accessConfirmed&&roleConfirmed;
+      if(account.verified&&account.error.startsWith('Unable to verify access'))account.error='';
+      emit();
      },deny);
      const roleListener=f.onSnapshot(f.doc(db,'admins',user.email.toLowerCase()),{includeMetadataChanges:true},snapshot=>{
       if(version!==revision||snapshot.metadata.fromCache)return;
       const next=user.emailVerified&&snapshot.exists()&&snapshot.data().enabled===true;
-      if(next===account.admin)return;
-      account.admin=next;emit();
+      roleConfirmed=true;
+      account.admin=next;account.verified=accessConfirmed&&roleConfirmed;
+      if(account.verified&&account.error.startsWith('Unable to verify access'))account.error='';
+      emit();
      },deny);
      unsubscribe=()=>{accessListener();roleListener();};
-
-    }catch{if(version!==revision)return;account.error='Unable to verify access. Try again.';}
+     };
+     restartSubscriptions();
    }else guestRead();
    if(version!==revision)return;account.ready=true;emit();resolve();
   },reject));
@@ -162,12 +180,33 @@ export async function signIn(email,password,register=false,nickname=''){
 }
 export async function signOut(){await initAccount();return sdk.signOut(auth);}
 export async function verifyEmail(){await initAccount();await sdk.sendEmailVerification(auth.currentUser);}
-export async function refreshAccount(){if(auth?.currentUser){
- try{await auth.currentUser.reload();await auth.currentUser.getIdToken(true);account.user=auth.currentUser;
- const [role,access]=await Promise.all([sdk.getDocFromServer(sdk.doc(db,'admins',account.user.email.toLowerCase())),sdk.getDocFromServer(sdk.doc(db,'access',account.user.uid))]);
- account.admin=account.user.emailVerified&&role.exists()&&role.data().enabled===true;account.access=access.data()||{};account.verified=true;
- }catch(e){account.verified=false;account.admin=false;account.access={};throw e;}finally{emit();}
-}}
+export async function refreshAccount(){
+ const user=auth?.currentUser,version=revision;
+ if(!user)return;
+ if(refreshJob?.user===user)return refreshJob.promise;
+ const current=()=>version===revision&&auth.currentUser===user;
+ const promise=(async()=>{
+  try{
+   await user.reload();await user.getIdToken(true);
+   const [role,access]=await Promise.all([sdk.getDocFromServer(sdk.doc(db,'admins',user.email.toLowerCase())),sdk.getDocFromServer(sdk.doc(db,'access',user.uid))]);
+   if(!current())return;
+   account.user=user;account.admin=user.emailVerified&&role.exists()&&role.data().enabled===true;
+   account.access=access.data()||{};account.verified=true;
+   clearTimeout(accessRetryTimer);accessRetryTimer=null;accessRetryDelay=5000;
+   restartSubscriptions?.();
+   if(account.error.startsWith('Unable to verify access'))account.error='';
+   lastRefresh=Date.now();
+  }catch(e){if(current()){account.verified=false;account.admin=false;account.access={};account.error='Unable to verify access. Try again.';retryAccess();}throw e;}
+  finally{if(current())emit();}
+ })();
+ const job={user,promise};refreshJob=job;
+ try{return await promise;}finally{if(refreshJob===job)refreshJob=null;}
+}
+// Returning from email verification or a suspended tab must refresh Auth as well
+// as Firestore. No local preview is ever accepted as permission.
+const refreshOnReturn=()=>{if(auth?.currentUser&&Date.now()-lastRefresh>15000){lastRefresh=Date.now();refreshAccount().catch(()=>{});}};
+globalThis.addEventListener?.('focus',refreshOnReturn);
+globalThis.addEventListener?.('online',refreshOnReturn);
 
 export async function resetPassword(email){await initAccount();return sdk.sendPasswordResetEmail(auth,email.trim());}
 export async function authHeaders(){await initAccount();try{return account.user?{Authorization:`Bearer ${await account.user.getIdToken()}`}:{ };}catch(e){account.verified=false;account.admin=false;account.access={};emit();throw e;}}

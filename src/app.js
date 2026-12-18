@@ -66,7 +66,7 @@ window.addEventListener('lernish-watch-open',async event=>{
       img.onerror=()=>{img.onerror=null;img.src=createPosterPlaceholder(item.titleEn)};
       const body=document.createElement('span'),title=document.createElement('strong'),meta=document.createElement('small');
       title.textContent=item.titleEn;meta.textContent=`${item.type==='tv'?'Series':'Movie'} · ${item.year||''}`;body.append(title,meta);button.append(img,body);
-      button.onclick=()=>{if(!canWatch(item.type)){window.dispatchEvent(new Event('lernish-access-required'));return;}player.open(item);};host.append(button);
+      button.onclick=()=>{if(!canWatch(item.type)){window.dispatchEvent(new CustomEvent('lernish-access-required',{detail:{type:item.type||'movie'}}));return;}player.open(item);};host.append(button);
     }
   };
   render(movie);
@@ -91,7 +91,7 @@ function syncFavorite(){
   favoriteBtn.setAttribute('aria-pressed',String(saved));
 }
 favoriteBtn.onclick=async()=>{if(!state.selectedMovie)return;try{await toggleFavorite(state.selectedMovie)}catch{syncFavorite();favoriteBtn.title='Unable to save. Please try again.'}};
-window.addEventListener('lernish-account',()=>{syncFavorite();if(account.ready&&player.playingMovie&&!canWatch(player.playingMovie.type)&&!player.overlay.classList.contains('hidden')){player.close();window.dispatchEvent(new Event(account.user?'lernish-access-required':'lernish-auth-required'));}});
+window.addEventListener('lernish-account',()=>{syncFavorite();if(account.ready&&player.playingMovie&&!canWatch(player.playingMovie.type)&&!player.overlay.classList.contains('hidden')){const type=player.playingMovie.type||'movie';player.close();window.dispatchEvent(new CustomEvent(account.user?'lernish-access-required':'lernish-auth-required',{detail:{type}}));}});
 let islandCloseTimer;
 
 function initTheme() {
@@ -382,7 +382,7 @@ function bindUI() {
     const movieToPlay = state.selectedMovie;
     closeMovieIsland();
     if(!account.user){window.dispatchEvent(new Event('lernish-auth-required'));return;}
-    if(!canWatch(movieToPlay.type)){window.dispatchEvent(new Event('lernish-access-required'));return;}
+    if(!canWatch(movieToPlay.type)){window.dispatchEvent(new CustomEvent('lernish-access-required',{detail:{type:movieToPlay.type||'movie'}}));return;}
     player.open(movieToPlay);
   });
 
